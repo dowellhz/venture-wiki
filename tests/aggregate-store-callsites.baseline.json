@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "initialCallerCount": 65,
+  "owner": "Architecture",
+  "reason": "Aggregate Wiki Store callers are migrated to runtime-specific Data Access capabilities without adding new full-store consumers.",
+  "callers": [
+    { "file": "storage/data-access/postgres-runtime-data-access.js", "category": "infrastructure-composition-root", "exitBatch": "permanent-infrastructure-boundary" },
+    { "file": "storage/data-access/postgres-server-runtime-storage.js", "category": "infrastructure-composition-root", "exitBatch": "permanent-infrastructure-boundary" }
+  ]
+}

@@ -1,0 +1,147 @@
+.entry-content-charts {
+  display: grid;
+  gap: 14px;
+  margin: 4px 0 20px;
+}
+
+.entry-content-chart {
+  margin: 0;
+  padding: 16px 18px 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--panel) 0%, var(--panel-soft) 100%);
+}
+
+.entry-content-chart figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink);
+}
+
+.entry-content-chart figcaption strong {
+  font-size: 15px;
+}
+
+.entry-content-chart figcaption span,
+.entry-content-chart-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.entry-content-chart-takeaway {
+  margin: 7px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.financing-growth-charts {
+  margin: 8px 0 28px;
+}
+
+.entry-content-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 10px 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.entry-content-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.entry-content-chart-legend-item i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--entry-chart-series-color);
+}
+
+.entry-content-chart-canvas {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.entry-content-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+  height: auto;
+  font-family: inherit;
+}
+
+.entry-chart-grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.entry-chart-grid text,
+.entry-chart-x-label {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.entry-chart-zero {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.38;
+}
+
+.entry-chart-series {
+  fill: none;
+  stroke: var(--entry-chart-series-color);
+  stroke-width: 2.5;
+}
+
+.entry-chart-point,
+.entry-chart-bar {
+  fill: var(--entry-chart-series-color);
+}
+
+.entry-chart-point {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.series-0 {
+  --entry-chart-series-color: var(--accent);
+}
+
+.series-1 {
+  --entry-chart-series-color: #00a88f;
+}
+
+.series-2 {
+  --entry-chart-series-color: #9b6de3;
+}
+
+.entry-content-chart-note {
+  margin: -4px 2px 0;
+  line-height: 1.6;
+}
+
+@media (max-width: 720px) {
+  .entry-content-chart {
+    padding: 14px 12px 10px;
+  }
+
+  .entry-content-chart figcaption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-content-chart * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

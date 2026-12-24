@@ -1,0 +1,11 @@
+{
+  "maxSourceLines": 500,
+  "sourceFilesOver450": {},
+  "largeFiles": {
+  },
+  "frontendFilesOver300": {
+  },
+  "stateFallbackFiles": [],
+  "stateFallbackExitPlan": {},
+  "postgresStoreFactoryFiles": []
+}

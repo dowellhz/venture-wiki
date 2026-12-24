@@ -1,0 +1,46 @@
+[
+  {
+    "id": "yaoshi-compute-profile",
+    "title": "中文公司档案字段覆盖",
+    "material": {
+      "title": "曜石智算公司资料.md",
+      "companyName": "曜石智算",
+      "text": "曜石智算成立于2023年，总部位于北京，是一家企业级推理基础设施公司。CEO张澄曾负责大型云计算平台，联合创始人兼CTO李岚长期从事编译器研究。公司面向金融、制造客户提供推理加速软件Orion Runtime和私有化部署服务，按软件订阅费及算力使用量收费。2026年3月，公司完成6000万元A轮融资，由远山资本领投，资金用于产品研发和华东交付团队扩张；此前曾于2024年完成2000万元天使轮融资。公司披露2025年签约客户26家、经常性收入3200万元，但尚未披露盈利情况。当前风险包括前三大客户贡献约58%收入、上游GPU供应波动以及大客户回款周期较长。公司认为边缘推理需求正在增长，但这一判断仍需更多外部行业数据验证。官网为https://example.com/yaoshi。"
+    },
+    "checks": [
+      {
+        "id": "all-core-sections",
+        "type": "requiredSectionKeys",
+        "path": "sections",
+        "required": ["公司简介", "投资领域", "CEO", "创始团队", "核心业务", "商业模式", "本轮融资", "融资历史", "财务与经营数据", "风险与问题", "观点", "公司定位", "产品与服务", "经营进展"]
+      },
+      { "id": "company-name", "type": "mustContain", "path": "summary", "value": "曜石智算" },
+      { "id": "ceo-name", "type": "mustContain", "path": "sections.CEO", "value": "张澄" },
+      { "id": "founder-name", "type": "mustContain", "path": "sections.创始团队", "value": "李岚" },
+      { "id": "funding-amount", "type": "mustContain", "path": "sections.本轮融资", "value": "6000万" },
+      { "id": "risk-signal", "type": "mustContain", "path": "sections.风险与问题", "value": "58%" }
+    ]
+  },
+  {
+    "id": "northstar-biocompute-profile",
+    "title": "英文资料中文档案抽取",
+    "material": {
+      "title": "Northstar BioCompute source memo.md",
+      "companyName": "Northstar BioCompute",
+      "text": "Northstar BioCompute was founded in 2022 in Singapore. CEO Maya Chen and CTO Aaron Patel co-founded the company. It develops Helix Studio, a workflow platform for computational biology teams, and sells annual enterprise subscriptions plus implementation services. In May 2026 the company raised an $18 million Series A led by Meridian Ventures; its earlier seed round was $4 million in 2023. The company reported 41 enterprise customers and $6.2 million annual recurring revenue for 2025, but did not disclose profitability. Key risks are dependence on a small number of pharmaceutical customers, long security reviews, and uncertain access to some genomic datasets. The company plans to expand in Europe, which is management's stated plan rather than a completed operating milestone."
+    },
+    "checks": [
+      {
+        "id": "all-core-sections",
+        "type": "requiredSectionKeys",
+        "path": "sections",
+        "required": ["公司简介", "投资领域", "CEO", "创始团队", "核心业务", "商业模式", "本轮融资", "融资历史", "财务与经营数据", "风险与问题", "观点", "公司定位", "产品与服务", "经营进展"]
+      },
+      { "id": "company-name", "type": "mustContain", "path": "summary", "value": "Northstar BioCompute" },
+      { "id": "ceo-name", "type": "mustContain", "path": "sections.CEO", "value": "Maya Chen" },
+      { "id": "product-name", "type": "mustContain", "path": "sections.产品与服务", "value": "Helix Studio" },
+      { "id": "series-a", "type": "mustContain", "path": "sections.本轮融资", "value": "1800万" },
+      { "id": "risk-signal", "type": "mustContain", "path": "sections.风险与问题", "value": "客户" }
+    ]
+  }
+]

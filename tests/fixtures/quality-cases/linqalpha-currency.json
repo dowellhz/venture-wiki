@@ -1,0 +1,26 @@
+{
+  "id": "linqalpha-currency",
+  "title": "LinqAlpha 韩元融资金额换算不能离谱",
+  "badEntry": {
+    "title": "LinqAlpha",
+    "type": "公司",
+    "summary": "1. LinqAlpha — AI/金融 — 34亿韩元（约2448亿元） — 未披露轮次",
+    "sections": {
+      "本轮融资": "2026年7月2日，LinqAlpha 获得 34 billion won 融资，约2448亿元。"
+    }
+  },
+  "fixedEntry": {
+    "title": "LinqAlpha",
+    "type": "公司",
+    "summary": "1. LinqAlpha — AI/金融 — 34亿韩元（约人民币1.8亿元） — 未披露轮次",
+    "sections": {
+      "本轮融资": "2026年7月2日，LinqAlpha 获得 34 billion won 融资，约人民币1.8亿元。"
+    }
+  },
+  "checks": [
+    { "id": "keeps-source-amount", "type": "mustContain", "path": "sections.本轮融资", "value": "34 billion won" },
+    { "id": "rejects-impossible-cny-conversion", "type": "mustNotContain", "path": "summary", "value": "2448亿元" },
+    { "id": "cny-conversion-range", "type": "cnyAmountRange", "path": "summary", "min": 150000000, "max": 210000000 }
+  ],
+  "expectedBadFailureIds": ["rejects-impossible-cny-conversion", "cny-conversion-range"]
+}

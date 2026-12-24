@@ -1,0 +1,111 @@
+[data-directory-list-table] {
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 9px;
+}
+
+[data-directory-list-header],
+[data-directory-list-row] {
+  display: grid;
+  align-items: center;
+  column-gap: 28px;
+}
+
+[data-directory-list-layout="standard"] [data-directory-list-header],
+[data-directory-list-layout="standard"] [data-directory-list-row] {
+  grid-template-columns: minmax(150px, 0.75fr) 92px minmax(170px, 0.9fr) minmax(260px, 1.6fr) 150px;
+}
+
+[data-directory-list-layout="person"] [data-directory-list-header],
+[data-directory-list-layout="person"] [data-directory-list-row] {
+  grid-template-columns: minmax(160px, 0.85fr) minmax(220px, 1.2fr) minmax(190px, 1fr);
+}
+
+[data-directory-list-header] {
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 9px;
+  background: #f7f9fc;
+  color: #2c3b53;
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+}
+
+[data-directory-list-row] {
+  min-height: 64px;
+  padding: 14px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-directory-list-row]:hover,
+[data-directory-list-row]:focus,
+[data-directory-list-row]:focus-visible {
+  outline: none;
+  border-color: var(--line);
+  background: #f8fbff;
+  box-shadow: none;
+}
+
+[data-directory-list-table] .company-list-stage {
+  transform: none;
+}
+
+@media (max-width: 1180px) {
+  [data-directory-list-layout="standard"] [data-directory-list-header],
+  [data-directory-list-layout="standard"] [data-directory-list-row] {
+    grid-template-columns: minmax(140px, 0.75fr) 86px minmax(160px, 0.9fr) minmax(220px, 1.4fr);
+  }
+
+  [data-directory-list-layout="standard"] [data-directory-list-header] span:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  [data-directory-list-layout="standard"] [data-directory-list-header],
+  [data-directory-list-layout="standard"] [data-directory-list-row] {
+    grid-template-columns: minmax(132px, 0.9fr) 76px minmax(138px, 1fr) minmax(180px, 1.35fr);
+    gap: 12px;
+  }
+
+  [data-directory-list-layout="person"] [data-directory-list-header],
+  [data-directory-list-layout="person"] [data-directory-list-row] {
+    grid-template-columns: minmax(132px, 0.8fr) minmax(180px, 1.2fr) minmax(160px, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  [data-directory-list-header] {
+    display: none;
+  }
+
+  [data-directory-list-table] {
+    gap: 8px;
+    overflow: visible;
+  }
+
+  [data-directory-list-layout] [data-directory-list-row] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  [data-directory-list-row] strong,
+  [data-directory-list-row] .company-list-category,
+  [data-directory-list-row] .company-list-stage,
+  [data-directory-list-row] em,
+  [data-directory-list-row] .person-directory-name,
+  [data-directory-list-row] .person-directory-role,
+  [data-directory-list-row] .company-list-company,
+  [data-directory-list-row] .person-directory-missing {
+    white-space: normal;
+  }
+}

@@ -1,0 +1,388 @@
+/* Legal document workspace styles. */
+
+.legal-document-layout {
+  display: grid;
+  gap: 18px;
+  font-size: 15px;
+}
+
+.legal-focus-row {
+  display: grid;
+  grid-template-columns: minmax(0, calc(30% - 8px)) minmax(0, calc(70% - 8px));
+  align-items: stretch;
+  gap: 16px;
+  height: calc(100vh - 96px);
+  min-height: 620px;
+}
+
+.legal-management-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.7fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.legal-library-panel,
+.legal-reader-panel,
+.legal-qa-panel,
+.legal-file-panel {
+  min-width: 0;
+  min-height: 0;
+}
+
+.legal-reader-panel,
+.legal-qa-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.legal-reader-panel > .panel-head {
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.legal-reader-panel > .panel-head > div {
+  min-width: 0;
+}
+
+.legal-reader-panel > .panel-head .status-dot {
+  flex: 0 0 auto;
+}
+
+.legal-qa-panel > .panel-head,
+.legal-question-form {
+  flex: 0 0 auto;
+}
+
+.legal-reader {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border: 1px solid #d7e2ef;
+  border-radius: 7px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.legal-reader-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e4eaf2;
+  color: #43546b;
+}
+
+.legal-reader-title strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legal-reader-title span {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.legal-reader pre {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.legal-reader-pdf {
+  min-width: 0;
+}
+
+.legal-pdf-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+.legal-reader pre span {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 1px 10px;
+}
+
+.legal-reader pre span.active {
+  background: #fff4cc;
+}
+
+.legal-reader pre em {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-style: normal;
+  white-space: pre-wrap;
+}
+
+.legal-empty-reader {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1px dashed #c8d6e8;
+  border-radius: 7px;
+  background: #f8fbff;
+  color: #7184a3;
+}
+
+.legal-inline-form,
+.legal-file-form,
+.legal-question-form {
+  display: grid;
+  gap: 10px;
+}
+
+.legal-inline-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-bottom: 14px;
+}
+
+.legal-file-form {
+  grid-template-columns: minmax(160px, 0.4fr) minmax(0, 1fr) auto;
+  margin-bottom: 16px;
+}
+
+.legal-question-form {
+  grid-template-columns: 96px minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #e4eaf2;
+  background: #fff;
+}
+
+.legal-clear-qa-button {
+  min-width: 52px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.legal-visibility-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.legal-visibility-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.legal-visibility-label {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.legal-inline-form input,
+.legal-file-form input,
+.legal-question-form select,
+.legal-question-form textarea {
+  width: 100%;
+  border: 1px solid #c8d6e8;
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: #fff;
+  color: var(--text);
+}
+
+.legal-upload-target {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #c8d6e8;
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: #f7fbff;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legal-question-form textarea {
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  overflow: hidden;
+  resize: none;
+  line-height: 20px;
+}
+
+.legal-question-form select {
+  width: 96px;
+  min-width: 96px;
+  height: 38px;
+  padding: 0 8px;
+}
+
+.legal-question-form .primary-button {
+  width: 76px;
+  min-width: 76px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.legal-collection-list,
+.legal-file-list {
+  display: grid;
+  gap: 10px;
+}
+
+.legal-collection-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #d7e2ef;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--text);
+  text-align: left;
+}
+
+.legal-collection-item.active {
+  border-color: var(--accent);
+  background: #eef6ff;
+}
+
+.legal-file-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #d7e2ef;
+  border-radius: 7px;
+  background: #fff;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.legal-collection-item span,
+.legal-file-item strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.legal-collection-item strong,
+.legal-file-item span,
+.legal-file-item em {
+  color: #62748d;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.legal-file-delete {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .legal-document-layout,
+  .legal-focus-row,
+  .legal-management-row {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .legal-focus-row {
+    height: auto;
+    min-height: 0;
+  }
+
+  .legal-reader-panel,
+  .legal-qa-panel {
+    height: auto;
+    max-height: none;
+    min-height: 560px;
+  }
+
+  .legal-library-panel > .panel-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .legal-file-form,
+  .legal-inline-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .legal-question-form {
+    grid-template-columns: 88px minmax(0, 1fr) 68px;
+  }
+
+  .legal-question-form select {
+    width: 88px;
+    min-width: 88px;
+  }
+
+  .legal-question-form .primary-button {
+    width: 68px;
+    min-width: 68px;
+    padding: 0 8px;
+  }
+
+  .legal-upload-target {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-file-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .legal-file-item strong {
+    grid-column: 1 / -1;
+  }
+}

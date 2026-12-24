@@ -1,0 +1,16 @@
+{
+  "name": "pptxgenjs",
+  "version": "4.0.1-enterprise.1",
+  "description": "Local PptxGenJS 4.0.1 runtime without its unused vulnerable image-size dependency",
+  "license": "MIT",
+  "main": "dist/pptxgen.cjs.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    "types": "./types/index.d.ts",
+    "require": "./dist/pptxgen.cjs.js",
+    "default": "./dist/pptxgen.cjs.js"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1"
+  }
+}

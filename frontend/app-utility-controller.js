@@ -1,0 +1,53 @@
+(function initWikiAppUtilityController(global) {
+  function create(deps = {}) {
+    const {
+      query = () => null,
+      apiBase = "",
+      apiClient = null,
+      nowIso = () => new Date().toISOString(),
+      dateNow = () => Date.now(),
+      random = () => Math.random(),
+      cssApi = global.CSS
+    } = deps;
+
+    function id(prefix) {
+      return `${prefix}_${dateNow().toString(36)}_${random().toString(36).slice(2, 7)}`;
+    }
+
+    function apiPath(path) {
+      return apiClient ? apiClient.path(path) : `${apiBase}${path}`;
+    }
+
+    function cssEscape(value) {
+      if (cssApi?.escape) return cssApi.escape(value);
+      return String(value || "").replace(/["\\]/g, "\\$&");
+    }
+
+    function readInputValue(selector) {
+      const input = query(selector);
+      if (!input) return "";
+      if (input.type === "checkbox") return input.checked ? "1" : "0";
+      return input.value.trim();
+    }
+
+    function formatTokenCount(value) {
+      const count = Number(value || 0);
+      if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M`;
+      if (count >= 1000) return `${(count / 1000).toFixed(1)}K`;
+      return String(Math.round(count));
+    }
+
+    return {
+      id,
+      now: () => nowIso(),
+      apiPath,
+      cssEscape,
+      readInputValue,
+      formatTokenCount
+    };
+  }
+
+  const api = { create };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.WikiAppUtilityController = api;
+})(typeof window !== "undefined" ? window : globalThis);

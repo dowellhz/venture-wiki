@@ -1,0 +1,84 @@
+{
+  "entry": {
+    "id": "entry_fixture_company",
+    "title": "样本新材",
+    "type": "公司",
+    "sourceIds": ["src_fixture_multi_page"],
+    "summary": "样本新材是一家面向航空航天和高端装备的新材料企业。",
+    "sections": {
+      "核心业务": "样本新材面向航空航天和高端装备客户，研发轻质耐高温热防护材料、高导热热管理材料和轻质电磁功能材料。",
+      "融资历史": "样本新材完成数千万元Pre A轮融资。",
+      "观点": "投资人表示，样本新材已将实验室创新转化为关键产品并实现批量供货。"
+    },
+    "fieldEvidence": [
+      {
+        "fieldKey": "sections.核心业务",
+        "fieldLabel": "核心业务",
+        "status": "verified",
+        "sources": [
+          {
+            "sourceId": "src_fixture_multi_page",
+            "sourceTitle": "样本新材业务报道",
+            "url": "https://example.com/business.html",
+            "quote": "样本新材研发轻质耐高温热防护材料、高导热热管理材料和轻质电磁功能材料。"
+          }
+        ]
+      },
+      {
+        "fieldKey": "sections.融资历史",
+        "fieldLabel": "融资历史",
+        "status": "single",
+        "sources": [
+          {
+            "sourceId": "src_fixture_multi_page",
+            "sourceTitle": "样本新材获数千万元Pre A轮融资",
+            "url": "https://example.com/financing.html",
+            "quote": "样本新材完成数千万元Pre A轮融资。"
+          }
+        ]
+      },
+      {
+        "fieldKey": "sections.观点",
+        "fieldLabel": "观点",
+        "status": "single",
+        "sources": [
+          {
+            "sourceId": "src_fixture_multi_page",
+            "sourceTitle": "样本新材投资人观点",
+            "url": "https://example.com/investor-view.html",
+            "quote": "投资人表示，样本新材已将实验室创新转化为关键产品并实现批量供货。"
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "src_fixture_multi_page",
+      "title": "样本新材 融资雷达",
+      "path": "https://example.com/profile.html ; https://example.com/business.html ; https://example.com/financing.html ; https://example.com/investor-view.html",
+      "publicPages": [
+        {
+          "url": "https://example.com/profile.html",
+          "title": "样本新材公司详情",
+          "rawText": "样本新材成立于2024年，总部位于苏州。"
+        },
+        {
+          "url": "https://example.com/business.html",
+          "title": "样本新材业务报道",
+          "rawText": "样本新材研发轻质耐高温热防护材料、高导热热管理材料和轻质电磁功能材料。"
+        },
+        {
+          "url": "https://example.com/financing.html",
+          "title": "样本新材获数千万元Pre A轮融资",
+          "rawText": "样本新材完成数千万元Pre A轮融资。"
+        },
+        {
+          "url": "https://example.com/investor-view.html",
+          "title": "样本新材投资人观点",
+          "rawText": "投资人表示，样本新材已将实验室创新转化为关键产品并实现批量供货。"
+        }
+      ]
+    }
+  ]
+}

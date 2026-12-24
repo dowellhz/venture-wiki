@@ -1,0 +1,137 @@
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  :root {
+    --surface: #ffffff;
+    --panel: #ffffff;
+    --line: #d9e1ec;
+    --border: #d9e1ec;
+    --text: #14213a;
+    --muted: #5f708a;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  body {
+    color: #14213a;
+    font-size: 11pt;
+  }
+
+  .sidebar,
+  .topbar,
+  .metrics,
+  .watch-section,
+  .entry-top-actions,
+  .entry-summary-actions,
+  .section-title-row button,
+  .inline-entry-editor,
+  .entry-qa-float,
+  .ghost-button,
+  .primary-button,
+  .danger-button,
+  .entry-source-tabs,
+  .source-actions {
+    display: none !important;
+  }
+
+  .app-shell,
+  .workspace,
+  .view,
+  .wiki-layout,
+  .article-panel {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .view:not(.active) {
+    display: none !important;
+  }
+
+  .article-title {
+    display: block !important;
+    margin-bottom: 10mm;
+    padding-bottom: 4mm;
+    border-bottom: 1px solid #9fb0c4;
+  }
+
+  .article-title h2 {
+    font-size: 22pt;
+    line-height: 1.2;
+  }
+
+  .article-summary-row,
+  .article-summary-main {
+    display: block !important;
+  }
+
+  .wiki-toc {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .wiki-section,
+  .entry-trace-section,
+  .timeline-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .wiki-section {
+    margin: 0 0 8mm !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .section-title-row {
+    display: block !important;
+  }
+
+  .wiki-section h3,
+  .entry-trace-section h3 {
+    font-size: 15pt;
+    margin: 0 0 3mm;
+    padding-bottom: 2mm;
+    border-bottom: 1px solid #b9c5d4;
+  }
+
+  .rich-text,
+  .compact-rich-text,
+  .wiki-lead {
+    font-size: 11pt;
+    line-height: 1.55;
+  }
+
+  .rich-text table,
+  .wiki-markdown-body table,
+  .structured-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    break-inside: auto;
+    page-break-inside: auto;
+    font-size: 9pt;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: #14213a !important;
+    text-decoration: none !important;
+  }
+}

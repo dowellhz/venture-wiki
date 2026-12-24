@@ -1,0 +1,22 @@
+{
+  "id": "changguang-satellite-financing-table",
+  "title": "长光卫星融资表格不能压缩成一行或重复旧表",
+  "badEntry": {
+    "title": "长光卫星",
+    "type": "公司",
+    "sections": {
+      "融资与股东": "| 时间 | 轮次 | 金额 | 投资方 | 估值 | | --- | --- | --- | --- | --- | | 2026年7月5日 | 战略投资 | 50亿元 | 陆石投资、长发集团、诚通基金、东方资产、海通创新、深创投 | - | | 时间 | 轮次 | 金额 | 投资方 | 估值 | 资金用途 | | --- | --- | --- | --- | --- | --- | | 2026年7月5日 | 战略投资 | 50亿人民币 | 陆石投资领投，长发集团、诚通基金、东方资产等跟投，海通创新、深创投等老股东持续追加 | - | - |"
+    }
+  },
+  "fixedEntry": {
+    "title": "长光卫星",
+    "type": "公司",
+    "sections": {
+      "融资与股东": "| 时间 | 轮次 | 金额 | 投资方 | 估值 | 资金用途 |\n| --- | --- | --- | --- | --- | --- |\n| 2026年7月5日 | 战略投资 | 50亿人民币 | 陆石投资领投，长发集团、诚通基金、东方资产等跟投，海通创新、深创投等老股东持续追加 | - | - |"
+    }
+  },
+  "checks": [
+    { "id": "single-clean-financing-table", "type": "markdownTable", "path": "sections.融资与股东", "expectedColumns": 6, "minTables": 1, "maxTables": 1, "noCompressedTables": true }
+  ],
+  "expectedBadFailureIds": ["single-clean-financing-table"]
+}

@@ -1,0 +1,11 @@
+{
+  "observedAt": "2026-09-07",
+  "method": "production PostgreSQL BEGIN READ ONLY; curated candidate fields",
+  "labelScope": "Stored evidence availability, not verified company nationality",
+  "samples": [
+    { "id": "financing_candidate_mtq7j46o_69m8c", "companyName": "优宝特机器人", "sourceUrl": "https://www.chinastarmarket.cn/detail/2473581", "semanticNormalization": { "status": "confirmed" }, "entityRouting": { "status": "unknown", "targetLibrary": "unknown", "evidenceQuote": "", "countryOrRegion": "", "confidence": 0.9 }, "expectedGroundedDomestic": false },
+    { "id": "financing_candidate_mtmzdbbv_hhbxz", "companyName": "HyImpulse", "sourceUrl": "https://www.itjuzi.com/investevent/14704053", "semanticNormalization": { "status": "confirmed" }, "entityRouting": { "status": "unknown", "targetLibrary": "unknown", "evidenceQuote": "", "countryOrRegion": "", "confidence": 0.9 }, "expectedGroundedDomestic": false },
+    { "id": "financing_candidate_mtmzdbbw_vx0ng", "companyName": "Superluminal Medicines", "sourceUrl": "https://www.itjuzi.com/investevent/14704041", "semanticNormalization": { "status": "confirmed" }, "entityRouting": { "status": "unknown", "targetLibrary": "unknown", "evidenceQuote": "", "countryOrRegion": "", "confidence": 0.9 }, "expectedGroundedDomestic": false },
+    { "id": "financing_candidate_mtjr6zap_3xcdl", "companyName": "天工机器人", "sourceUrl": "https://www.itjuzi.com/investevent/14696773", "semanticNormalization": { "status": "confirmed" }, "entityRouting": { "status": "unknown", "targetLibrary": "unknown", "evidenceQuote": "", "countryOrRegion": "", "confidence": 0.9 }, "expectedGroundedDomestic": false }
+  ]
+}

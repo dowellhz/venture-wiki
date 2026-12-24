@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "capturedAt": "2026-07-30",
+  "implementationCommit": "23f8fc0d",
+  "description": "P0 前外部搜索候选选择行为；P1 语义重排上线前用于影子比较。",
+  "cases": [
+    {
+      "id": "cn-query-round-robin",
+      "maxCandidatePages": 3,
+      "rankByQueryRelevance": false,
+      "pages": [
+        {
+          "url": "https://example.com/company-profile",
+          "title": "示例公司简介",
+          "query": "示例公司 官网"
+        },
+        {
+          "url": "https://example.com/company-product",
+          "title": "示例公司产品",
+          "query": "示例公司 官网"
+        },
+        {
+          "url": "https://news.example.com/funding",
+          "title": "示例公司完成融资",
+          "query": "示例公司 融资"
+        },
+        {
+          "url": "https://news.example.com/investor",
+          "title": "投资方披露",
+          "query": "示例公司 融资"
+        }
+      ],
+      "expectedUrls": [
+        "https://example.com/company-profile",
+        "https://news.example.com/funding",
+        "https://example.com/company-product"
+      ]
+    },
+    {
+      "id": "tracking-url-deduplication",
+      "maxCandidatePages": 3,
+      "rankByQueryRelevance": true,
+      "pages": [
+        {
+          "url": "https://example.com/report?utm_source=bing",
+          "title": "Example funding report",
+          "query": "Example funding"
+        },
+        {
+          "url": "https://EXAMPLE.com/report/#top",
+          "title": "Duplicate report",
+          "query": "Example funding"
+        },
+        {
+          "url": "https://example.com/about",
+          "title": "Example company profile",
+          "query": "Example company profile"
+        }
+      ],
+      "expectedUrls": [
+        "https://example.com/report?utm_source=bing",
+        "https://example.com/about"
+      ]
+    }
+  ]
+}

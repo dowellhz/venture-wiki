@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "entryDraftSqlWriters": {
+    "storage/postgres/identity/postgres-person-identity-merge-store.js": {
+      "owner": "Entity Identity",
+      "state": "owned",
+      "exit": "Human-confirmed cross-aggregate merge command; keep atomic revision, redirect and audit invariants."
+    },
+    "storage/postgres/postgres-draft-record-access.js": {
+      "owner": "Knowledge Entry",
+      "state": "owned",
+      "exit": "Canonical Draft repository writer."
+    },
+    "storage/postgres/postgres-entry-commit-store.js": {
+      "owner": "Knowledge Entry",
+      "state": "owned",
+      "exit": "Canonical atomic approval and retained-draft commit writer."
+    },
+    "storage/postgres/postgres-entry-version-store.js": {
+      "owner": "Knowledge Entry",
+      "state": "owned",
+      "exit": "Canonical Entry version history and current-version pointer writer."
+    },
+    "storage/postgres/postgres-entry-write-store.js": {
+      "owner": "Knowledge Entry",
+      "state": "owned",
+      "exit": "Canonical low-level Entry repository writer; callers must use Entry commands."
+    }
+  }
+}

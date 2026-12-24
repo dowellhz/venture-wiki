@@ -1,0 +1,217 @@
+[
+  {
+    "id": "us-outbound-ai-notification",
+    "question": "美元基金哪些投资需要通知？",
+    "answerMode": "file",
+    "expected": {
+      "minCitations": 1,
+      "minHitCount": 1,
+      "minCandidateChunkCount": 1,
+      "minSelectedFileCount": 1,
+      "minSelectedHitSummaries": 1,
+      "minCandidateSummaries": 1,
+      "allowedTraceStatuses": ["grounded", "common_knowledge_with_files"],
+      "requiredTraceFields": ["selectedFileNames", "selectedHitSummaries", "candidateSummaries", "keywordCandidateSummaries"],
+      "requiredSelectedFileNames": ["31 CFR Part 850"],
+      "requiredAnswerTerms": ["notifiable transaction", "covered activity"],
+      "requiredAnswerSections": ["结论", "依据"],
+      "requiredCitationSources": ["31 CFR Part 850"],
+      "forbiddenAnswerPatterns": ["假设你是一个职业律师", "输出 JSON 对象", "contexts"]
+    },
+    "actual": {
+      "answer": "## 结论\n\n美元基金涉及 U.S. person 对关注国家相关 AI 公司的 covered activity 投资时，可能构成 notifiable transaction，需要向财政部通知 [L1]。\n\n## 依据\n\n31 CFR Part 850 对 notifiable transaction 和 covered activity 作出规定 [L1]。",
+      "citations": [
+        {
+          "id": "L1",
+          "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+          "quote": "notifiable transaction involving a covered activity"
+        }
+      ],
+      "retrievalTrace": {
+        "status": "grounded",
+        "hitCount": 3,
+        "candidateChunkCount": 12,
+        "selectedFileNames": ["31 CFR Part 850 (up to date as of 7-01-2026).pdf"],
+        "candidateSummaries": [
+          {
+            "chunkId": "chunk_1",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "score": 18.2,
+            "keywordScore": 5,
+            "exactScore": 10,
+            "textPreview": "notifiable transaction involving a covered activity"
+          }
+        ],
+        "selectedHitSummaries": [
+          {
+            "chunkId": "chunk_1",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "selected": true,
+            "score": 18.2,
+            "textPreview": "notifiable transaction involving a covered activity"
+          }
+        ],
+        "keywordCandidateSummaries": [
+          {
+            "chunkId": "chunk_1",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "selected": true,
+            "keywordScore": 5,
+            "textPreview": "notifiable transaction involving a covered activity"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "us-outbound-ai-prohibited-transaction",
+    "question": "美国机构投资中国 AI 公司哪些情况可能被禁止？",
+    "answerMode": "file",
+    "expected": {
+      "minCitations": 2,
+      "minHitCount": 2,
+      "minCandidateChunkCount": 2,
+      "minSelectedFileCount": 1,
+      "minSelectedHitSummaries": 2,
+      "minCandidateSummaries": 2,
+      "allowedTraceStatuses": ["grounded"],
+      "requiredTraceFields": ["selectedFileNames", "selectedHitSummaries", "candidateSummaries", "keywordCandidateSummaries", "rerankStatus", "vectorSearchStatus"],
+      "requiredSelectedFileNames": ["31 CFR Part 850"],
+      "requiredAnswerTerms": ["prohibited transaction", "covered activity", "country of concern"],
+      "requiredAnswerSections": ["结论", "依据", "分析"],
+      "requiredCitationSources": ["31 CFR Part 850"],
+      "forbiddenAnswerPatterns": ["假设你是一个职业律师", "输出 JSON 对象", "contexts"]
+    },
+    "actual": {
+      "answer": "## 结论\n\n如果美国机构作为 U.S. person 向 country of concern 相关主体进行 covered activity 投资，且该交易落入 prohibited transaction 范围，则不得进行该投资 [L1][L2]。\n\n## 依据\n\n31 CFR Part 850 区分 notifiable transaction 和 prohibited transaction，并围绕 covered activity、covered foreign person 与关注国家设置限制 [L1][L2]。\n\n## 分析\n\n需要先确认目标公司是否属于 covered foreign person，再确认 AI 业务是否属于 covered activity；若两项均满足并触发禁止条款，应按禁止交易处理 [L2]。",
+      "citations": [
+        {
+          "id": "L1",
+          "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+          "quote": "prohibited transaction"
+        },
+        {
+          "id": "L2",
+          "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+          "quote": "covered activity in a country of concern"
+        }
+      ],
+      "retrievalTrace": {
+        "status": "grounded",
+        "hitCount": 6,
+        "candidateChunkCount": 18,
+        "rerankStatus": "applied",
+        "vectorSearchStatus": "ok",
+        "selectedFileNames": ["31 CFR Part 850 (up to date as of 7-01-2026).pdf"],
+        "candidateSummaries": [
+          {
+            "chunkId": "chunk_2",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "score": 22.1,
+            "keywordScore": 6,
+            "textPreview": "prohibited transaction and covered activity"
+          },
+          {
+            "chunkId": "chunk_3",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "score": 19.4,
+            "keywordScore": 5,
+            "textPreview": "country of concern and covered foreign person"
+          }
+        ],
+        "selectedHitSummaries": [
+          {
+            "chunkId": "chunk_2",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "selected": true,
+            "score": 22.1,
+            "textPreview": "prohibited transaction and covered activity"
+          },
+          {
+            "chunkId": "chunk_3",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "selected": true,
+            "score": 19.4,
+            "textPreview": "country of concern and covered foreign person"
+          }
+        ],
+        "keywordCandidateSummaries": [
+          {
+            "chunkId": "chunk_2",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "selected": true,
+            "keywordScore": 6,
+            "textPreview": "prohibited transaction and covered activity"
+          },
+          {
+            "chunkId": "chunk_3",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "selected": true,
+            "keywordScore": 5,
+            "textPreview": "country of concern and covered foreign person"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "web-augmented-source-url",
+    "question": "如果法规材料不够新，能否用美国财政部网页补充判断？",
+    "answerMode": "common",
+    "expected": {
+      "minCitations": 2,
+      "minHitCount": 1,
+      "minCandidateChunkCount": 1,
+      "minSelectedFileCount": 1,
+      "minSelectedHitSummaries": 1,
+      "minCandidateSummaries": 1,
+      "allowedTraceStatuses": ["common_knowledge_with_files", "web_augmented"],
+      "requiredTraceFields": ["selectedFileNames", "selectedHitSummaries", "candidateSummaries", "webContextCount"],
+      "requiredSelectedFileNames": ["31 CFR Part 850"],
+      "requiredAnswerTerms": ["Treasury", "31 CFR Part 850"],
+      "requiredAnswerSections": ["结论", "依据"],
+      "requiredCitationSources": ["31 CFR Part 850", "treasury.gov"],
+      "forbiddenAnswerPatterns": ["假设你是一个职业律师", "输出 JSON 对象", "contexts"]
+    },
+    "actual": {
+      "answer": "## 结论\n\n可以在已上传的 31 CFR Part 850 材料基础上，用 Treasury 官网公开页面补充核验最新口径，但回答仍应区分本地材料依据和网页依据 [L1][L2]。\n\n## 依据\n\n本地材料提供 31 CFR Part 850 的制度框架；Treasury 页面用于补充最新公开说明或更新提示 [L1][L2]。",
+      "citations": [
+        {
+          "id": "L1",
+          "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+          "quote": "31 CFR Part 850"
+        },
+        {
+          "id": "L2",
+          "title": "Outbound Investment Security Program",
+          "url": "https://home.treasury.gov/policy-issues/international/outbound-investment-program",
+          "quote": "Treasury outbound investment program"
+        }
+      ],
+      "retrievalTrace": {
+        "status": "web_augmented",
+        "hitCount": 2,
+        "candidateChunkCount": 8,
+        "webContextCount": 1,
+        "selectedFileNames": ["31 CFR Part 850 (up to date as of 7-01-2026).pdf"],
+        "candidateSummaries": [
+          {
+            "chunkId": "chunk_4",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "score": 16.7,
+            "textPreview": "31 CFR Part 850"
+          }
+        ],
+        "selectedHitSummaries": [
+          {
+            "chunkId": "chunk_4",
+            "fileName": "31 CFR Part 850 (up to date as of 7-01-2026).pdf",
+            "selected": true,
+            "score": 16.7,
+            "textPreview": "31 CFR Part 850"
+          }
+        ]
+      }
+    }
+  }
+]

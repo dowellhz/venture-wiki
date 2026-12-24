@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    { "pattern": "audit", "category": "audit-adapter", "files": 2, "owner": "Platform", "exitCondition": "Retain only inside the canonical audit adapter boundary." },
+    { "pattern": "audit", "category": "business-direct", "files": 47, "owner": "Architecture", "exitCondition": "Migrate high-volume services to createAuditRecorder or createAuditedService and shrink this count." },
+    { "pattern": "audit", "category": "composition-boundary", "files": 10, "owner": "Runtime", "exitCondition": "Retain only low-frequency composition and worker lifecycle events." },
+    { "pattern": "audit", "category": "decorated-service", "files": 2, "owner": "Platform", "exitCondition": "Remove residual direct calls when the service decorator covers the same event." },
+    { "pattern": "map", "category": "algorithm-index", "files": 318, "owner": "Domain Owners", "exitCondition": "Retain only request-local or pure algorithm indexes; move lifecycle state to Cache." },
+    { "pattern": "map", "category": "capability-registry", "files": 7, "owner": "Architecture", "exitCondition": "Retain stable registration indexes; do not treat them as expiring caches." },
+    { "pattern": "map", "category": "inflight-registry", "files": 2, "owner": "Platform", "exitCondition": "Retain only bounded in-flight promise deduplication that removes settled entries." },
+    { "pattern": "map", "category": "persistent-state-index", "files": 1, "owner": "Connectors", "exitCondition": "Retain only as an indexed mirror of explicit durable state, with bounded history and persistence." },
+    { "pattern": "map", "category": "request-view-index", "files": 41, "owner": "Web", "exitCondition": "Retain only request or render scoped indexes with no cross-request lifecycle." },
+    { "pattern": "result", "category": "legacy-domain-failure", "files": 60, "owner": "Domain Owners", "exitCondition": "Migrate genuinely fallible domain workflows to Result.fail with stable code and retryable metadata." },
+    { "pattern": "result", "category": "protocol-dto", "files": 46, "owner": "API", "exitCondition": "Retain only external protocol and UI DTO shapes; do not treat them as domain Result." },
+    { "pattern": "result", "category": "stable-result", "files": 38, "owner": "Platform", "exitCondition": "Retain while failures use the shared Result contract and stable domain codes." },
+    { "pattern": "result", "category": "tooling-result", "files": 18, "owner": "Developer Experience", "exitCondition": "Retain CLI protocol results; migrate embedded domain failures to Result." },
+    { "pattern": "retry", "category": "durable-attempt", "files": 1, "owner": "Workflow Runtime", "exitCondition": "Retain attempts only when persisted with lease, checkpoint and retry budget." },
+    { "pattern": "retry", "category": "bounded-repair-loop", "files": 1, "owner": "Domain Owners", "exitCondition": "Retain only bounded targeted repair loops that preserve the best artifact and expose attempt history." },
+    { "pattern": "retry", "category": "domain-iteration", "files": 4, "owner": "Domain Owners", "exitCondition": "Retain loops whose attempt variable is domain data iteration rather than external-call retry." },
+    { "pattern": "retry", "category": "shared-retry-runtime", "files": 1, "owner": "Platform", "exitCondition": "Retain as the single in-process retry implementation." },
+    { "pattern": "retry", "category": "ui-attempt-state", "files": 1, "owner": "Web", "exitCondition": "Retain only bounded UI attempt state; no external effect replay." }
+  ]
+}

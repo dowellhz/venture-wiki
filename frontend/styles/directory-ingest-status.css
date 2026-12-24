@@ -1,0 +1,59 @@
+.directory-job-status-group {
+  position: relative;
+}
+
+.directory-job-status-group > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.directory-job-status-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.directory-job-status-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  width: min(360px, 80vw);
+  max-height: 320px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #d9e4f5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgb(15 23 42 / 16%);
+}
+
+.directory-job-status-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  padding: 8px 10px;
+  color: #16233a;
+  font-size: 13px;
+}
+
+.directory-job-status-item + .directory-job-status-item {
+  border-top: 1px solid #edf2f8;
+}
+
+.directory-job-status-item strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directory-job-status-item span {
+  color: #1d4ed8;
+  font-weight: var(--font-weight-semibold);
+}
+
+.directory-job-status-item em {
+  grid-column: 1 / -1;
+  color: #64748b;
+  font-style: normal;
+  line-height: 1.4;
+}

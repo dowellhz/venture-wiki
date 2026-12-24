@@ -1,0 +1,61 @@
+.person-review-task {
+  display: grid;
+  gap: 18px;
+  max-width: 960px;
+}
+
+.person-review-task-head {
+  display: grid;
+  gap: 7px;
+}
+
+.person-review-task-head small,
+.person-review-task-head p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.person-review-task-head h3 {
+  margin: 0;
+}
+
+.person-review-comparison {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.person-review-comparison-row {
+  align-items: center;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(120px, 0.6fr) repeat(2, minmax(0, 1fr));
+  padding: 13px 16px;
+}
+
+.person-review-comparison-row + .person-review-comparison-row {
+  border-top: 1px solid var(--line);
+}
+
+.person-review-comparison-row > span {
+  color: var(--muted);
+}
+
+.person-review-comparison-head {
+  background: var(--panel-soft);
+}
+
+.person-review-actions {
+  margin-top: 0;
+}
+
+@media (max-width: 720px) {
+  .person-review-comparison-row {
+    gap: 8px;
+    grid-template-columns: 1fr;
+  }
+
+  .person-review-comparison-head {
+    display: none;
+  }
+}

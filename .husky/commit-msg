@@ -1,0 +1,2 @@
+#!/bin/sh
+node scripts/git-hooks/run-hook.mjs commit-msg "$1"

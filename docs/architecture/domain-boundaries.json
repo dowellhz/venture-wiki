@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "f8c3380110a8d541eb8340bb0b74ea1480f0f440",
+  "logicalDomains": {
+    "control-plane": {
+      "allowedDependencies": [
+        "automation-family",
+        "content-generation",
+        "entity-identity",
+        "knowledge-entry",
+        "quality-decision",
+        "reporting-delivery",
+        "research-evidence",
+        "retrieval-qa",
+        "workflow-runtime"
+      ]
+    },
+    "entity-identity": {
+      "allowedDependencies": ["workflow-runtime"]
+    },
+    "knowledge-entry": {
+      "allowedDependencies": ["entity-identity", "quality-decision", "workflow-runtime"]
+    },
+    "research-evidence": {
+      "allowedDependencies": ["entity-identity", "workflow-runtime"]
+    },
+    "content-generation": {
+      "allowedDependencies": [
+        "entity-identity",
+        "knowledge-entry",
+        "quality-decision",
+        "research-evidence",
+        "workflow-runtime"
+      ]
+    },
+    "quality-decision": {
+      "allowedDependencies": [
+        "content-generation",
+        "entity-identity",
+        "knowledge-entry",
+        "research-evidence",
+        "workflow-runtime"
+      ]
+    },
+    "workflow-runtime": {
+      "allowedDependencies": []
+    },
+    "automation-family": {
+      "allowedDependencies": [
+        "content-generation",
+        "entity-identity",
+        "knowledge-entry",
+        "quality-decision",
+        "reporting-delivery",
+        "research-evidence",
+        "workflow-runtime"
+      ]
+    },
+    "retrieval-qa": {
+      "allowedDependencies": ["content-generation", "entity-identity", "knowledge-entry", "research-evidence"]
+    },
+    "reporting-delivery": {
+      "allowedDependencies": [
+        "content-generation",
+        "knowledge-entry",
+        "quality-decision",
+        "workflow-runtime"
+      ]
+    }
+  },
+  "physicalDomains": {
+    "ai": {
+      "logicalDomain": "content-generation",
+      "publicEntrypoints": ["model-execution-public.js", "public.js"]
+    },
+    "auth": {
+      "logicalDomain": "control-plane",
+      "publicEntrypoints": []
+    },
+    "automation": {
+      "logicalDomain": "automation-family",
+      "publicEntrypoints": ["module.js"]
+    },
+    "company": {
+      "logicalDomain": "content-generation",
+      "publicEntrypoints": ["entry-integration-public.js", "public.js"]
+    },
+    "company-similarity": {
+      "logicalDomain": "retrieval-qa",
+      "publicEntrypoints": []
+    },
+    "connectors": {
+      "logicalDomain": "control-plane",
+      "publicEntrypoints": []
+    },
+    "content-relation": {
+      "logicalDomain": "retrieval-qa",
+      "publicEntrypoints": []
+    },
+    "control-plane": {
+      "logicalDomain": "control-plane",
+      "publicEntrypoints": ["module.js"]
+    },
+    "crawler": {
+      "logicalDomain": "research-evidence",
+      "publicEntrypoints": [],
+      "allowedPublicDependencies": ["ai"]
+    },
+    "entity-resolution": {
+      "logicalDomain": "entity-identity",
+      "publicEntrypoints": []
+    },
+    "entity-watch": {
+      "logicalDomain": "entity-identity",
+      "publicEntrypoints": []
+    },
+    "entry": {
+      "logicalDomain": "knowledge-entry",
+      "publicEntrypoints": ["module.js", "public.js"],
+      "allowedPublicDependencies": ["company"]
+    },
+    "evaluation": {
+      "logicalDomain": "quality-decision",
+      "publicEntrypoints": []
+    },
+    "financing-analysis": {
+      "logicalDomain": "reporting-delivery",
+      "publicEntrypoints": ["public.js"]
+    },
+    "financing-classification": {
+      "logicalDomain": "reporting-delivery",
+      "publicEntrypoints": []
+    },
+    "financing-trends": {
+      "logicalDomain": "reporting-delivery",
+      "publicEntrypoints": []
+    },
+    "frontend": {
+      "logicalDomain": "control-plane",
+      "publicEntrypoints": []
+    },
+    "identity": {
+      "logicalDomain": "entity-identity",
+      "publicEntrypoints": ["module.js"]
+    },
+    "industry-document": {
+      "logicalDomain": "automation-family",
+      "publicEntrypoints": ["module.js"]
+    },
+    "industry-paper": {
+      "logicalDomain": "automation-family",
+      "publicEntrypoints": []
+    },
+    "industry-prospectus": {
+      "logicalDomain": "automation-family",
+      "publicEntrypoints": ["public.js"]
+    },
+    "ingest": {
+      "logicalDomain": "content-generation",
+      "publicEntrypoints": ["module.js", "public.js"]
+    },
+    "ingest-pipeline": {
+      "logicalDomain": "content-generation",
+      "publicEntrypoints": []
+    },
+    "legal-document": {
+      "logicalDomain": "automation-family",
+      "publicEntrypoints": []
+    },
+    "meeting-prep": {
+      "logicalDomain": "content-generation",
+      "publicEntrypoints": []
+    },
+    "meeting-sum": {
+      "logicalDomain": "content-generation",
+      "publicEntrypoints": []
+    },
+    "operations": {
+      "logicalDomain": "control-plane",
+      "publicEntrypoints": []
+    },
+    "person": {
+      "logicalDomain": "automation-family",
+      "publicEntrypoints": ["module.js"]
+    },
+    "presentation": {
+      "logicalDomain": "reporting-delivery",
+      "publicEntrypoints": ["index.js"]
+    },
+    "qa": {
+      "logicalDomain": "retrieval-qa",
+      "publicEntrypoints": ["module.js"]
+    },
+    "quality": {
+      "logicalDomain": "quality-decision",
+      "publicEntrypoints": ["module.js", "public.js", "wiki-lint-job-contract.js"]
+    },
+    "radar-company": {
+      "logicalDomain": "automation-family",
+      "publicEntrypoints": []
+    },
+    "rag": {
+      "logicalDomain": "retrieval-qa",
+      "publicEntrypoints": []
+    },
+    "recommendation": {
+      "logicalDomain": "retrieval-qa",
+      "publicEntrypoints": []
+    },
+    "report": {
+      "logicalDomain": "reporting-delivery",
+      "publicEntrypoints": ["module.js", "public.js"]
+    },
+    "research": {
+      "logicalDomain": "research-evidence",
+      "publicEntrypoints": ["module.js"]
+    },
+    "review-inbox": {
+      "logicalDomain": "control-plane",
+      "publicEntrypoints": []
+    },
+    "source-processing": {
+      "logicalDomain": "research-evidence",
+      "publicEntrypoints": []
+    },
+    "us-company": {
+      "logicalDomain": "automation-family",
+      "publicEntrypoints": ["module.js", "public.js"]
+    },
+    "text": {
+      "logicalDomain": "content-generation",
+      "publicEntrypoints": ["public.js"]
+    },
+    "weekly-financing": {
+      "logicalDomain": "reporting-delivery",
+      "publicEntrypoints": ["public.js"]
+    },
+    "workflow-runtime": {
+      "logicalDomain": "workflow-runtime",
+      "publicEntrypoints": ["module.js", "public.js"]
+    }
+  },
+  "supportAreas": {
+    "compositionRoots": ["mcp", "routes", "scripts", "server"],
+    "infrastructureAdapters": [
+      "adapters",
+      "artifact",
+      "browser-search",
+      "config",
+      "document-loaders",
+      "ops",
+      "repositories",
+      "storage"
+    ],
+    "sharedKernel": ["core", "normalizers", "shared", "shared-ai", "shared-company", "text"]
+  },
+  "dependencyAudit": {
+    "roots": [
+      "ai",
+      "auth",
+      "company",
+      "company-similarity",
+      "connectors",
+      "content-relation",
+      "crawler",
+      "entry",
+      "financing-analysis",
+      "industry-document",
+      "industry-paper",
+      "industry-prospectus",
+      "ingest",
+      "legal-document",
+      "meeting-prep",
+      "meeting-sum",
+      "person",
+      "qa",
+      "quality",
+      "radar-company",
+      "rag",
+      "report",
+      "source-processing",
+      "text",
+      "us-company",
+      "weekly-financing"
+    ],
+    "sharedKernelRoots": ["text"],
+    "publicContractDirectories": ["contracts"],
+    "baselineFile": "tests/domain-boundary-imports.baseline.json"
+  },
+  "temporaryExceptions": []
+}

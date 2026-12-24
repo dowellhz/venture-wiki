@@ -1,0 +1,149 @@
+{
+  "capturedAt": "2026-07-30",
+  "baselineCommit": "fe526a6c22ccaaf55de3dc1ed0385cb4eeaa0e18",
+  "scope": "deterministic in-process benchmark; no production or personal data",
+  "cases": [
+    {
+      "id": "exact-title-plus-semantic-only",
+      "query": "Acme",
+      "limit": 5,
+      "textEntries": [
+        {
+          "id": "e-acme",
+          "title": "Acme",
+          "type": "公司",
+          "summary": "robotics platform",
+          "sections": {}
+        }
+      ],
+      "usRecords": [
+        {
+          "id": "u-acme-health",
+          "nameEn": "Acme Health",
+          "oneLinerEn": "health platform"
+        }
+      ],
+      "hydratedEntries": [
+        {
+          "id": "e-acme",
+          "title": "Acme",
+          "type": "公司",
+          "aliases": [],
+          "summary": "robotics platform"
+        },
+        {
+          "id": "e-robotics",
+          "title": "Robotics Research",
+          "type": "公司",
+          "aliases": [],
+          "summary": "embodied intelligence"
+        }
+      ],
+      "vectorRows": [
+        {
+          "id": "v1",
+          "company_name": "Robotics Research",
+          "content": "Acme-like robot foundation model",
+          "score": 0.99
+        },
+        {
+          "id": "v2",
+          "company_name": "Acme",
+          "content": "robotics platform",
+          "score": 0.8
+        }
+      ],
+      "before": [
+        {
+          "title": "Acme",
+          "method": "text",
+          "score": 111
+        },
+        {
+          "title": "Acme Health",
+          "method": "us-text",
+          "score": 106
+        }
+      ],
+      "expectedOrder": [
+        "Acme",
+        "Acme Health",
+        "Robotics Research"
+      ]
+    },
+    {
+      "id": "cross-channel-consensus",
+      "query": "AI infrastructure",
+      "limit": 5,
+      "textEntries": [
+        {
+          "id": "e-alpha",
+          "title": "Alpha Cloud",
+          "type": "公司",
+          "summary": "AI infrastructure platform",
+          "sections": {}
+        },
+        {
+          "id": "e-beta",
+          "title": "Beta Compute",
+          "type": "公司",
+          "summary": "AI infrastructure software",
+          "sections": {}
+        }
+      ],
+      "usRecords": [],
+      "hydratedEntries": [
+        {
+          "id": "e-beta",
+          "title": "Beta Compute",
+          "type": "公司",
+          "aliases": [],
+          "summary": "AI infrastructure software"
+        },
+        {
+          "id": "e-gamma",
+          "title": "Gamma Systems",
+          "type": "公司",
+          "aliases": [],
+          "summary": "model serving stack"
+        }
+      ],
+      "vectorRows": [
+        {
+          "id": "v3",
+          "company_name": "Beta Compute",
+          "content": "AI infrastructure control plane",
+          "score": 0.94
+        },
+        {
+          "id": "v4",
+          "company_name": "Gamma Systems",
+          "content": "distributed model serving infrastructure",
+          "score": 0.92
+        }
+      ],
+      "before": [
+        {
+          "title": "Alpha Cloud",
+          "method": "text",
+          "score": 102
+        },
+        {
+          "title": "Beta Compute",
+          "method": "text",
+          "score": 102
+        },
+        {
+          "title": "Gamma Systems",
+          "method": "vector",
+          "score": 0.92
+        }
+      ],
+      "expectedOrder": [
+        "Beta Compute",
+        "Alpha Cloud",
+        "Gamma Systems"
+      ]
+    }
+  ]
+}

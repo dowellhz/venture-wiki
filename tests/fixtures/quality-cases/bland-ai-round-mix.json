@@ -1,0 +1,30 @@
+{
+  "id": "bland-ai-round-mix",
+  "title": "Bland AI 公司简介不能混入融资字段 dump",
+  "badEntry": {
+    "title": "Bland AI",
+    "type": "公司",
+    "summary": "Bland AI 是对话式人工智能平台提供商。",
+    "sections": {
+      "公司简介": "Bland AI 融资日期： 融资轮次： C轮 融资金额：5000万美元 投资方：Dell Technologies Capital、Y Combinator、Pioneer Fund、Upfront Ventures。",
+      "本轮融资": "C轮，5000万美元。",
+      "融资历史": "A轮融资为历史融资。"
+    }
+  },
+  "fixedEntry": {
+    "title": "Bland AI",
+    "type": "公司",
+    "summary": "Bland AI 是一家面向企业客户的对话式人工智能平台提供商。",
+    "sections": {
+      "公司简介": "Bland AI 是一家面向企业客户的对话式人工智能平台提供商，业务聚焦自动化电话沟通和企业 AI 语音交互。",
+      "本轮融资": "公司本轮融资为 C轮，融资金额为5000万美元。",
+      "融资历史": "A轮属于历史融资，不应替代当前 C轮融资信息。"
+    }
+  },
+  "checks": [
+    { "id": "company-intro-no-financing-field-dump", "type": "fieldDump", "path": "sections.公司简介", "maxHits": 1 },
+    { "id": "current-round-keeps-series-c", "type": "mustContain", "path": "sections.本轮融资", "value": "C轮" },
+    { "id": "history-keeps-series-a", "type": "mustContain", "path": "sections.融资历史", "value": "A轮" }
+  ],
+  "expectedBadFailureIds": ["company-intro-no-financing-field-dump"]
+}

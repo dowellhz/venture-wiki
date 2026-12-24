@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "tableOwners": {
+    "content_recommendation_generations": "Retrieval and QA",
+    "content_recommendation_results": "Retrieval and QA",
+    "content_recommendation_tasks": "Retrieval and QA",
+    "content_relation_assertions": "Retrieval and QA",
+    "content_relation_candidates": "Retrieval and QA",
+    "content_relation_evidence": "Retrieval and QA",
+    "content_relation_node_aliases": "Retrieval and QA",
+    "content_relation_nodes": "Retrieval and QA",
+    "content_relation_projection_runs": "Retrieval and QA",
+    "content_relation_projection_tasks": "Retrieval and QA",
+    "industry_paper_sources": "Industry Automation",
+    "industry_papers": "Industry Automation",
+    "industry_prospectus_research_dossiers": "Industry Automation",
+    "industry_prospectus_sources": "Industry Automation",
+    "industry_prospectuses": "Industry Automation",
+    "legal_chunks": "Legal Knowledge",
+    "legal_collections": "Legal Knowledge",
+    "legal_documents": "Legal Knowledge",
+    "legal_files": "Legal Knowledge",
+    "legal_qa_messages": "Legal Knowledge",
+    "legal_qa_sessions": "Legal Knowledge",
+    "research_graph_edges": "Retrieval and QA",
+    "research_graph_mentions": "Retrieval and QA",
+    "research_graph_nodes": "Retrieval and QA",
+    "wiki_app_state": "Compatibility State",
+    "wiki_audit_events": "Audit Platform",
+    "wiki_auth_state": "Control Plane",
+    "wiki_batch_ingest_items": "Content Generation",
+    "wiki_chunks": "Retrieval and QA",
+    "wiki_company_directory_taxonomy": "Company Directory",
+    "wiki_company_similarity_feedback": "Retrieval and QA",
+    "wiki_consumer_inbox": "Workflow Runtime",
+    "wiki_corpus_frontier_cursors": "Knowledge Maintenance",
+    "wiki_crawler_domain_health": "Workflow Runtime",
+    "wiki_documents": "Research and Evidence",
+    "wiki_drafts": "Knowledge Entry",
+    "wiki_entity_aliases": "Entity Identity",
+    "wiki_entity_external_identifiers": "Entity Identity",
+    "wiki_entity_identities": "Entity Identity",
+    "wiki_entity_identity_redirects": "Entity Identity",
+    "wiki_entity_relationship_events": "Entity Identity",
+    "wiki_entity_relationships": "Entity Identity",
+    "wiki_entity_resolution_decisions": "Entity Identity",
+    "wiki_entity_watches": "Entity Identity",
+    "wiki_entries": "Knowledge Entry",
+    "wiki_entry_directory_categories": "Retrieval and QA",
+    "wiki_entry_delete_tombstones": "Knowledge Entry",
+    "wiki_entry_presentations": "Presentation Projection",
+    "wiki_entry_publication_receipts": "Knowledge Entry",
+    "wiki_entry_quality_decisions": "Quality Decision",
+    "wiki_entry_versions": "Knowledge Entry",
+    "wiki_events": "Knowledge Entry",
+    "wiki_financing_radar_candidates": "CN Radar",
+    "wiki_financing_radar_notify_claims": "CN Radar",
+    "wiki_financing_radar_runs": "CN Radar",
+    "wiki_financing_radar_state": "CN Radar",
+    "wiki_financing_report_manifests": "Reporting and Delivery",
+    "wiki_financing_report_schedule_manifests": "Reporting and Delivery",
+    "wiki_financing_topic_assessments": "CN Radar",
+    "wiki_industry_reports": "Industry Automation",
+    "wiki_investor_entities": "Entity Identity",
+    "wiki_jobs": "Workflow Runtime",
+    "wiki_knowledge_gap_work_items": "Knowledge Maintenance",
+    "wiki_lint_executions": "Knowledge Maintenance",
+    "wiki_lint_findings": "Knowledge Maintenance",
+    "wiki_lint_runs": "Knowledge Maintenance",
+    "wiki_lint_state": "Knowledge Maintenance",
+    "wiki_meeting_prep_brief_versions": "Content Generation",
+    "wiki_meeting_prep_briefs": "Content Generation",
+    "wiki_meeting_sum_report_versions": "Content Generation",
+    "wiki_meeting_sum_reports": "Content Generation",
+    "wiki_outbox_events": "Workflow Runtime",
+    "wiki_person_duplicate_review_items": "Person Domain",
+    "wiki_person_duplicate_review_runs": "Person Domain",
+    "wiki_pipeline_items": "Workflow Runtime",
+    "wiki_pipeline_stage_checkpoints": "Workflow Runtime",
+    "wiki_relation_feedback": "Retrieval and QA",
+    "wiki_research_graph_knowledge_state": "Retrieval and QA",
+    "wiki_source_processing_attempts": "Research and Evidence",
+    "wiki_sources_core": "Research and Evidence",
+    "wiki_token_usage_hourly": "Usage Projection",
+    "wiki_token_usage_totals": "Usage Projection",
+    "wiki_us_companies": "Overseas Radar/Profile",
+    "wiki_us_company_config": "Overseas Radar/Profile",
+    "wiki_us_company_directory_projections": "Overseas Radar/Profile",
+    "wiki_us_company_discovery_events": "Overseas Radar/Profile",
+    "wiki_us_company_discovery_query_ledger": "Overseas Radar/Profile",
+    "wiki_us_company_discovery_source_health": "Overseas Radar/Profile",
+    "wiki_us_company_entity_candidates": "Overseas Radar/Profile",
+    "wiki_us_company_funding_claims": "Overseas Radar/Profile",
+    "wiki_us_company_funding_events": "Overseas Radar/Profile",
+    "wiki_us_company_projections": "Overseas Radar/Profile",
+    "wiki_us_company_radar_candidates": "Overseas Radar/Profile",
+    "wiki_us_company_radar_runs": "Overseas Radar/Profile",
+    "wiki_us_company_sources": "Overseas Radar/Profile",
+    "wiki_us_company_versions": "Overseas Radar/Profile",
+    "wiki_web_page_corpus": "Research and Evidence",
+    "wiki_weekly_financing_subscriptions": "Reporting and Delivery"
+  },
+  "directWriters": {
+    "content_recommendation_generations": [
+      "storage/postgres/recommendation/postgres-content-recommendation-repository.js"
+    ],
+    "content_recommendation_results": [
+      "storage/postgres/recommendation/postgres-content-recommendation-repository.js"
+    ],
+    "content_recommendation_tasks": [
+      "storage/postgres/recommendation/postgres-content-recommendation-repository.js"
+    ],
+    "content_relation_assertions": [
+      "storage/postgres/content-relation/postgres-content-relation-cleanup-repository.js",
+      "storage/postgres/content-relation/postgres-content-relation-repository.js",
+      "storage/postgres/content-relation/postgres-content-relation-source-evidence-repository.js",
+      "storage/postgres/content-relation/postgres-content-relation-write.js",
+      "storage/postgres/content-relation/postgres-relation-candidate-repository.js",
+      "storage/postgres/content-relation/postgres-relation-lint-snapshot-repository.js"
+    ],
+    "content_relation_candidates": [
+      "storage/postgres/content-relation/postgres-content-relation-cleanup-repository.js",
+      "storage/postgres/content-relation/postgres-relation-candidate-repository.js"
+    ],
+    "content_relation_evidence": [
+      "storage/postgres/content-relation/postgres-content-relation-repository.js",
+      "storage/postgres/content-relation/postgres-content-relation-source-evidence-repository.js",
+      "storage/postgres/content-relation/postgres-content-relation-write.js",
+      "storage/postgres/content-relation/postgres-relation-candidate-repository.js"
+    ],
+    "content_relation_node_aliases": [],
+    "content_relation_nodes": [
+      "storage/postgres/content-relation/postgres-content-relation-cleanup-repository.js",
+      "storage/postgres/content-relation/postgres-content-relation-repository.js",
+      "storage/postgres/content-relation/postgres-content-relation-write.js"
+    ],
+    "content_relation_projection_runs": [
+      "storage/postgres/content-relation/postgres-content-relation-cleanup-repository.js",
+      "storage/postgres/content-relation/postgres-content-relation-repository.js"
+    ],
+    "content_relation_projection_tasks": [
+      "storage/postgres/content-relation/postgres-content-relation-repository.js",
+      "storage/postgres/content-relation/postgres-relation-late-artifact-repository.js",
+      "storage/postgres/content-relation/postgres-relation-model-budget-repository.js",
+      "storage/postgres/content-relation/postgres-relation-model-checkpoint-repository.js",
+      "storage/postgres/content-relation/postgres-relation-projection-task-lifecycle-repository.js",
+      "storage/postgres/content-relation/postgres-relation-projection-task-repository.js"
+    ],
+    "industry_paper_sources": [
+      "storage/postgres/postgres-industry-report-store.js"
+    ],
+    "industry_papers": [
+      "storage/postgres/industry-paper/postgres-paper-reconciliation-store.js",
+      "storage/postgres/postgres-entry-commit-store.js",
+      "storage/postgres/postgres-industry-report-store.js"
+    ],
+    "industry_prospectus_research_dossiers": [
+      "storage/postgres/wiki-store/postgres-industry-prospectus-store.js"
+    ],
+    "industry_prospectus_sources": [
+      "storage/postgres/wiki-store/postgres-industry-prospectus-store.js"
+    ],
+    "industry_prospectuses": [
+      "storage/postgres/postgres-entry-commit-store.js",
+      "storage/postgres/wiki-store/postgres-industry-prospectus-store.js"
+    ],
+    "legal_chunks": [
+      "storage/postgres/legal-document/postgres-legal-document-migration.js",
+      "storage/postgres/legal-document/postgres-legal-document-store.js"
+    ],
+    "legal_collections": [
+      "storage/postgres/legal-document/postgres-legal-collection-store.js",
+      "storage/postgres/legal-document/postgres-legal-document-migration.js",
+      "storage/postgres/legal-document/postgres-legal-document-store.js"
+    ],
+    "legal_documents": [],
+    "legal_files": [
+      "storage/postgres/legal-document/postgres-legal-document-migration.js",
+      "storage/postgres/legal-document/postgres-legal-document-store.js"
+    ],
+    "legal_qa_messages": [
+      "storage/postgres/legal-document/postgres-legal-document-migration.js",
+      "storage/postgres/legal-document/postgres-legal-document-session-store.js"
+    ],
+    "legal_qa_sessions": [
+      "storage/postgres/legal-document/postgres-legal-document-migration.js",
+      "storage/postgres/legal-document/postgres-legal-document-session-store.js"
+    ],
+    "research_graph_edges": [
+      "storage/postgres/postgres-entry-write-store.js",
+      "storage/postgres/reporting/postgres-research-graph-repository.js"
+    ],
+    "research_graph_mentions": [
+      "storage/postgres/postgres-entry-write-store.js",
+      "storage/postgres/reporting/postgres-research-graph-repository.js"
+    ],
+    "research_graph_nodes": [
+      "storage/postgres/postgres-entry-write-store.js",
+      "storage/postgres/reporting/postgres-research-graph-repository.js"
+    ],
+    "wiki_app_state": [
+      "storage/postgres/company/postgres-classification-history-store.js",
+      "storage/postgres/company/postgres-classification-queue-store.js",
+      "storage/postgres/company/postgres-company-entry-command-store.js",
+      "storage/postgres/legacy-data/legacy-job-state-writer.js",
+      "storage/postgres/postgres-wiki-utils.js",
+      "storage/postgres/quality/postgres-fact-audit-queue-store.js",
+      "storage/postgres/quality/postgres-remediation-queue-store.js",
+      "storage/postgres/radar/postgres-manual-evidence-source-retry-store.js",
+      "storage/postgres/radar/postgres-radar-budget-retention-store.js",
+      "storage/postgres/radar/postgres-radar-entry-deletion-store.js",
+      "storage/postgres/radar/postgres-radar-execution-receipt-retention-store.js",
+      "storage/postgres/radar/postgres-radar-legacy-migration-store.js",
+      "storage/postgres/task-artifacts/postgres-task-artifact-retention-store.js"
+    ],
+    "wiki_audit_events": [
+      "storage/postgres/maintenance/postgres-operational-cleanup-store.js",
+      "storage/postgres/postgres-audit-core.js"
+    ],
+    "wiki_auth_state": [
+      "storage/postgres/control-plane/postgres-auth-state-store.js"
+    ],
+    "wiki_batch_ingest_items": [
+      "storage/jobs/batch-ingest-queue-store.js"
+    ],
+    "wiki_chunks": [
+      "storage/postgres/maintenance/postgres-operational-cleanup-store.js",
+      "storage/postgres/postgres-vector-document-repository.js"
+    ],
+    "wiki_company_directory_taxonomy": [
+      "storage/postgres/postgres-wiki-directory-access.js"
+    ],
+    "wiki_company_similarity_feedback": [
+      "storage/postgres/knowledge-operations/postgres-company-similarity-feedback-store.js"
+    ],
+    "wiki_consumer_inbox": [
+      "storage/postgres/workflow/postgres-inbox-store.js"
+    ],
+    "wiki_corpus_frontier_cursors": [
+      "storage/postgres/knowledge-operations/postgres-corpus-frontier-store.js"
+    ],
+    "wiki_crawler_domain_health": [
+      "storage/postgres/crawler/postgres-crawler-domain-health-store.js"
+    ],
+    "wiki_documents": [
+      "storage/postgres/maintenance/postgres-operational-cleanup-store.js",
+      "storage/postgres/postgres-vector-document-repository.js"
+    ],
+    "wiki_drafts": [
+      "storage/postgres/postgres-draft-record-access.js",
+      "storage/postgres/postgres-entry-commit-store.js"
+    ],
+    "wiki_entity_aliases": [
+      "storage/postgres/identity/postgres-entity-identity-store-support.js",
+      "storage/postgres/identity/postgres-person-identity-merge-store.js"
+    ],
+    "wiki_entity_external_identifiers": [
+      "storage/postgres/identity/postgres-entity-identity-store-support.js"
+    ],
+    "wiki_entity_identities": [
+      "storage/postgres/identity/postgres-entity-identity-store.js",
+      "storage/postgres/identity/postgres-person-identity-merge-store.js"
+    ],
+    "wiki_entity_identity_redirects": [
+      "storage/postgres/identity/postgres-entity-identity-store.js",
+      "storage/postgres/identity/postgres-person-identity-merge-store.js"
+    ],
+    "wiki_entity_relationship_events": [
+      "storage/postgres/identity/postgres-entity-relationship-store.js"
+    ],
+    "wiki_entity_relationships": [
+      "storage/postgres/identity/postgres-entity-relationship-store.js"
+    ],
+    "wiki_entity_resolution_decisions": [
+      "storage/postgres/identity/postgres-entity-identity-store.js"
+    ],
+    "wiki_entity_watches": [
+      "storage/postgres/knowledge-operations/postgres-entity-watch-store.js"
+    ],
+    "wiki_entries": [
+      "storage/postgres/identity/postgres-person-identity-merge-store.js",
+      "storage/postgres/postgres-entry-commit-store.js",
+      "storage/postgres/postgres-entry-version-store.js",
+      "storage/postgres/postgres-entry-write-store.js"
+    ],
+    "wiki_entry_directory_categories": [
+      "storage/postgres/postgres-entry-directory-category-store.js",
+      "storage/postgres/postgres-entry-write-store.js"
+    ],
+    "wiki_entry_delete_tombstones": [
+      "storage/postgres/entry/postgres-entry-delete-tombstone-store.js",
+      "storage/postgres/postgres-entry-write-store.js"
+    ],
+    "wiki_entry_presentations": [
+      "storage/postgres/presentation/postgres-entry-presentation-store.js"
+    ],
+    "wiki_entry_publication_receipts": [
+      "storage/postgres/entry/postgres-publication-receipt-store.js"
+    ],
+    "wiki_entry_quality_decisions": [
+      "storage/postgres/quality/postgres-entry-quality-decision-store.js"
+    ],
+    "wiki_entry_versions": [
+      "storage/postgres/postgres-entry-version-writer.js",
+      "storage/postgres/postgres-entry-write-store.js"
+    ],
+    "wiki_events": [
+      "adapters/repositories/postgres-event-store.js"
+    ],
+    "wiki_financing_radar_candidates": [
+      "storage/jobs/radar-retention-cleanup-store.js",
+      "storage/postgres/postgres-radar-store.js",
+      "storage/postgres/radar/postgres-financing-radar-state-projection.js",
+      "storage/postgres/radar/postgres-financing-radar-work-repository.js",
+      "storage/postgres/radar/postgres-manual-evidence-stage-recovery-store.js",
+      "storage/postgres/radar/postgres-radar-entry-deletion-store.js",
+      "storage/postgres/radar/postgres-radar-job-recovery-store.js",
+      "storage/postgres/radar/postgres-radar-model-budget-store.js",
+      "storage/postgres/radar/postgres-radar-publication-link-store.js"
+    ],
+    "wiki_financing_radar_notify_claims": [
+      "storage/postgres/radar/postgres-financing-radar-notification-store.js"
+    ],
+    "wiki_financing_radar_runs": [
+      "storage/jobs/radar-retention-cleanup-store.js",
+      "storage/postgres/radar/postgres-financing-radar-state-projection.js",
+      "storage/postgres/radar/postgres-radar-scan-store.js"
+    ],
+    "wiki_financing_radar_state": [
+      "storage/postgres/radar/postgres-financing-radar-meta-store.js"
+    ],
+    "wiki_financing_report_manifests": [
+      "storage/postgres/financing-classification/postgres-financing-classification-store.js"
+    ],
+    "wiki_financing_report_schedule_manifests": [
+      "storage/postgres/reporting/postgres-financing-report-schedule-manifest-store.js"
+    ],
+    "wiki_financing_topic_assessments": [
+      "storage/postgres/financing-classification/postgres-financing-classification-store.js"
+    ],
+    "wiki_industry_reports": [
+      "storage/postgres/postgres-entry-write-store.js",
+      "storage/postgres/postgres-industry-report-store.js"
+    ],
+    "wiki_investor_entities": [
+      "storage/postgres/postgres-us-company-funding-store.js"
+    ],
+    "wiki_jobs": [
+      "storage/jobs/wiki-job-cleanup-store.js",
+      "storage/postgres/company/postgres-classification-retry-store.js",
+      "storage/postgres/jobs/postgres-job-lease-store.js",
+      "storage/postgres/jobs/postgres-job-write-repository.js",
+      "storage/postgres/jobs/postgres-publication-effects-store.js",
+      "storage/postgres/legacy-data/legacy-job-state-writer.js",
+      "storage/postgres/person/postgres-company-ceo-recovery-store.js",
+      "storage/postgres/person/postgres-person-maintenance-store.js",
+      "storage/postgres/postgres-job-store.js"
+      ,"storage/postgres/quality/postgres-fact-audit-queue-store.js"
+      ,"storage/postgres/quality/postgres-remediation-queue-store.js"
+      ,"storage/postgres/radar/postgres-radar-job-recovery-store.js"
+      ,"storage/postgres/radar/postgres-radar-scan-artifact-store.js"
+      ,"storage/postgres/radar/postgres-radar-scan-claim-store.js"
+      ,"storage/postgres/radar/postgres-radar-scan-queue-store.js"
+      ,"storage/postgres/radar/postgres-radar-scan-retry-store.js"
+    ],
+    "wiki_knowledge_gap_work_items": [
+      "storage/postgres/knowledge-operations/postgres-knowledge-gap-store.js"
+    ],
+    "wiki_lint_executions": [
+      "storage/postgres/postgres-entry-write-store.js",
+      "storage/postgres/quality/postgres-lint-remediation-outcome.js"
+    ],
+    "wiki_lint_findings": [
+      "storage/postgres/postgres-entry-write-store.js",
+      "storage/postgres/quality/postgres-fact-audit-review-store.js",
+      "storage/postgres/quality/postgres-fact-audit-store.js",
+      "storage/postgres/quality/postgres-lint-remediation-outcome.js",
+      "storage/postgres/quality/postgres-lint-research-store.js",
+      "storage/postgres/quality/postgres-semantic-review-findings.js"
+    ],
+    "wiki_lint_runs": [
+      "storage/postgres/postgres-lint-store.js"
+    ],
+    "wiki_lint_state": [
+      "storage/postgres/quality/postgres-lint-state-store.js"
+    ],
+    "wiki_meeting_prep_brief_versions": [
+      "storage/postgres/meeting-prep/postgres-meeting-prep-repository.js"
+    ],
+    "wiki_meeting_prep_briefs": [
+      "storage/postgres/meeting-prep/postgres-meeting-prep-repository.js"
+    ],
+    "wiki_meeting_sum_report_versions": [
+      "storage/postgres/meeting-sum/postgres-meeting-sum-repository.js"
+    ],
+    "wiki_meeting_sum_reports": [
+      "storage/postgres/meeting-sum/postgres-meeting-sum-repository.js"
+    ],
+    "wiki_outbox_events": [
+      "storage/postgres/workflow/postgres-outbox-store.js"
+    ],
+    "wiki_person_duplicate_review_items": [
+      "storage/postgres/person/postgres-person-duplicate-review-store.js"
+    ],
+    "wiki_person_duplicate_review_runs": [
+      "storage/postgres/person/postgres-person-duplicate-review-store.js"
+    ],
+    "wiki_pipeline_items": [
+      "storage/postgres/postgres-wiki-utils.js"
+    ],
+    "wiki_pipeline_stage_checkpoints": [
+      "storage/postgres/indexing/postgres-index-budget-owner-binding.js",
+      "storage/postgres/indexing/postgres-index-model-budget-store.js",
+      "storage/postgres/knowledge-operations/postgres-pipeline-checkpoint-store.js",
+      "storage/postgres/quality/postgres-fact-audit-store.js",
+      "storage/postgres/quality/postgres-remediation-result-store.js",
+      "storage/postgres/radar/postgres-manual-evidence-retention-store.js",
+      "storage/postgres/radar/postgres-manual-evidence-source-retry-store.js",
+      "storage/postgres/radar/postgres-radar-budget-retention-store.js",
+      "storage/postgres/radar/postgres-radar-job-recovery-store.js",
+      "storage/postgres/radar/postgres-radar-late-artifact-store.js",
+      "storage/postgres/radar/postgres-radar-model-budget-store.js",
+      "storage/postgres/radar/postgres-radar-recovery-admin-store.js"
+    ],
+    "wiki_relation_feedback": [
+      "storage/postgres/knowledge-operations/postgres-relation-feedback-store.js"
+    ],
+    "wiki_research_graph_knowledge_state": [
+      "storage/postgres/content-relation/postgres-research-graph-knowledge-store.js"
+    ],
+    "wiki_source_processing_attempts": [
+      "storage/postgres/knowledge-operations/postgres-source-processing-store.js"
+    ],
+    "wiki_sources_core": [
+      "storage/postgres/content/postgres-material-archive-integrity-upgrade-store.js",
+      "storage/postgres/indexing/postgres-source-index-state-store.js",
+      "storage/postgres/postgres-source-record-access.js"
+    ],
+    "wiki_token_usage_hourly": [],
+    "wiki_token_usage_totals": [],
+    "wiki_us_companies": [
+      "storage/postgres/us-company/postgres-us-company-record-store.js"
+    ],
+    "wiki_us_company_config": [
+      "storage/postgres/postgres-us-company-radar-store.js"
+    ],
+    "wiki_us_company_directory_projections": [],
+    "wiki_us_company_discovery_events": [
+      "storage/postgres/us-company/postgres-us-company-discovery-entity-repository.js",
+      "storage/postgres/us-company/postgres-us-company-discovery-event-repository.js"
+    ],
+    "wiki_us_company_discovery_query_ledger": [
+      "storage/postgres/us-company/postgres-us-company-discovery-telemetry-repository.js"
+    ],
+    "wiki_us_company_discovery_source_health": [
+      "storage/postgres/us-company/postgres-us-company-discovery-telemetry-repository.js"
+    ],
+    "wiki_us_company_entity_candidates": [
+      "storage/postgres/us-company/postgres-us-company-discovery-entity-repository.js"
+    ],
+    "wiki_us_company_funding_claims": [
+      "storage/postgres/postgres-us-company-funding-store.js"
+    ],
+    "wiki_us_company_funding_events": [
+      "storage/postgres/postgres-us-company-funding-store.js"
+    ],
+    "wiki_us_company_projections": [
+      "storage/postgres/postgres-us-company-funding-store.js"
+    ],
+    "wiki_us_company_radar_candidates": [
+      "storage/jobs/radar-retention-cleanup-store.js",
+      "storage/postgres/postgres-us-company-radar-store.js"
+    ],
+    "wiki_us_company_radar_runs": [
+      "storage/jobs/radar-retention-cleanup-store.js",
+      "storage/postgres/postgres-us-company-radar-store.js"
+    ],
+    "wiki_us_company_sources": [
+      "storage/postgres/postgres-us-company-store.js",
+      "storage/postgres/us-company/postgres-us-company-radar-funding-update-store.js",
+      "storage/postgres/us-company/postgres-us-company-source-supplement-store.js"
+    ],
+    "wiki_us_company_versions": [
+      "storage/postgres/postgres-us-company-store.js",
+      "storage/postgres/us-company/postgres-us-company-radar-funding-update-store.js",
+      "storage/postgres/us-company/postgres-us-company-source-supplement-store.js",
+      "storage/postgres/us-company/postgres-us-company-version-store.js"
+    ],
+    "wiki_web_page_corpus": [
+      "storage/postgres/crawler/postgres-web-page-corpus-store.js"
+    ],
+    "wiki_weekly_financing_subscriptions": [
+      "storage/postgres/postgres-weekly-financing-subscriptions.js"
+    ]
+  }
+}

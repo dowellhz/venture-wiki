@@ -1,0 +1,469 @@
+.pending-backend-status.compact {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid #d8e7f8;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 10px 12px;
+}
+
+
+.pending-backend-status.compact strong {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: #536783;
+}
+
+
+.pending-backend-status.compact p {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+
+.pending-backend-status-list {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+
+.pending-backend-status.compact p.warn {
+  color: #8a5a00;
+}
+
+
+.pending-backend-status.compact p.error {
+  color: #a33a3a;
+}
+
+
+.pending-backend-status.compact p.success {
+  color: #1f6f50;
+}
+
+
+.pending-backend-status.compact span,
+.pending-backend-status.compact em {
+  color: var(--muted);
+  font-style: normal;
+  margin-right: 6px;
+}
+
+
+.pending-backend-status.compact small {
+  color: var(--muted);
+  margin-left: 6px;
+  overflow-wrap: anywhere;
+}
+
+
+.pending-backend-status.prospectus-monitor {
+  align-items: stretch;
+  padding: 12px;
+}
+
+
+.prospectus-monitor-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+
+.pending-backend-status.compact .prospectus-monitor-metrics span {
+  border: 1px solid #cfe0f4;
+  border-radius: 999px;
+  background: #f4f8fd;
+  color: #385778;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+  padding: 3px 8px;
+}
+
+
+.pending-backend-status.prospectus-monitor p + p {
+  border-top: 1px dashed #d8e7f8;
+  padding-top: 4px;
+}
+
+
+.pending-field-changes {
+  display: grid;
+  gap: 10px;
+  border: 1px solid #d8e7f8;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 12px;
+}
+
+
+.pending-field-changes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+
+.pending-field-changes-head strong {
+  font-size: 14px;
+}
+
+
+.pending-field-changes-head span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+
+.pending-field-change-list {
+  display: grid;
+  gap: 10px;
+}
+
+
+.pending-field-change-empty {
+  border: 1px dashed #c7ddf6;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 12px;
+}
+
+
+.pending-field-change-card {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #d8e7f8;
+  border-radius: 8px;
+  background: #f8fbff;
+  padding: 10px;
+}
+
+
+.pending-field-change-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+
+.pending-field-change-title strong {
+  font-size: 14px;
+}
+
+
+.pending-field-change-title span {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.pending-field-change-card.unchanged .pending-field-change-title span {
+  color: var(--muted);
+}
+
+
+.pending-field-change-card.failed .pending-field-change-title span {
+  color: #d43c3c;
+}
+
+
+.pending-field-change-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+
+.pending-field-change-grid > div {
+  min-width: 0;
+  border: 1px solid #e3edf8;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 8px;
+}
+
+
+.pending-field-change-grid small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.pending-field-change-grid p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+.pending-wiki-preview {
+  display: grid;
+  gap: 8px;
+}
+
+
+.pending-wiki-preview .summary,
+.pending-wiki-preview .wiki-lead,
+.pending-wiki-preview .rich-text,
+.pending-wiki-preview p,
+.pending-wiki-preview li,
+.pending-wiki-preview td,
+.pending-wiki-preview th {
+  font-size: calc(1em - 2px);
+}
+
+
+.pending-wiki-preview .article-title h2 {
+  font-size: 26px;
+  line-height: 1.12;
+}
+
+
+.pending-wiki-preview .section-title-row h3 {
+  font-size: calc(1em - 2px);
+}
+
+
+.pending-wiki-preview .article-title {
+  border-bottom: 1px solid #d8e7f8;
+  padding-bottom: 6px;
+}
+
+
+.pending-preview-section {
+  border: 1px solid #d8e7f8;
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 8px 10px;
+}
+
+
+.pending-field-changes .wiki-article {
+  gap: 8px;
+}
+
+
+.pending-field-changes .article-title {
+  margin-bottom: 0;
+}
+
+
+.pending-preview-section.waiting,
+.pending-preview-title .summary {
+  color: #a8b4c6;
+}
+
+
+.pending-preview-section.pending,
+.pending-preview-section.pending .rich-text,
+.pending-preview-section.pending .wiki-lead,
+.pending-preview-section.pending p {
+  color: #7c8ba3;
+}
+
+
+.pending-preview-section.changed,
+.pending-preview-section.created,
+.pending-preview-section.unchanged,
+.pending-preview-section.changed .rich-text,
+.pending-preview-section.created .rich-text,
+.pending-preview-section.unchanged .rich-text,
+.pending-preview-section.changed .wiki-lead,
+.pending-preview-section.created .wiki-lead,
+.pending-preview-section.unchanged .wiki-lead,
+.pending-preview-section.changed p,
+.pending-preview-section.created p,
+.pending-preview-section.unchanged p,
+.pending-preview-title .summary.changed,
+.pending-preview-title .summary.created,
+.pending-preview-title .summary.unchanged {
+  color: var(--ink);
+}
+
+
+.pending-preview-section.failed {
+  border-color: #f3b4b4;
+  color: #9d3030;
+}
+
+
+.pending-field-status {
+  margin-left: 6px;
+  vertical-align: middle;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.pending-field-status.done {
+  color: #16833a;
+  border-color: #b8e4c7;
+  background: #eefbf2;
+}
+
+
+.pending-field-status.failed_no_evidence,
+.pending-field-status.kept_existing {
+  color: #62748f;
+  border-color: #d8e1ec;
+  background: #f7f9fc;
+}
+
+
+.pending-field-status.failed_timeout,
+.pending-field-status.failed_error {
+  color: #9d3030;
+  border-color: #f3b4b4;
+  background: #fff5f5;
+}
+
+
+.pending-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+
+.pending-step span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #c7ddf6;
+  border-radius: 50%;
+  background: white;
+  flex: 0 0 auto;
+}
+
+
+.pending-step.running {
+  color: var(--ink);
+}
+
+
+.pending-step.running span {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(29, 116, 216, 0.14);
+}
+
+
+.pending-step.done span {
+  border-color: var(--good);
+  background: var(--good);
+}
+
+
+.pending-step.failed {
+  color: #a12d2d;
+}
+
+
+.pending-step.failed span {
+  border-color: #d43c3c;
+  background: #d43c3c;
+}
+
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+.draft-actions,
+.dialog-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+
+.draft-editor-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+
+.draft-editor-head label,
+.draft-summary-field {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+
+.draft-summary-field {
+  margin-bottom: 12px;
+}
+
+
+.draft-detail textarea {
+  min-height: 180px;
+}
+
+
+.draft-detail input,
+.draft-detail select,
+.draft-detail textarea {
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+
+.draft-section-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+
+.draft-section-editor {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+
+.draft-section-editor span {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.draft-empty-section-hint {
+  font-size: 12px;
+  margin: 0 0 2px;
+}
+
+
+.draft-section-editor textarea {
+  min-height: 130px;
+}

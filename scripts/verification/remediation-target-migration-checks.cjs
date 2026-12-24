@@ -1,0 +1,81 @@
+"use strict";
+const assert = require("node:assert/strict");
+const { checkRemediationExecutionChain } = require("../../storage/postgres/quality/postgres-remediation-execution-guard.js");
+const { createPostgresRemediationQueueStore } = require("../../storage/postgres/quality/postgres-remediation-queue-store.js");
+const { createPostgresJobStore } = require("../../storage/postgres/postgres-job-store.js");
+const { createPostgresRemediationStatusStore } = require("../../storage/postgres/quality/postgres-remediation-status-store.js");
+const { presentRemediationStatus } = require("../../quality/wiki-lint-remediation-status.js");
+const { decideRemediationQueueAction } = require("../../quality/wiki-lint-remediation-queue-policy.js");
+const { remediationChainKey, remediationJobId, validateRemediationChain } = require("../../quality/wiki-lint-remediation-chain.js");
+async function verifyRemediationTargetMigration({ query, withClient }) {
+  const entryId = "ceo-migrate-entry", findingId = "ceo-migrate-finding";
+  const finding = { id: findingId, targetType: "entry", targetId: entryId, category: "thin_ceo_profile", status: "open" };
+  await query("INSERT INTO wiki_entries (id,data) VALUES ($1,$2::jsonb)", [entryId, JSON.stringify({ id: entryId, type: "公司", status: "已发布", summary: "retained", sourceIds: ["ceo-migrate-source"] })]);
+  await query("INSERT INTO wiki_sources_core (id,data) VALUES ('ceo-migrate-source','{\"id\":\"ceo-migrate-source\",\"parsedText\":\"CEO evidence\"}'::jsonb)");
+  await query("INSERT INTO wiki_financing_radar_candidates (candidate_key,data,workflow_outcome) VALUES ($1,$2::jsonb,'published')", [entryId, JSON.stringify({ autoIngestEntryId: entryId, autoIngestTaskId: "ceo-migrate-original" })]);
+  await query("INSERT INTO wiki_lint_findings (id,target_type,target_id,status,data) VALUES ($1,'entry',$2,'open',$3::jsonb)", [findingId, entryId, JSON.stringify(finding)]);
+  const oldTarget = { entryId, findingId, targetField: "sections.创始团队" }, nextTarget = { entryId, findingId, targetField: "sections.CEO" };
+  const oldKey = remediationChainKey(oldTarget), nextKey = remediationChainKey(nextTarget);
+  let failRetirement = false;
+  const store = createPostgresRemediationQueueStore({ mapJobRow: row => ({ id: row.id, type: row.job_type, status: row.status, payload: row.payload, checkpoint: row.checkpoint }),
+    withClient: fn => withClient(client => fn({ query: async (sql, params) => {
+      const result = await client.query(sql, params);
+      return failRetirement && sql.startsWith("UPDATE wiki_app_state") && params[0] === oldKey ? { rows: [] } : result;
+    } })) });
+  // Reconstruct a valid historical target using the current bounded policy; only
+  // the old planner's category mapping is supplied by this fixture.
+  const root = (await store.enqueueRemediationJob(oldTarget, { decideNext: input => decideRemediationQueueAction({ ...input,
+    finding: { ...input.finding, category: "company_field_gap", detail: { missingFields: ["创始团队"] } } }) })).job;
+  const checkpoint = { wikiLintResearch: { saved: "old sources" }, wikiLintPatch: { saved: "old field patch" } };
+  await query("UPDATE wiki_jobs SET status='failed',checkpoint=$2::jsonb WHERE id=$1", [root.id, JSON.stringify(checkpoint)]);
+  const readMarker = async key => (await query("SELECT value FROM wiki_app_state WHERE key=$1", [key])).rows[0]?.value;
+  const oldMarker = await readMarker(oldKey);
+  const enqueue = () => store.enqueueRemediationJob(nextTarget, { decideNext: decideRemediationQueueAction });
+  failRetirement = true;
+  assert.equal((await enqueue()).code, "REMEDIATION_HISTORY_REQUIRED");
+  assert.deepEqual(await readMarker(oldKey), oldMarker);
+  assert.equal(await readMarker(nextKey), undefined);
+  assert.equal((await query("SELECT id FROM wiki_jobs WHERE payload->>'findingId'=$1", [findingId])).rowCount, 1);
+  failRetirement = false;
+  const orphanId = remediationJobId({ ...root.payload, attempt: 2 });
+  await query("INSERT INTO wiki_jobs (id,job_type,status,payload) VALUES ($1,'wiki-lint-remediation','failed',$2::jsonb)", [orphanId, JSON.stringify({ ...root.payload, attempt: 2 })]);
+  assert.equal((await enqueue()).code, "REMEDIATION_HISTORY_REQUIRED", "untracked original attempt cannot be duplicated under the new field");
+  assert.equal(await readMarker(nextKey), undefined);
+  await query("DELETE FROM wiki_jobs WHERE id=$1", [orphanId]);
+  const results = await Promise.all([enqueue(), enqueue(), enqueue()]);
+  assert.equal(results.filter(result => result.queued).length, 1);
+  assert.equal(results.filter(result => result.duplicate).length, 2);
+  const child = results.find(result => result.queued).job;
+  assert.equal(child.payload.attempt, 2);
+  assert.equal(child.payload.retryLimit, root.payload.retryLimit);
+  assert.equal(child.payload.retryDeadline, root.payload.retryDeadline);
+  assert.equal(child.payload.businessTaskId, root.payload.businessTaskId);
+  assert.equal(child.payload.retryOfJobId, root.id);
+  assert.deepEqual(child.checkpoint, checkpoint);
+  const newMarker = await readMarker(nextKey);
+  assert.equal(newMarker.rootJobId, root.id);
+  assert.equal(newMarker.startedAt, oldMarker.startedAt);
+  assert.equal(validateRemediationChain({ jobId: child.id, payload: child.payload, chain: newMarker }).ok, true);
+  assert.equal((await readMarker(oldKey)).migratedToChainKey, nextKey);
+  assert.equal((await store.enqueueRemediationJob(oldTarget, { decideNext: decideRemediationQueueAction })).reason, "target_migrated");
+  const jobs = createPostgresJobStore({ query, withClient, getPool: async () => ({ query }), ensureSchema: async () => {} });
+  const pending = await jobs.findJob(child.id);
+  const retiredMarker = await readMarker(oldKey);
+  await query("UPDATE wiki_app_state SET value=jsonb_set(value,'{retryLimit}','99'::jsonb) WHERE key=$1", [oldKey]);
+  assert.equal((await enqueue()).code, "REMEDIATION_HISTORY_REQUIRED");
+  assert.equal((await withClient(client => checkRemediationExecutionChain(client, child.id, child.payload))).code, "REMEDIATION_HISTORY_REQUIRED");
+  await query("UPDATE wiki_app_state SET value=$2::jsonb WHERE key=$1", [oldKey, JSON.stringify(retiredMarker)]);
+  assert.equal((await jobs.claimJob(child.id, { expectedVersion: pending.version, leaseId: "too-soon" })).reason, "REMEDIATION_NOT_DUE");
+  const status = presentRemediationStatus(await createPostgresRemediationStatusStore({ query }).readRemediationStatusSnapshot({ afterFindingId: "ceo-migrate-", limit: 20 }));
+  const item = status.items.find(value => value.findingId === findingId);
+  assert.equal(item.tasks.length, 1); assert.equal(item.tasks[0].attempt, 2); assert.equal(item.tasks[0].status, "waiting");
+  await query("UPDATE wiki_jobs SET status='failed' WHERE id=$1", [child.id]);
+  const third = (await enqueue()).job;
+  assert.equal(third.payload.attempt, 3);
+  assert.equal(third.payload.retryDeadline, root.payload.retryDeadline);
+  await query("UPDATE wiki_jobs SET status='failed' WHERE id=$1", [third.id]);
+  assert.equal((await enqueue()).reason, "retry_exhausted");
+  assert.deepEqual((await query("SELECT checkpoint FROM wiki_jobs WHERE id=$1", [root.id])).rows[0].checkpoint, checkpoint);
+  assert.equal((await query("SELECT data->>'summary' AS summary FROM wiki_entries WHERE id=$1", [entryId])).rows[0].summary, "retained");
+}
+module.exports = { verifyRemediationTargetMigration };

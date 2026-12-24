@@ -1,0 +1,59 @@
+.paper-interpretation-summary {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.7fr) minmax(110px, 0.45fr) minmax(260px, 1.6fr);
+  gap: 12px;
+  margin: 4px 0 24px;
+  padding: 16px;
+  border: 1px solid #dce7f6;
+  border-radius: 14px;
+  background: #f7faff;
+}
+
+.paper-interpretation-summary-item,
+.paper-interpretation-summary-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.paper-interpretation-summary span {
+  color: #7184a1;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.paper-interpretation-summary strong {
+  color: #172b4d;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.paper-interpretation-summary-evidence > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.paper-interpretation-summary .paper-interpretation-evidence-chip {
+  padding: 4px 9px;
+  border: 1px solid #c9dcf7;
+  border-radius: 999px;
+  background: #fff;
+  color: #315f9d;
+  font-size: 12px;
+}
+
+.paper-interpretation-summary .paper-interpretation-evidence-empty {
+  color: #9a6b16;
+}
+
+@media (max-width: 760px) {
+  .paper-interpretation-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .paper-interpretation-summary-evidence {
+    grid-column: 1 / -1;
+  }
+}

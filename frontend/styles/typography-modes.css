@@ -1,0 +1,129 @@
+/* Content-aware typography: workbench, profile and long-form report modes. */
+
+.wiki-article.entry-type-company,
+.wiki-article.entry-type-person,
+.wiki-article.research-report-article {
+  padding: clamp(28px, 3vw, 42px);
+  border: 1px solid #e3e8ef;
+  border-radius: 14px;
+  background: var(--reading-surface);
+  box-shadow: 0 12px 36px rgba(31, 41, 55, 0.055);
+}
+
+
+.entry-type-company .article-title,
+.entry-type-person .article-title,
+.research-report-article .article-title {
+  border-bottom-color: #d8dee7;
+}
+
+
+.entry-type-company .article-title h2,
+.entry-type-person .article-title h2 {
+  font-family: var(--font-sans);
+  font-size: 30px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+
+.research-report-article .article-title h2 {
+  font-family: var(--font-editorial);
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+
+.entry-type-company .summary,
+.entry-type-person .summary,
+.entry-type-company .wiki-lead,
+.entry-type-person .wiki-lead {
+  max-width: var(--profile-prose-width);
+  color: var(--reading-ink);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+
+.entry-type-company .rich-text,
+.entry-type-person .rich-text {
+  color: var(--reading-ink);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+
+.entry-type-company .rich-text > p,
+.entry-type-company .rich-text > ul,
+.entry-type-company .rich-text > ol,
+.entry-type-company .rich-text > blockquote,
+.entry-type-person .rich-text > p,
+.entry-type-person .rich-text > ul,
+.entry-type-person .rich-text > ol,
+.entry-type-person .rich-text > blockquote {
+  max-width: var(--profile-prose-width);
+}
+
+
+.entry-type-company .wiki-section,
+.entry-type-person .wiki-section {
+  margin-top: 32px;
+}
+
+
+.entry-type-company .wiki-section h3,
+.entry-type-person .wiki-section h3 {
+  border-bottom-color: #d8dee7;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+
+.entry-type-company .wiki-section p,
+.entry-type-company .wiki-section li,
+.entry-type-person .wiki-section p,
+.entry-type-person .wiki-section li {
+  line-height: 1.75;
+}
+
+
+.entry-type-company .wiki-lead p,
+.entry-type-person .wiki-lead p,
+.research-report-article .wiki-lead p {
+  text-align: left;
+  text-justify: auto;
+}
+
+
+.research-report-article .summary,
+.research-report-article .wiki-lead,
+.research-report-article .research-report-markdown {
+  color: var(--reading-ink);
+}
+
+
+.research-report-article .summary,
+.research-report-article .wiki-lead {
+  max-width: var(--report-prose-width);
+  font-size: 16px;
+  line-height: 1.78;
+}
+
+
+.research-report-article .wiki-section p,
+.research-report-article .wiki-section li {
+  line-height: 1.78;
+}
+
+
+.research-report-article .wiki-section {
+  margin-top: 36px;
+}
+
+
+.research-report-article .research-report-markdown h1,
+.research-report-article .research-report-markdown h2 {
+  font-family: var(--font-editorial);
+}

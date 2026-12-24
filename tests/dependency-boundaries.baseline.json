@@ -1,0 +1,8 @@
+{
+  "runtimeConfigFiles": [
+    "ai/model-prompt-trace-service.js",
+    "company/quality/company-quality-gate-service.js",
+    "entry/entry-approval-section-trace-service.js"
+  ],
+  "postgresInfrastructureEdges": []
+}

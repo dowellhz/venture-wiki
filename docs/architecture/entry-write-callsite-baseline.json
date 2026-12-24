@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entryWriteCallSites": {
+    "entry/entry-draft-store-port.js": { "intent": "draft-only commit adapter", "entityCreationGuard": "not-applicable", "exit": "Keep behind the Entry draft port." },
+    "financing-trends/monthly-financing-report-persistence-service.js": { "intent": "non-entity report publication", "entityCreationGuard": "non-entity-only", "exit": "Keep report publication behind the Entry approval commit boundary." },
+    "industry-paper/paper-draft-store-port.js": { "intent": "non-entity draft commit", "entityCreationGuard": "non-entity-only", "exit": "Keep behind the Industry draft port." },
+    "report/industry-research-draft-reaudit-service.js": { "intent": "non-entity retained draft commit", "entityCreationGuard": "non-entity-only", "exit": "Keep behind the Entry draft port." },
+    "storage/postgres/postgres-entry-commit-store.js": { "intent": "canonical Entry and Draft transaction owner", "entityCreationGuard": "caller-command-required", "exit": "Remain the low-level atomic commit adapter; callers must use Entry commands." },
+    "storage/postgres/postgres-wiki-store.js": { "intent": "canonical command composition", "entityCreationGuard": "caller-command-required", "exit": "Keep only narrow command delegates; generic writeEntryRecord and commitEntryRecords are no longer public." }
+  }
+}

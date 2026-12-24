@@ -1,0 +1,30 @@
+{
+  "id": "digua-robot-extra-sections",
+  "title": "地瓜机器人 wiki lint 不能新增非模板栏目",
+  "badEntry": {
+    "title": "地瓜机器人",
+    "type": "公司",
+    "sections": {
+      "公司简介": "地瓜机器人是一家机器人公司。",
+      "核心业务": "研发商用服务机器人。",
+      "市场机会": "机器人市场广阔。",
+      "技术路线": "采用多模态感知。",
+      "公司历程": "公司持续推进产品落地。"
+    }
+  },
+  "fixedEntry": {
+    "title": "地瓜机器人",
+    "type": "公司",
+    "sections": {
+      "公司简介": "地瓜机器人是一家机器人公司。",
+      "核心业务": "研发商用服务机器人。",
+      "产品与服务": "公司产品围绕商用服务机器人和相关自动化场景展开。",
+      "经营进展": "公司持续推进产品落地。"
+    }
+  },
+  "checks": [
+    { "id": "company-sections-stay-in-template", "type": "allowedSectionKeys", "path": "sections" },
+    { "id": "keeps-company-intro-section", "type": "requiredSectionKeys", "path": "sections", "required": ["公司简介"] }
+  ],
+  "expectedBadFailureIds": ["company-sections-stay-in-template"]
+}

@@ -1,0 +1,34 @@
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+data/
+backups/
+node_modules
+.venv/
+.venv-*/
+tmp/
+*.log
+.DS_Store
+coverage/
+artifact/
+outputs/
+output/
+
+# Local research, screenshots and vendored evaluation output
+/other doc/
+/docs/images/
+/vendor/agentic-rag/
+/vendor/open_deep_research/tests/expt_results/
+/vendor/open_deep_research/src/legacy/*.ipynb
+!/vendor/open_deep_research/.env.enterprise.example
+*.dump
+*.sql.gz
+*.sqlite*
+*.bak
+*.bak-*
+*.har

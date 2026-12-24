@@ -1,0 +1,57 @@
+name: External Nightly Smoke
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 19 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  external-nightly:
+    if: github.event.repository.private == true && vars.ENABLE_EXTERNAL_NIGHTLY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Validate external nightly secrets
+        run: node scripts/smoke-external-nightly-preflight.mjs
+        env:
+          WIKI_SMOKE_URL: ${{ secrets.WIKI_SMOKE_URL }}
+          WIKI_SMOKE_USERNAME: ${{ secrets.WIKI_SMOKE_USERNAME }}
+          WIKI_SMOKE_PASSWORD: ${{ secrets.WIKI_SMOKE_PASSWORD }}
+          WIKI_SMOKE_FEISHU_VERIFICATION_TOKEN: ${{ secrets.WIKI_SMOKE_FEISHU_VERIFICATION_TOKEN }}
+      - name: Run deployed service with real model and integrations
+        run: |
+          set -o pipefail
+          node scripts/smoke-suite-matrix.mjs --profile nightly --run --json | tee external-nightly-smoke.log
+        env:
+          WIKI_SMOKE_URL: ${{ secrets.WIKI_SMOKE_URL }}
+          WIKI_SMOKE_USERNAME: ${{ secrets.WIKI_SMOKE_USERNAME }}
+          WIKI_SMOKE_PASSWORD: ${{ secrets.WIKI_SMOKE_PASSWORD }}
+          WIKI_SMOKE_FEISHU_VERIFICATION_TOKEN: ${{ secrets.WIKI_SMOKE_FEISHU_VERIFICATION_TOKEN }}
+          WIKI_SMOKE_HEADLESS: "1"
+          WIKI_SMOKE_FIXTURE_REGISTRY: external-nightly-smoke-fixtures.txt
+      - name: Cleanup disposable smoke fixtures
+        if: always()
+        run: node scripts/cleanup-smoke-fixtures.mjs
+        env:
+          WIKI_SMOKE_URL: ${{ secrets.WIKI_SMOKE_URL }}
+          WIKI_SMOKE_USERNAME: ${{ secrets.WIKI_SMOKE_USERNAME }}
+          WIKI_SMOKE_PASSWORD: ${{ secrets.WIKI_SMOKE_PASSWORD }}
+          WIKI_SMOKE_FIXTURE_REGISTRY: external-nightly-smoke-fixtures.txt
+      - name: Upload nightly smoke report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: external-nightly-smoke-${{ github.run_id }}
+          path: external-nightly-smoke.log
+          if-no-files-found: warn
+          retention-days: 14

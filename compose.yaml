@@ -1,0 +1,49 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: wiki
+      POSTGRES_DB: enterprise_wiki
+      POSTGRES_PASSWORD_FILE: /run/wiki-db/password
+    # Only these two containers can read the dedicated database secret volume.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /run/wiki-db/password ]; then
+          test ! -s "$$PGDATA/PG_VERSION" || { echo "Database secret volume missing" >&2; exit 1; }
+          umask 077
+          od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > /run/wiki-db/pending
+          test "$$(wc -c < /run/wiki-db/pending)" -eq 64
+          chmod 0444 /run/wiki-db/pending
+          mv /run/wiki-db/pending /run/wiki-db/password
+        fi
+        exec docker-entrypoint.sh postgres
+    volumes:
+      - database:/var/lib/postgresql/data
+      - db-secret:/run/wiki-db
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "wiki", "-d", "enterprise_wiki"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  wiki:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WIKI_LOCAL_PORT:-1234}:1234"
+    volumes:
+      - wiki-data:/var/lib/wiki
+      - db-secret:/run/wiki-db:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1234/api/health').then(async r=>{if(!r.ok||!(await r.json()).ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 45s
+
+volumes:
+  database:
+  wiki-data:
+  db-secret:

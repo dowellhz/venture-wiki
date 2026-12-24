@@ -1,0 +1,51 @@
+.source-processing-trace {
+  margin-top: 12px;
+  border: 1px solid var(--line, #dce5f2);
+  border-radius: 10px;
+  background: var(--panel-soft, #f8fafc);
+}
+
+.source-processing-trace > summary {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+}
+
+.source-processing-trace > summary span {
+  color: var(--muted, #6b7b95);
+  font-weight: var(--font-weight-medium);
+}
+
+.source-processing-trace-list {
+  display: grid;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+
+.source-processing-trace-item {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--line, #dce5f2);
+  border-radius: 8px;
+  background: var(--panel, #fff);
+}
+
+.source-processing-trace-item > div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.source-processing-trace-item p,
+.source-processing-trace-item small {
+  display: block;
+  margin: 5px 0 0;
+  color: var(--muted, #6b7b95);
+}
+
+.source-processing-trace-item button {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}

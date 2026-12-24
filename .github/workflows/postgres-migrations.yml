@@ -1,0 +1,55 @@
+name: PostgreSQL Migrations
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/postgres-migrations.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/ensure-postgres-schema.js"
+      - "scripts/postgres-schema-migrate.js"
+      - "sql/**"
+      - "storage/postgres/**"
+      - "storage/data-access/**"
+      - "tests/postgres-*.integration.test.js"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postgres-migrations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres-migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: wiki_migration
+          POSTGRES_PASSWORD: wiki_migration
+          POSTGRES_DB: enterprise_wiki_migration
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wiki_migration -d enterprise_wiki_migration"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify migrations and database contracts
+        run: npm run test:postgres:all
+        env:
+          POSTGRES_MIGRATION_TEST_DATABASE_URL: postgresql://wiki_migration:wiki_migration@127.0.0.1:5432/enterprise_wiki_migration
+          POSTGRES_MIGRATION_TEST_REQUIRED: "1"
+          POSTGRES_COMMAND_TEST_DATABASE_URL: postgresql://wiki_migration:wiki_migration@127.0.0.1:5432/enterprise_wiki_migration
+          POSTGRES_COMMAND_TEST_REQUIRED: "1"

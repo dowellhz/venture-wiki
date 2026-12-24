@@ -1,0 +1,403 @@
+.wiki-search-item:hover {
+  border-color: #9fc7f5;
+  background: #f7fbff;
+}
+
+
+.wiki-search-item-topline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+
+.wiki-search-item-title {
+  min-width: 0;
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+
+.wiki-search-score {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #f0f5fb;
+  color: #526782;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+
+.wiki-search-item-meta {
+  min-width: 0;
+  color: #7184a3;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+
+.wiki-search-item-snippet {
+  min-width: 0;
+  color: #526782;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+
+textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29, 116, 216, 0.13);
+}
+
+
+.nav-stack,
+.filter-list,
+.watch-list,
+.entry-list,
+.pipeline-list,
+.draft-list,
+.source-list,
+.connector-list,
+.policy-list {
+  display: grid;
+  gap: 5px;
+}
+
+
+.nav-primary {
+  gap: 5px;
+}
+
+
+.nav-secondary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid #d7e2ef;
+}
+
+
+.nav-legal {
+  display: grid;
+  gap: 8px;
+  margin-top: 0;
+}
+
+
+.nav-legal .nav-item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  justify-content: start;
+  gap: 13px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  font-size: 16px;
+}
+
+
+.nav-secondary .nav-item {
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  gap: 8px;
+}
+
+
+.nav-item,
+.ghost-button,
+.primary-button {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0 10px;
+  min-height: 36px;
+}
+
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: transparent;
+  color: #536783;
+  font-size: 15px;
+  font-weight: var(--font-weight-regular);
+}
+
+
+.nav-item.active,
+.nav-item:hover {
+  background: #eaf3ff;
+  border-color: transparent;
+  color: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+
+.ghost-button {
+  background: white;
+  color: var(--ink);
+}
+
+
+.danger-button {
+  border-color: #f2b8b5;
+  color: #b42318;
+}
+
+
+.danger-button:hover {
+  background: #fff5f5;
+  border-color: #ea8681;
+}
+
+
+.compact-button {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+
+.status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: 1px;
+  background: #94a3b8;
+}
+
+
+.status-dot.ok {
+  background: #16a34a;
+}
+
+
+.status-dot.warning {
+  background: #f59e0b;
+}
+
+
+.status-dot.error {
+  background: #dc2626;
+}
+
+
+.primary-button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.topbar,
+.metrics {
+  display: none;
+}
+
+
+.side-section {
+  margin-top: 24px;
+}
+
+
+.token-usage-section {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+
+.token-usage-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #dbe6f3;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.68);
+}
+
+
+.token-usage-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+
+.token-usage-totals div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  background: #f3f7fd;
+}
+
+
+.token-usage-totals span,
+.token-usage-row span,
+.token-usage-type-head span,
+.token-usage-empty {
+  color: #6f8099;
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+}
+
+
+.token-usage-totals strong {
+  color: var(--ink);
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+
+.token-usage-types,
+.token-usage-groups {
+  display: grid;
+  gap: 6px;
+}
+
+.token-usage-coverage-warning {
+  margin: 10px 0 14px;
+  color: var(--warning-text, #8a5a00);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+.token-usage-groups {
+  padding-top: 8px;
+  border-top: 1px solid #e5edf7;
+}
+
+
+.token-usage-subtitle {
+  color: #405574;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.token-usage-type-head,
+.token-usage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(42px, auto) minmax(42px, auto);
+  align-items: center;
+  gap: 8px;
+}
+
+
+.token-usage-type-head span:not(:first-child),
+.token-usage-row strong {
+  text-align: right;
+}
+
+
+.token-usage-row strong {
+  color: #263a56;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+
+.token-usage-empty {
+  padding: 3px 0;
+}
+
+
+.status-panel {
+  display: grid;
+  gap: 18px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+
+.status-page-head,
+.status-section,
+.status-metric-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+
+.status-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+}
+
+
+.status-page-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+
+.status-page-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+
+.status-refresh-button {
+  min-width: 78px;
+  border-color: var(--line);
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+
+.status-metric-card {
+  display: grid;
+  gap: 7px;
+  min-height: 118px;
+  padding: 15px;
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-10-08",
+  "entries": [
+    {
+      "id": "K1-entry-command-retirement",
+      "scope": "`wiki_entries`、`wiki_drafts`、`wiki_entry_versions`、`wiki_entry_delete_tombstones`、`wiki_entry_publication_receipts`",
+      "owner": "Knowledge Entry",
+      "reviewBy": "2027-01-31",
+      "nextBatch": "K1",
+      "exitCondition": "All remaining maintenance writers use revision-fenced Entry Commands."
+    },
+    {
+      "id": "K2-entry-source-link-aggregate",
+      "scope": "Entry 与 Source 关联（当前嵌入 entry/draft data）",
+      "owner": "Knowledge Entry",
+      "reviewBy": "2027-02-28",
+      "nextBatch": "K2",
+      "exitCondition": "Source links are committed only inside the Entry aggregate transaction."
+    },
+    {
+      "id": "R1-evidence-bundle-contract",
+      "scope": "`wiki_sources_core`、`wiki_source_processing_attempts`",
+      "owner": "Research and Evidence",
+      "reviewBy": "2027-02-28",
+      "nextBatch": "R1",
+      "exitCondition": "All consumers use the versioned Evidence Bundle and Artifact Reference contract."
+    },
+    {
+      "id": "R2-document-artifact-externalization",
+      "scope": "`wiki_documents`",
+      "owner": "Research and Evidence",
+      "reviewBy": "2027-03-31",
+      "nextBatch": "R2",
+      "exitCondition": "Large document bodies use governed artifacts with retained hashes and references."
+    },
+    {
+      "id": "W1-job-checkpoint-unification",
+      "scope": "`wiki_jobs`、`wiki_pipeline_items`",
+      "owner": "Workflow Runtime",
+      "reviewBy": "2027-01-31",
+      "nextBatch": "W1",
+      "exitCondition": "Every costly workflow uses the common lease, checkpoint, budget and cancel contract."
+    },
+    {
+      "id": "O1-overseas-profile-repository-contract",
+      "scope": "`wiki_us_companies`、`wiki_us_company_versions`、`wiki_us_company_sources`、`wiki_us_company_funding_events`、`wiki_us_company_funding_claims`、`wiki_us_company_projections`、`wiki_us_company_directory_projections`",
+      "owner": "Overseas Profile",
+      "reviewBy": "2027-02-28",
+      "nextBatch": "O1",
+      "exitCondition": "Overseas profile reads and writes use versioned narrow repositories only."
+    },
+    {
+      "id": "C1-overseas-runtime-config-owner",
+      "scope": "`wiki_us_company_config` | Control Plane config adapter",
+      "owner": "Control Plane",
+      "reviewBy": "2027-01-31",
+      "nextBatch": "C1",
+      "exitCondition": "Runtime configuration is owned by the Control Plane adapter without fabricated defaults."
+    },
+    {
+      "id": "I1-entity-identity-backfill",
+      "scope": "`wiki_entity_identities`、`wiki_entity_aliases`、`wiki_entity_external_identifiers`、`wiki_entity_resolution_decisions`、`wiki_entity_identity_redirects`、`wiki_entity_relationships`、`wiki_entity_relationship_events`",
+      "owner": "Entity Identity",
+      "reviewBy": "2027-03-31",
+      "nextBatch": "I1",
+      "exitCondition": "Existing aliases, identifiers and relationships are backfilled and reconciled."
+    },
+    {
+      "id": "P1-person-fact-aggregate",
+      "scope": "人物事实（当前嵌入 Entry）",
+      "owner": "Person Domain",
+      "reviewBy": "2027-03-31",
+      "nextBatch": "P1",
+      "exitCondition": "Person facts have a single revision-fenced aggregate contract and no full-state fallback."
+    },
+    {
+      "id": "A1-industry-automation-store",
+      "scope": "`wiki_industry_reports`、`industry_papers`、`industry_paper_sources`",
+      "owner": "Industry Automation",
+      "reviewBy": "2027-02-28",
+      "nextBatch": "A1",
+      "exitCondition": "Industry workflows use one artifact-aware repository contract."
+    },
+    {
+      "id": "D1-report-delivery-attempt-contract",
+      "scope": "`wiki_financing_report_manifests`、`wiki_financing_report_schedule_manifests`",
+      "owner": "Reporting and Delivery",
+      "reviewBy": "2027-02-28",
+      "nextBatch": "D1",
+      "exitCondition": "Delivery attempts are represented only by durable jobs and frozen report manifests."
+    },
+    {
+      "id": "G1-batch-ingest-queue-contract",
+      "scope": "`wiki_batch_ingest_items`",
+      "owner": "Content Generation",
+      "reviewBy": "2027-01-31",
+      "nextBatch": "G1",
+      "exitCondition": "Batch ingestion uses the versioned Content Generation queue contract end to end."
+    },
+    {
+      "id": "I2-investor-watch-owner-ports",
+      "scope": "`wiki_investor_entities`、`wiki_entity_watches`",
+      "owner": "Entity Identity",
+      "reviewBy": "2027-03-31",
+      "nextBatch": "I2",
+      "exitCondition": "Investor identity and watch commands are exposed only through owner ports."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "noEmit": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "strict": true,
+    "target": "ES2022",
+    "types": ["node"]
+  },
+  "include": [
+    "shared/retry-core.js",
+    "shared/unit-of-work.js",
+    "shared/profile-execution-context.js",
+    "shared/pipeline-checkpoint-contract.js",
+    "tests/types/profile-execution-context-contract.ts"
+  ]
+}

@@ -1,0 +1,495 @@
+.radar-run-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: #fff;
+}
+
+
+.radar-run-item span {
+  color: var(--muted);
+}
+
+
+.radar-table td {
+  vertical-align: top;
+}
+
+.radar-evidence-url-form {
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.radar-evidence-url-form textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 260px;
+  resize: vertical;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.radar-evidence-url-form .compact-button {
+  min-height: 28px;
+  padding: 4px 9px;
+  justify-self: start;
+  line-height: 1;
+}
+
+
+.us-radar-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 120px;
+}
+
+
+.us-radar-row-actions .compact-button {
+  min-height: 28px;
+  padding: 4px 9px;
+  line-height: 1;
+}
+
+.us-radar-evidence-form {
+  width: 210px;
+}
+
+.us-radar-evidence-form summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.us-radar-manual-source-status {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.us-company-source-supplement {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  max-width: 680px;
+}
+
+.us-company-source-supplement textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+.us-company-source-supplement .compact-button {
+  justify-self: start;
+}
+
+.us-company-source-supplement p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+
+.radar-financing-line {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) max-content;
+  align-items: center;
+  gap: 10px;
+}
+
+
+.radar-candidate-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+
+.radar-candidate-status.running {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+
+.radar-candidate-status.success {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+
+.radar-candidate-status.warning {
+  color: #a16207;
+  background: #fef3c7;
+}
+
+
+.radar-candidate-status.danger {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+
+.radar-candidate-status.idle {
+  color: var(--muted);
+  background: #f3f6fb;
+}
+
+
+.radar-ingest-progress {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+
+.radar-ingest-job-list {
+  display: grid;
+  gap: 8px;
+}
+
+
+.radar-ingest-job-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+
+.radar-ingest-job-row strong {
+  display: block;
+  font-size: 14px;
+}
+
+
+.radar-ingest-job-row p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+
+.radar-ingest-job-meta {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+
+.radar-ingest-job-meta time {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+
+.us-radar-workflow-card {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 280px);
+  margin: 9px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: #ffffff;
+}
+
+
+.us-radar-workflow-card span {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.us-radar-workflow-card strong {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+
+.us-radar-workflow-card em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+}
+
+
+.us-radar-workflow-card.running span {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+
+.us-radar-workflow-card.success span {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+
+.us-radar-workflow-card.warning span {
+  color: #a16207;
+  background: #fef3c7;
+}
+
+
+.us-radar-workflow-card.danger span {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+
+.us-radar-workflow-card.idle span {
+  color: var(--muted);
+  background: #f3f6fb;
+}
+
+
+.us-radar-status-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+
+.us-radar-evidence-details {
+  min-width: 180px;
+}
+
+
+.us-radar-evidence-details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.us-radar-evidence-row {
+  display: grid;
+  gap: 3px;
+  padding: 6px 0;
+  border-top: 1px solid #e6edf5;
+}
+
+
+.us-radar-evidence-row strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+
+.us-radar-evidence-row span {
+  color: #536783;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+
+.us-radar-candidate-details {
+  margin-top: 8px;
+  max-width: 360px;
+}
+
+
+.us-radar-candidate-details summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.us-radar-detail-grid {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+
+.us-radar-detail-grid div,
+.us-radar-detail-section {
+  display: grid;
+  gap: 3px;
+  padding: 7px 0;
+  border-top: 1px solid #e6edf5;
+}
+
+
+.us-radar-detail-grid span,
+.us-radar-detail-section > strong {
+  color: #60718d;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.us-radar-detail-grid strong,
+.us-radar-detail-section p {
+  margin: 0;
+  color: #24364f;
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+
+.us-radar-ingest-preview {
+  max-height: 220px;
+  overflow: auto;
+  margin: 2px 0 0;
+  border: 1px solid #e6edf5;
+  border-radius: 7px;
+  padding: 9px;
+  background: #f8fbff;
+  color: #24364f;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+
+.us-radar-source-excerpt {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  border-left: 3px solid #bfdbfe;
+  padding: 6px 0 6px 10px;
+  color: #24364f;
+}
+
+
+.us-radar-source-excerpt p {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+
+.us-radar-source-excerpt footer {
+  display: grid;
+  gap: 3px;
+  color: #60718d;
+  font-size: 12px;
+  font-style: normal;
+}
+
+
+.us-radar-source-excerpt a,
+.us-radar-field-confidence a {
+  color: var(--accent);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+
+.us-radar-field-confidence {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+
+.us-radar-source-classifications {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+
+.us-radar-source-classifications div {
+  display: grid;
+  gap: 3px;
+  border: 1px solid #e6edf5;
+  border-radius: 7px;
+  padding: 7px;
+  background: #ffffff;
+}
+
+
+.us-radar-source-classifications div.blocked {
+  border-color: #fecaca;
+  background: #fff7f7;
+}
+
+
+.us-radar-source-classifications span {
+  color: #60718d;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.us-radar-source-classifications a,
+.us-radar-source-classifications strong {
+  color: #24364f;
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+
+.us-radar-field-confidence div {
+  display: grid;
+  gap: 3px;
+  border: 1px solid #e6edf5;
+  border-radius: 7px;
+  padding: 7px;
+  background: #ffffff;
+}
+
+
+.us-radar-field-confidence span {
+  color: #60718d;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+
+.us-radar-field-confidence strong {
+  color: #24364f;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+
+.us-radar-field-confidence em {
+  color: #536783;
+  font-size: 12px;
+  font-style: normal;
+}
+
+
+.success-text {
+  color: #14884f;
+}
+
+
+.danger-text {
+  color: #c73535;
+}

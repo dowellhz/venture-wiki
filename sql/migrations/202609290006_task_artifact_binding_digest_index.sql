@@ -1,0 +1,1 @@
+CREATE INDEX wiki_task_artifact_bindings_digest_idx ON wiki_task_artifact_bindings(task_id,digest);

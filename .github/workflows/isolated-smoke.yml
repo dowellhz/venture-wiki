@@ -1,0 +1,63 @@
+name: Isolated Smoke
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 18 * * *"
+  push:
+    branches: [main]
+
+jobs:
+  isolated-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: wiki_smoke
+          POSTGRES_PASSWORD: wiki_smoke
+          POSTGRES_DB: enterprise_wiki_smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wiki_smoke -d enterprise_wiki_smoke"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Apply PostgreSQL schema migrations
+        run: npm run postgres:migrate:apply
+        env:
+          DATABASE_URL: postgresql://wiki_smoke:wiki_smoke@127.0.0.1:5432/enterprise_wiki_smoke
+      - name: Verify PostgreSQL schema migration head
+        run: npm run postgres:migrate:verify
+        env:
+          DATABASE_URL: postgresql://wiki_smoke:wiki_smoke@127.0.0.1:5432/enterprise_wiki_smoke
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare isolated smoke credentials
+        shell: bash
+        run: |
+          username="admin"
+          password="$(openssl rand -hex 32)"
+          echo "::add-mask::$username"
+          echo "::add-mask::$password"
+          echo "WIKI_SMOKE_USERNAME=$username" >> "$GITHUB_ENV"
+          echo "WIKI_SMOKE_PASSWORD=$password" >> "$GITHUB_ENV"
+      - name: Bootstrap isolated fixture
+        run: npm run smoke:ci:bootstrap
+        env:
+          WIKI_SMOKE_DATABASE_URL: postgresql://wiki_smoke:wiki_smoke@127.0.0.1:5432/enterprise_wiki_smoke
+          WIKI_SMOKE_FIXTURE_MODE: "1"
+      - name: Run isolated P1/P2 smoke with model stub
+        run: npm run smoke:ci:isolated
+        env:
+          WIKI_SMOKE_DATABASE_URL: postgresql://wiki_smoke:wiki_smoke@127.0.0.1:5432/enterprise_wiki_smoke
+          WIKI_SMOKE_HEADLESS: "1"
+          WIKI_SMOKE_MODEL_STUB: "1"
