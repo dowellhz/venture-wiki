@@ -206,7 +206,7 @@
   },
   "devDependencies": {
     "@babel/parser": "^7.29.7",
-    "@napi-rs/canvas": "0.1.80",
+    "@napi-rs/canvas": "1.2.1",
     "@types/node": "^24.13.3",
     "eslint": "^10.8.0",
     "madge": "^8.0.0",
