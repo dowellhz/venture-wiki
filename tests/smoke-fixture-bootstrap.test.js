@@ -37,23 +37,74 @@ test("smoke fixture includes a non-empty financing radar journey", async () => {
 
   assert.equal(fixture.candidates.length, 1);
   assert.equal(fixture.candidates[0].status, "archived");
-  assert.equal(fixture.runs[0].status, "completed");
+  assert.equal(fixture.runs[0].status, "succeeded");
   assert.equal(fixture.config.fixture, true);
 });
 
-test("smoke radar seeding uses the incremental transaction and propagates persistence failure", async () => {
+function radarStore(overrides = {}) {
+  let queued;
+  return {
+    enqueueRadarScanJob: async job => {
+      queued = job;
+      return { ok: true, job };
+    },
+    claimRadarScanJob: async ({ leaseId }) => ({
+      ok: true, claimed: true,
+      job: { ...queued, status: "running", leaseId, checkpoint: { scanExecution: { attempts: 2 } } }
+    }),
+    writeFinancingRadarScan: async () => assert.fail("unexpected scan write"),
+    finalizeJob: async job => job,
+    ...overrides
+  };
+}
+
+test("smoke seeding uses the claimed lease and checkpoint for one committed radar scan", async () => {
   const { seedFinancingRadarFixture } = await import("../scripts/smoke-fixture-bootstrap.mjs");
-  let called = false;
-  await seedFinancingRadarFixture({ writeFinancingRadarScan: async input => {
-    called = true;
-    assert.deepEqual(input.expectedCandidates, []);
-    assert.equal(input.candidates[0].id, "smoke-radar-candidate");
-    assert.equal(input.run.id, "smoke-radar-run");
-    assert.equal(input.run.at, input.run.startedAt);
-    return { ok: true };
-  } });
-  assert.equal(called, true);
-  await assert.rejects(seedFinancingRadarFixture({ writeFinancingRadarScan: async () => ({ ok: false, error: "persist failed" }) }), /persist failed/);
+  let write;
+  let finalized;
+  const result = await seedFinancingRadarFixture(radarStore({
+    writeFinancingRadarScan: async input => {
+      write = input;
+      return { ok: true, inserted: 1 };
+    },
+    finalizeJob: async job => { finalized = job; return job; }
+  }));
+  assert.equal(result.inserted, 1);
+  assert.equal(finalized.status, "completed");
+  assert.equal(finalized.type, "financing-radar-scan");
+  assert.ok(finalized.leaseId);
+  assert.deepEqual(write.executionLease, { jobId: finalized.id, leaseId: finalized.leaseId });
+  assert.equal(write.run.id, "financing_radar_run:" + finalized.id);
+  assert.equal(write.run.executionAttempt, 2);
+  assert.equal(write.run.at, write.run.startedAt);
+  assert.deepEqual(write.expectedCandidates, []);
+  assert.equal(write.candidates[0].id, "smoke-radar-candidate");
+});
+
+test("smoke seeding refuses existing scans and unclaimed jobs", async () => {
+  const { seedFinancingRadarFixture } = await import("../scripts/smoke-fixture-bootstrap.mjs");
+  await assert.rejects(seedFinancingRadarFixture(radarStore({
+    enqueueRadarScanJob: async () => ({ ok: true, duplicate: true, job: { id: "active" } }),
+    claimRadarScanJob: async () => assert.fail("cannot claim an existing scan")
+  })), /existing radar scan/);
+  await assert.rejects(seedFinancingRadarFixture(radarStore({
+    claimRadarScanJob: async () => ({ ok: true, claimed: false })
+  })), /did not complete/);
+});
+
+test("smoke seeding marks rejected writes and missing inserts as failed", async () => {
+  const { seedFinancingRadarFixture } = await import("../scripts/smoke-fixture-bootstrap.mjs");
+  for (const [response, expected] of [
+    [{ ok: false, error: "persist failed" }, /persist failed/],
+    [{ ok: true, inserted: 0 }, /insertion not confirmed/]
+  ]) {
+    let status;
+    await assert.rejects(seedFinancingRadarFixture(radarStore({
+      writeFinancingRadarScan: async () => response,
+      finalizeJob: async job => { status = job.status; return job; }
+    })), expected);
+    assert.equal(status, "failed");
+  }
 });
 
 test("smoke bootstrap validates the exact host, database and absence of connection overrides", async () => {

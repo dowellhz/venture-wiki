@@ -10,6 +10,11 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const { writeJson, writeStderr } = cliOutput;
 import { initializeAdmin } from "./init-admin.mjs";
 import serverPaths from "../server/server-paths.js";
+import scanJobs from "../radar-company/financing-radar-scan-job-service.js";
+import results from "../shared/result.js";
+
+const { createFinancingRadarScanJobService, scanRunIdentity } = scanJobs;
+const { Result, resultToError } = results;
 const {
   createPostgresBootstrapDataAccess
 } = require("../storage/data-access/postgres-runtime-data-access.js");
@@ -40,12 +45,28 @@ export async function bootstrapSmokeFixture(options = {}, { createStore = create
 }
 
 export async function seedFinancingRadarFixture(store, fixture = createFinancingRadarFixture()) {
-  const result = await store.writeFinancingRadarScan({
-    expectedCandidates: [], candidates: fixture.candidates,
-    run: { ...fixture.runs[0], at: fixture.runs[0].startedAt }, lookbackDays: 7
+  const jobs = createFinancingRadarScanJobService({ jobStore: store });
+  const queued = await jobs.enqueue({ actor: "smoke", reason: "smoke-fixture" });
+  if (!queued.ok) throw resultToError(queued);
+  if (queued.duplicate) throw new Error("Smoke fixture refused an existing radar scan");
+
+  const completed = await jobs.consumeOne(async job => {
+    if (job.id !== queued.jobId || !job.leaseId) return Result.fail("Smoke fixture scan ownership mismatch");
+    const run = { ...fixture.runs[0], ...scanRunIdentity(job), at: fixture.runs[0].startedAt };
+    const written = await store.writeFinancingRadarScan({
+      executionLease: { jobId: job.id, leaseId: job.leaseId },
+      expectedCandidates: [], candidates: fixture.candidates, run, lookbackDays: 7
+    });
+    if (written?.ok === false) return written;
+    if (!written?.ok || written.inserted !== fixture.candidates.length) {
+      return Result.fail("Smoke fixture candidate insertion not confirmed");
+    }
+    return written;
   });
-  if (!result?.ok) throw new Error(result?.error || "failed to seed radar fixture");
-  return result;
+  if (completed?.status !== "completed" || completed.id !== queued.jobId) {
+    throw new Error("Smoke fixture scan did not complete");
+  }
+  return completed.result;
 }
 
 export function createFinancingRadarFixture(now = new Date().toISOString()) {
@@ -62,10 +83,9 @@ export function createFinancingRadarFixture(now = new Date().toISOString()) {
       updatedAt: now
     }],
     runs: [{
-      id: "smoke-radar-run",
-      status: "completed",
+      status: "succeeded",
       startedAt: now,
-      completedAt: now,
+      finishedAt: now,
       fixture: true
     }]
   };

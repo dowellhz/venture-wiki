@@ -28,12 +28,12 @@ export async function cleanupSmokeEntry(client, entryId, options = {}) {
       }
     });
     const payload = await parseResponse(response, "delete smoke entry");
-    if (payload.ok === false && !/entry not found/i.test(String(payload.error || ""))) {
+    if (payload.ok === false && !isEntryMissing(payload)) {
       throw new Error(`delete smoke entry failed: ${payload.error || response.status()}`);
     }
     const detailResponse = await client.get(`/api/entries/detail?entryId=${encodeURIComponent(id)}&smokeCleanup=${Date.now()}`);
     const detail = await parseResponse(detailResponse, "verify smoke entry cleanup");
-    if (detail.ok !== false || detail.entry) throw new Error(`smoke entry still exists after delete: ${id}`);
+    if (!isEntryMissing(detail) || detail.entry) throw new Error(`smoke entry still exists after delete: ${id}`);
     return { ok: true, entryId: id, alreadyAbsent: payload.ok === false };
   }, {
     maxAttempts: options.maxAttempts || 3,
@@ -61,6 +61,10 @@ export async function readRegisteredSmokeFixtureIds(
   return [...new Set(content.split(/\r?\n/).map((value) => value.trim()).filter((id) => id.startsWith("entry_smoke_")))];
 }
 
+function isEntryMissing(payload) {
+  return payload?.ok === false && payload.error === "Entry not found";
+}
+
 async function parseResponse(response, label) {
   const text = await response.text();
   let payload;
@@ -69,6 +73,7 @@ async function parseResponse(response, label) {
   } catch {
     throw new Error(`${label} returned non-JSON status=${response.status()}`);
   }
+  if (response.status() === 404 && isEntryMissing(payload)) return payload;
   if (!response.ok()) throw new Error(`${label} failed: ${response.status()} ${payload.error || ""}`.trim());
   return payload;
 }

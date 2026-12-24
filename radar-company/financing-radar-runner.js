@@ -2,6 +2,7 @@
 
 const { Result } = require("../shared/result.js");
 const { createAuditRecorder } = require("../shared/service-decorators.js");
+const { scanRunIdentity } = require("./financing-radar-scan-job-service.js");
 const { mergeCandidates, dedupeCandidates } = require("./auto-ingest-utils.js");
 const { findRadarCompanyEntry, reconcileFinancingRadarState } = require("./state.js");
 const { applyRadarAutoIngestSuppressions } = require("./auto-ingest-suppression.js");
@@ -66,8 +67,7 @@ function createFinancingRadarRunner(deps = {}) {
         state.financingRadar?.autoIngestSuppressions
       );
       const run = {
-        id: context.job?.id ? `financing_radar_run:${context.job.id}` : id("financing_radar_run"),
-        executionAttempt: context.job?.checkpoint?.scanExecution?.attempts || 0,
+        ...(context.job?.id ? scanRunIdentity(context.job) : { id: id("financing_radar_run"), executionAttempt: 0 }),
         status: discovery.ok ? "succeeded" : "failed",
         discoveryOutcome: discovery.outcome,
         error: discoveryStatus.error,

@@ -47,10 +47,23 @@ test("smoke cleanup refuses ids outside the disposable namespace", async () => {
   await assert.rejects(() => cleanupSmokeEntry({}, "company_real"), /refusing to clean non-smoke entry/);
 });
 
-function response(payload) {
+test("cleanup accepts only an explicit missing entry, never an unavailable route or service", async () => {
+  const { cleanupSmokeEntry } = await import("../scripts/smoke-fixture-lifecycle.mjs");
+  const missing = { ok: false, error: "Entry not found" };
+  const cleanup = (status, payload) => cleanupSmokeEntry({
+    post: async () => response(missing, 404),
+    get: async () => response(payload, status)
+  }, "entry_smoke_absent", { maxAttempts: 1 });
+  assert.equal((await cleanup(404, missing)).alreadyAbsent, true);
+  await assert.rejects(cleanup(404, { ok: false, error: "Route not found" }), /404/);
+  await assert.rejects(cleanup(503, missing), /503/);
+  await assert.rejects(cleanup(200, { ok: false, error: "unavailable" }), /still exists/);
+});
+
+function response(payload, status = 200) {
   return {
-    ok: () => true,
-    status: () => 200,
+    ok: () => status >= 200 && status < 300,
+    status: () => status,
     text: async () => JSON.stringify(payload)
   };
 }

@@ -7,6 +7,13 @@ const { Result } = require("../shared/result.js");
 
 const FINANCING_RADAR_SCAN_JOB = "financing-radar-scan";
 
+function scanRunIdentity(job) {
+  return {
+    id: `financing_radar_run:${job.id}`,
+    executionAttempt: job.checkpoint?.scanExecution?.attempts || 0
+  };
+}
+
 function createFinancingRadarScanJobService({
   jobStore,
   id = () => `job_financing_radar_scan_${Date.now().toString(36)}`,
@@ -95,4 +102,4 @@ function hasCapabilities(value, methods) {
   return methods.every((method) => typeof value?.[method] === "function");
 }
 
-module.exports = { FINANCING_RADAR_SCAN_JOB, createFinancingRadarScanJobService };
+module.exports = { FINANCING_RADAR_SCAN_JOB, createFinancingRadarScanJobService, scanRunIdentity };

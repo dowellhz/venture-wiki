@@ -295,7 +295,9 @@ test("smoke fixture Data Access exposes only local fixture mutations", () => {
   ], []) });
 
   assert.equal(typeof dataAccess.writeAuthState, "function");
-  assert.equal(typeof dataAccess.writeFinancingRadarScan, "function");
+  for (const method of ["enqueueRadarScanJob", "claimRadarScanJob", "writeFinancingRadarScan", "finalizeJob"]) {
+    assert.equal(typeof dataAccess[method], "function", method);
+  }
   assert.equal(dataAccess.query, undefined);
   assert.equal(dataAccess.withClient, undefined);
   assert.equal(dataAccess.readState, undefined);
@@ -310,6 +312,9 @@ test("server runtime Data Access excludes raw SQL and whole-state mutation", () 
   ], []) });
 
   assert.equal(typeof dataAccess.readEntryById, "function");
+  for (const method of ["commitManualEntryCreation", "commitVersionedEntryMutation", "listEntryVersions", "getEntryVersion"]) {
+    assert.equal(typeof dataAccess[method], "function", method);
+  }
   assert.equal(typeof dataAccess.commitApprovedDraftState, "function");
   assert.equal(dataAccess.query, undefined);
   assert.equal(dataAccess.withClient, undefined);

@@ -92,7 +92,7 @@ const US_COMPANY_VERSION_RESTORE = [
 ];
 const SMOKE_FIXTURE = [
   "isEnabled", "ensureSchema", "close", "readAuthState", "writeAuthState",
-  "writeFinancingRadarScan"
+  "enqueueRadarScanJob", "claimRadarScanJob", "writeFinancingRadarScan", "finalizeJob"
 ];
 const SERVER_RUNTIME = Array.from(new Set([
   ...LIFECYCLE, ...AUDIT, ...JOBS, ...CHECKPOINTS,
@@ -102,7 +102,7 @@ const SERVER_RUNTIME = Array.from(new Set([
   ...AUDIT_QUERY.filter((method) => method !== "readState"),
   ...FUNDING_REPAIR, ...CONTENT_RELATION_CANARY, ...RECOMMENDATION_CANARY,
   ...REPAIR_BACKFILL, ...PERSON_DUPLICATE_MAINTENANCE, ...PERSON_ENRICHMENT_ENQUEUE,
-  ...REPORT_REPAIR, ...JOB_CLEANUP, ...US_COMPANY_VERSION_RESTORE, ...SMOKE_FIXTURE,
+  ...REPORT_REPAIR, ...JOB_CLEANUP, ...US_COMPANY_VERSION_RESTORE,
   "readClientState", "readClientStateCore", "readWikiDirectorySummary",
   "readWikiDirectoryCompanyRootPage", "readWikiDirectoryCompanyPage", "readWikiDirectoryPage",
   "searchEntriesByText", "readEntriesByNames", "readCompanyEntryRefs", "readPersonStatusEntries",
@@ -110,6 +110,7 @@ const SERVER_RUNTIME = Array.from(new Set([
   "readLatestCompanyDraftByTitle", "readDraftArchivalCandidates", "archiveDraftRecord",
   "writeDraftRecord", "rejectDraftRecord", "commitBlockedDraftQualityDecision",
   "commitApprovedDraftState", "commitRegenerationDraftState", "commitIngestResultState",
+  "commitManualEntryCreation", "commitVersionedEntryMutation", "listEntryVersions", "getEntryVersion",
   "deleteEntryRecord", "writeSourceRecord",
   "writeSourceVectorIndexState", "countEntriesBySourceId", "readSourceIdsLinkedToEntriesOrDrafts",
   "readEntrySourceState", "readIngestContext", "recordEntryVersionAndUpdatePointer",
