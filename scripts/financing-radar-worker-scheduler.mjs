@@ -6,6 +6,7 @@ export function createFinancingRadarWorkerScheduler(deps = {}) {
     log = () => {},
     radarRunner,
     consumeManualScanJob = null,
+    observePublications = null,
     consumeManualEvidence = null,
     stopManualEvidence = null,
     assertStorageReady = () => {},
@@ -147,7 +148,10 @@ export function createFinancingRadarWorkerScheduler(deps = {}) {
       if (recovery.sources?.failures?.length) reportFailure(new Error(`来源恢复未确认：${JSON.stringify(recovery.sources.failures)}`));
     }
     if (stopping) return;
-    if (maintenanceDue) await autoIngestPendingIfIdle(config);
+    if (maintenanceDue && config.autoIngestEnabled && observePublications) {
+      await observePublications().catch(reportFailure);
+    }
+    if (maintenanceDue && !stopping) await autoIngestPendingIfIdle(config);
     if (stopping) return;
     const now = nowMs();
     if (config.runAt) {

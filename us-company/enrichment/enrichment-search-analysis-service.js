@@ -1,5 +1,7 @@
 "use strict";
 
+const { modelServiceFailure } = require("../../shared/radar-service-recovery.js");
+
 const { isUsableEvidencePage } = require("../manual-evidence-url-service.js");
 const {
   createCanonicalSearchSupplementService
@@ -263,9 +265,12 @@ function mergeSearchResults(previous = {}, next = {}) {
 
 async function normalizeCandidateWithAi(aiNormalizer, candidate = {}, pages = [], context = {}) {
   if (!aiNormalizer) return null;
-  return aiNormalizer(candidate, pages, context).catch((error) => ({
-    aiNormalizationError: error?.message || String(error)
-  }));
+  try {
+    return await aiNormalizer(candidate, pages, { ...context, deferServiceFailures: true });
+  } catch (error) {
+    if (context.signal?.aborted || modelServiceFailure(error)) throw error;
+    return { aiNormalizationError: error?.message || String(error) };
+  }
 }
 
 module.exports = {

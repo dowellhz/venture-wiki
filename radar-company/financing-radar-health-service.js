@@ -1,7 +1,11 @@
 "use strict";
 
+const { publicationAlerts } = require("../shared/radar-publication-health.js");
+
 function buildFinancingRadarHealth(metrics = {}, latestRun = null, config = {}, at = new Date()) {
-  const reasons = [];
+  const reasons = config.enabled === "1" && config.autoIngestEnabled !== "0"
+    ? publicationAlerts(metrics.publications, "中文").map(({ message, ...alert }) => ({ ...alert, detail: message }))
+    : [];
   const runStatus = String(latestRun?.status || "").trim().toLowerCase();
   if (["failed", "error"].includes(runStatus)) {
     reasons.push({ code: "latest_scan_failed", severity: "critical", detail: "最近一次雷达扫描失败。" });

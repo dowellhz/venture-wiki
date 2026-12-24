@@ -2,10 +2,10 @@
   "generatedBy": "scripts/build-frontend-shell-bundle.mjs",
   "minified": true,
   "scriptCount": 284,
-  "sourceHash": "c21d4a619c7dd5598c8ca04c7f7c76d68d4eb24d1716ad01c345e483aafb7831",
-  "sourceBytes": 2226967,
-  "outputBytes": 1602822,
-  "gzipBytes": 462682,
+  "sourceHash": "a7bd419b1bbcb1a352be7b14873685b1c7b77f8344dbb7f8018e50f5494a4642",
+  "sourceBytes": 2227810,
+  "outputBytes": 1603596,
+  "gzipBytes": 462888,
   "assets": {
     "styles": {
       "path": "styles.css",
@@ -14,8 +14,8 @@
     },
     "frontendShellBundle": {
       "path": "vendor/frontend-shell-bundle.js",
-      "hash": "9a5f88535fc098924273bd91a522e0e75d6b31bda6808431671f2ae876ef13e6",
-      "version": "9a5f88535fc0"
+      "hash": "21cb98abc799b7c2939c08a58883a18f08983f1d6169d4d726570a5466fafe2b",
+      "version": "21cb98abc799"
     }
   },
   "lazyAssets": {

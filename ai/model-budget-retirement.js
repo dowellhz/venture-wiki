@@ -1,6 +1,6 @@
 "use strict";
 const { Result } = require("../shared/result.js");
-const { validateModelBudgetCheckpoint } = require("./model-call-budget-service.js");
+const { budgetDeadline, validateModelBudgetCheckpoint } = require("./model-call-budget-service.js");
 
 const RETIRED_MODEL_BUDGET_KIND = "retired-model-budget";
 
@@ -18,7 +18,7 @@ function retireModelBudgetCheckpoint(checkpoint, { nowMs, fingerprint, allowInco
   if (!Number.isSafeInteger(nowMs) || !Number.isSafeInteger(checkpoint.startedAt + checkpoint.limits.maxDurationMs)
     || typeof fingerprint !== "string" || !fingerprint) return Result.fail("Invalid retirement context", { code: "MODEL_BUDGET_RETIREMENT_INVALID" });
   const incomplete = checkpoint.calls.filter(call => call.status !== "succeeded");
-  if (nowMs < checkpoint.startedAt + checkpoint.limits.maxDurationMs || (incomplete.length && allowIncomplete !== true)) {
+  if (nowMs < budgetDeadline(checkpoint) || (incomplete.length && allowIncomplete !== true)) {
     return Result.ok({ retired: false });
   }
   const operations = Object.create(null);

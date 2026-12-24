@@ -62,6 +62,8 @@ function shouldEnrichCandidate(candidate = {}, config = {}, nowMs = Date.now()) 
   if (candidate.publishedEntryId || candidate.publishedUsCompanyId || candidate.linkedEntryId || candidate.ingestJobId) return false;
   if (/^archived/.test(String(candidate.status || ""))) return false;
   const status = String(candidate.status || "");
+  const wait = candidate.enrichmentServiceWait;
+  if (wait?.exhausted || Date.parse(wait?.nextRetryAt) > nowMs) return false;
   if (status === "evidence_pending") {
     if (hasPendingEvidenceRefresh(candidate)) return true;
     if (isEvidenceRetryBudgetExhausted(candidate, config)) return false;

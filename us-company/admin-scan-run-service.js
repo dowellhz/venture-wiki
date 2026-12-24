@@ -59,7 +59,7 @@ function createUsCompanyAdminScanRunService({
         run.stored = radar.candidateTotals.stored;
         run.enriched = radar.candidateTotals.enriched;
       }
-      run.discoveryHealth = await assessDiscoveryHealth(run, previousRuns);
+      run.discoveryHealth = await assessDiscoveryHealth(run, previousRuns, config);
       await writeRadarState({
         ...radar,
         config: radar.configUpdatedAt === initial.configUpdatedAt ? config : radar.config,
@@ -111,7 +111,7 @@ function createUsCompanyAdminScanRunService({
     return { radar, enrichedCandidates, reconciledCandidates, automation };
   }
 
-  async function assessDiscoveryHealth(run, previousRuns) {
+  async function assessDiscoveryHealth(run, previousRuns, config) {
     const [discoveryMetrics, discoverySourceHealth] = await Promise.all([
       typeof readDiscoveryEventMetrics === "function"
         ? readDiscoveryEventMetrics().catch(() => null)
@@ -121,7 +121,7 @@ function createUsCompanyAdminScanRunService({
         : []
     ]);
     return buildDiscoveryHealthAssessment({
-      runs: [run, ...previousRuns],
+      config, runs: [run, ...previousRuns],
       discoveryMetrics,
       sourceHealth: discoverySourceHealth
     });

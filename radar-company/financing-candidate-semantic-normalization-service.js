@@ -1,5 +1,7 @@
 "use strict";
 
+const { modelServiceFailure } = require("../shared/radar-service-recovery.js");
+const { semanticCallPolicy } = require("./semantic-service-recovery.js");
 const { Result, resultFailureMetadata } = require("../shared/result.js");
 const { isCandidateModelBudgetFailure } = require("./financing-candidate-budget-wait-policy.js");
 const { observeModelCall, recordModelCallWarnings } = require("../shared/model-call-observation.js");
@@ -39,14 +41,11 @@ function createFinancingCandidateSemanticNormalizationService({
     const callContext = { ...context, modelCallWarnings: [] };
     try {
       const limit = Number(config.aiSemanticNormalizationMaxAttempts ?? 3);
+      const { operation, budget } = semanticCallPolicy(candidate.semanticNormalization || {},
+        Number.isSafeInteger(limit) && limit > 0 ? limit : 3);
       const aiResult = await callSemanticModel(candidate, config, {
         ...callContext,
-        modelCallOperationBudgets: { ...context.modelCallOperationBudgets,
-          financing_candidate_semantic_normalization: {
-            maxCalls: Number.isSafeInteger(limit) && limit > 0 ? limit : 3,
-            priorCalls: candidate.semanticNormalization?.attempts ?? 0
-          }
-        }
+        modelCallOperationBudgets: { ...context.modelCallOperationBudgets, [operation]: budget }
       });
       const normalized = applyAiCandidateSemanticNormalization(candidate, aiResult, {
         minConfidence: config.aiSemanticNormalizationMinConfidence
@@ -79,6 +78,9 @@ function createFinancingCandidateSemanticNormalizationService({
         reason: error?.message || String(error)
       }));
       const pending = contractPending(candidate, "ai-call-failed");
+      const code = modelServiceFailure(error);
+      if (code) pending.semanticNormalization.serviceCode = code;
+      else pending.semanticNormalization.failureClass = "content";
       if (isCandidateModelBudgetFailure(error)) {
         pending.semanticNormalization.modelFailure = Result.fail(error, resultFailureMetadata(error));
       }

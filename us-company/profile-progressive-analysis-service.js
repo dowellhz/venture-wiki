@@ -1,3 +1,4 @@
+const { modelServiceFailure } = require("../shared/radar-service-recovery.js");
 const {
   BASIC_INFO_SECTION,
   buildBasicInfoSectionData
@@ -160,7 +161,7 @@ function createProfileProgressiveAnalysisService({
         engine: "deepseek"
       });
     } catch (error) {
-      if (context.profileProgress || error?.code === "conflict" || error?.category === "storage") throw error;
+      if (modelServiceFailure(error) || context.profileProgress || error?.code === "conflict" || error?.category === "storage") throw error;
       if (context.signal?.aborted && isAbortError(error)) throw error;
       await safeObserve(() => audit.record("model.deepseek.progressive_fallback", {
         actor: "系统",
@@ -236,6 +237,7 @@ async function generateBasicInfo({
     return { companyIntroData: nextCompanyIntroData, generatedCount: 1 };
   } catch (error) {
     if (context.signal?.aborted && isAbortError(error)) throw error;
+    if (modelServiceFailure(error)) throw error;
     await safeObserve(() => audit.record("model.deepseek.basic_info_fallback", {
       actor: "系统",
       file: material.title,

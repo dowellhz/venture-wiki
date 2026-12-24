@@ -1,5 +1,6 @@
 "use strict";
 
+const { publicationAlerts } = require("../shared/radar-publication-health.js");
 const { DEFAULT_US_COMPANY_DISCOVERY_SOURCES } = require("./discovery-sources.js");
 
 const DEFAULT_ACTIVE_SOURCE_IDS = new Set([
@@ -11,11 +12,13 @@ const DEFAULT_ACTIVE_SOURCE_IDS = new Set([
 
 function buildDiscoveryHealthAssessment({
   runs = [],
+  config = {},
   discoveryMetrics = null,
   sourceHealth = [],
   activeSourceIds = DEFAULT_ACTIVE_SOURCE_IDS
 } = {}) {
-  const alerts = [];
+  const alerts = config.enabled !== "0" && config.autoPublishEnabled !== "0"
+    ? publicationAlerts(discoveryMetrics?.publications, "海外") : [];
   const orderedRuns = [...(Array.isArray(runs) ? runs : [])]
     .filter((run) => run?.status === "succeeded")
     .sort((left, right) => runTimestamp(right) - runTimestamp(left));

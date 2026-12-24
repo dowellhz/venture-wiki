@@ -84,6 +84,7 @@ function createUsCompanyAdminDirectoryService({
       active: isActiveDiscoverySourceId(item.sourceId)
     }));
     const discoveryHealth = buildDiscoveryHealthAssessment({
+      config: radar.config,
       runs,
       discoveryMetrics,
       sourceHealth: visibleDiscoverySourceHealth
@@ -133,6 +134,7 @@ function createUsCompanyAdminDirectoryService({
       active: isActiveDiscoverySourceId(item.sourceId)
     }));
     const discoveryHealth = buildDiscoveryHealthAssessment({
+      config: radar.config,
       runs: Array.isArray(radar.runs) ? radar.runs : [],
       discoveryMetrics,
       sourceHealth: visibleDiscoverySourceHealth

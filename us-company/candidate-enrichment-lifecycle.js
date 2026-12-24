@@ -1,5 +1,6 @@
 "use strict";
 
+const { modelServiceFailure, serviceWait } = require("../shared/radar-service-recovery.js");
 const { resolveCandidateDecision } = require("./candidate-workflow-state-service.js");
 
 const US_COMPANY_ENRICHMENT_SCHEMA_VERSION = 2;
@@ -49,6 +50,7 @@ function completeCandidateEnrichment(candidate = {}, { now = new Date().toISOStr
   return {
     ...candidate,
     enrichmentStatus: "succeeded",
+    enrichmentServiceWait: null,
     enrichmentSchemaVersion: US_COMPANY_ENRICHMENT_SCHEMA_VERSION,
     enrichmentCompletedAt: now,
     enrichmentStartedAt: "",
@@ -79,6 +81,16 @@ function failCandidateEnrichment(candidate = {}, error, {
   retryDelayMs = 5 * 60 * 1000
 } = {}) {
   const attempts = Number(candidate.enrichmentAttempts || 0);
+  const code = modelServiceFailure(error);
+  if (code) {
+    const wait = serviceWait(candidate.enrichmentServiceWait, code, now);
+    return {
+      ...recoverInterruptedCandidateEnrichment(candidate, error, { now }),
+      status: candidate.status === "evidence_pending" ? candidate.status : wait.exhausted ? "failed" : "enrichment_pending",
+      enrichmentServiceWait: wait, enrichmentFailureCategory: "model_service",
+      enrichmentNextRetryAt: wait.nextRetryAt
+    };
+  }
   const evidenceRefreshFailed = candidate.status === "evidence_pending" && candidate.evidenceRefresh?.startedAt
     && candidate.evidenceRefresh.startedAt === candidate.enrichmentStartedAt;
   const retryable = !evidenceRefreshFailed && attempts < Math.max(1, Number(maxAttempts || 2));

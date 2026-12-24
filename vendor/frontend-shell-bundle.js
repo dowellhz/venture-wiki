@@ -1024,7 +1024,8 @@ ${qp(n,E,!0)}
             <span class="count-pill">${g(v.enabled==="1"?"\u8BA1\u5212\u626B\u63CF\u5DF2\u542F\u7528":"\u8BA1\u5212\u626B\u63CF\u5DF2\u505C\u6B62")}</span>
           </div>
           ${f({status:o,metrics:h,escapeHtml:g,formatAuditTime:y})}
-          ${a(h.throughput,g,y)}
+          ${a(h.throughput,g,y,h.publications)}
+          ${(o?.health?.reasons||[]).map(B=>`<p role="status">${g(B.detail)}</p>`).join("")}
           ${u(h.artifacts,g,y)}
           ${c({config:v,escapeHtml:g})}
           <div class="model-actions radar-actions">
@@ -1103,7 +1104,7 @@ ${qp(n,E,!0)}
         <div><span>\u98DE\u4E66\u901A\u77E5</span><strong>${i(String(o.feishuNotified||0))}</strong></div>
         <div><span>\u6700\u8FD1\u7ED3\u679C</span><strong>${i(g.found!==void 0?`\u53D1\u73B0 ${g.found} / \u4FDD\u7559\u7A97\u53E3 ${g.stored}`:"\u6682\u65E0")}</strong></div>
       </div>
-    `}function a(r,o,i){return r?`<div class="radar-status-grid">${[["\u8FD1 7 \u5929\u9996\u6B21\u53D1\u73B0",r.discovered7d],["\u8FD1 7 \u5929\u53D1\u5E03\u6216\u66F4\u65B0",r.published7d],["\u8FD1 7 \u5929\u5F52\u6863",r.archived7d],["\u5DF2\u5230\u6D3E\u53D1\u65F6\u95F4",r.ready],["\u7B49\u5F85\u65B0\u8BC1\u636E",r.waitingEvidence],["\u6700\u65E9\u5F85\u8865\u8BC1\u5019\u9009",r.oldestWaitingEvidenceAt?i(r.oldestWaitingEvidenceAt):"\u2014"]].map(([g,y])=>`<div><span>${g}</span><strong>${o(String(y))}</strong></div>`).join("")}</div>`:""}function u(r,o,i){return r?`<div class="radar-status-grid">${[["\u5173\u8054\u5DF2\u53D1\u5E03\u516C\u53F8","candidatesWithPublishedCompany"],["\u4FDD\u7559\u8349\u7A3F","candidatesWithDraftRecord"],["\u5931\u8D25\u4F46\u4FDD\u7559\u8349\u7A3F","failedWithDraftRecord"],["\u8349\u7A3F\u5F15\u7528\u7F3A\u5931","missingDraftReferences"],["\u516C\u53F8\u5F15\u7528\u672A\u786E\u8BA4","unverifiedCompanyReferences"],["\u53D1\u5E03\u72B6\u6001\u7F3A\u5C11\u516C\u53F8\u5173\u8054","publishedWithoutLinkedCompany"]].map(([g,y])=>`<div><span>${o(g)}</span><strong>${o(String(r[y]??"\u672A\u6838\u5BF9"))}</strong></div>`).join("")}</div>
+    `}function a(r,o,i,m){return r?`<div class="radar-status-grid">${[...m?[["\u4ECA\u65E5\u65B0\u589E\u516C\u53F8",m.today],["\u6628\u65E5\u65B0\u589E\u516C\u53F8",m.yesterday],["\u8FD1 24 \u5C0F\u65F6\u65B0\u589E\u516C\u53F8",m.last24h]]:[],["\u8FD1 7 \u5929\u9996\u6B21\u53D1\u73B0",r.discovered7d],["\u8FD1 7 \u5929\u53D1\u5E03\u6216\u66F4\u65B0",r.published7d],["\u8FD1 7 \u5929\u5F52\u6863",r.archived7d],["\u5DF2\u5230\u6D3E\u53D1\u65F6\u95F4",r.ready],["\u7B49\u5F85\u65B0\u8BC1\u636E",r.waitingEvidence],["\u6700\u65E9\u5F85\u8865\u8BC1\u5019\u9009",r.oldestWaitingEvidenceAt?i(r.oldestWaitingEvidenceAt):"\u2014"]].map(([y,S])=>`<div><span>${y}</span><strong>${o(String(S))}</strong></div>`).join("")}</div>`:""}function u(r,o,i){return r?`<div class="radar-status-grid">${[["\u5173\u8054\u5DF2\u53D1\u5E03\u516C\u53F8","candidatesWithPublishedCompany"],["\u4FDD\u7559\u8349\u7A3F","candidatesWithDraftRecord"],["\u5931\u8D25\u4F46\u4FDD\u7559\u8349\u7A3F","failedWithDraftRecord"],["\u8349\u7A3F\u5F15\u7528\u7F3A\u5931","missingDraftReferences"],["\u516C\u53F8\u5F15\u7528\u672A\u786E\u8BA4","unverifiedCompanyReferences"],["\u53D1\u5E03\u72B6\u6001\u7F3A\u5C11\u516C\u53F8\u5173\u8054","publishedWithoutLinkedCompany"]].map(([g,y])=>`<div><span>${o(g)}</span><strong>${o(String(r[y]??"\u672A\u6838\u5BF9"))}</strong></div>`).join("")}</div>
       <p class="muted">\u6309\u5F53\u524D\u5019\u9009\u5173\u8054\u8BA1\u6570\uFF0C\u540C\u4E00\u516C\u53F8\u53EF\u5173\u8054\u591A\u4E2A\u5019\u9009\uFF1B\u4E0D\u662F\u65B0\u589E\u516C\u53F8\u6570\u3002\u8349\u7A3F\u8BB0\u5F55\u5B58\u5728\u4E0D\u4EE3\u8868\u6B63\u6587\u5B8C\u6574\u3002
       \u6838\u5BF9\u65F6\u95F4\uFF1A${o(r.observedAt?i(r.observedAt):"\u672A\u77E5")}</p>`:'<p class="muted">\u5173\u8054\u4EA7\u7269\u5C1A\u672A\u6838\u5BF9\u3002</p>'}function c({config:r,escapeHtml:o}){return`
       <div class="runtime-config-form radar-config-form">
@@ -1566,7 +1567,7 @@ ${qp(n,E,!0)}
         </div>
       </details>
     `}function k(u,c,d,l,s,r){return`<label>${u}<input id="${c}" type="number" min="${d}" max="${l}" value="${r(s)}" autocomplete="off" /></label>`}function f(u,c,d,l){return`${U("1",u,d||"0",l)}${U("0",c,d||"0",l)}`}const a={renderConfigForm:_};typeof module<"u"&&module.exports&&(module.exports=a),D.WikiUsCompanyViewRadarConfigRenderer=a})(typeof window<"u"?window:globalThis),(function(D){const O=D.WikiUsCompanyViewShared||(typeof require<"u"?require("./view-shared.js"):{}),{formatShortDate:U}=O;function _(u,c,d,l,s){const r=d.filter(m=>m.active!==!1&&Number(m.consecutiveFailures||0)>0),o=l.reduce((m,g)=>m+Number(g.runCount||0),0),i=l.reduce((m,g)=>m+Number(g.newEventCount||0),0);return`
-      <details class="panel radar-secondary-panel">
+      <details class="panel radar-secondary-panel"${c.alerts?.some(m=>m.code?.endsWith("_company_publications"))?" open":""}>
         <summary class="panel-head">
           <h3>\u53D1\u73B0\u6F0F\u6597\u4E0E\u5065\u5EB7\u72B6\u6001</h3>
           <span class="count-pill">${s(String(u.total||0))}</span>
@@ -1577,7 +1578,10 @@ ${qp(n,E,!0)}
           <div><span>\u5DF2\u89E3\u6790</span><strong>${s(String(u.extracted||0))}</strong></div>
           <div><span>\u5DF2\u6392\u9664</span><strong>${s(String(u.rejected||0))}</strong></div>
           <div><span>\u5904\u7406\u5931\u8D25</span><strong>${s(String(u.failed||0))}</strong></div>
-          <div><span>24 \u5C0F\u65F6\u65B0\u589E</span><strong>${s(String(u.newLast24h||0))}</strong></div>
+          ${u.publications?`<div><span>\u4ECA\u65E5\u65B0\u589E\u516C\u53F8</span><strong>${s(String(u.publications.today))}</strong></div>
+          <div><span>\u6628\u65E5\u65B0\u589E\u516C\u53F8</span><strong>${s(String(u.publications.yesterday))}</strong></div>
+          <div><span>\u8FD1 24 \u5C0F\u65F6\u65B0\u589E\u516C\u53F8</span><strong>${s(String(u.publications.last24h))}</strong></div>`:""}
+          <div><span>24 \u5C0F\u65F6\u65B0\u589E\u4E8B\u4EF6</span><strong>${s(String(u.newLast24h||0))}</strong></div>
           <div><span>\u67E5\u8BE2\u65B0\u589E\u7387</span><strong>${s(o?`${Math.round(i/o*100)/100}/\u6B21`:"-")}</strong></div>
           <div><span>\u6765\u6E90\u5F02\u5E38</span><strong>${s(String(r.length))}</strong></div>
         </div>

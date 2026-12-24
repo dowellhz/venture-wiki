@@ -17,6 +17,7 @@ export function createUsCompanyRadarWorkerTick({
   let cycleRunning = false;
   let stopping = false;
   let lastRunAt = 0;
+  let scanRetryAt = 0;
   let lastHousekeepingAt = 0;
   let lastEvidenceArchiveAt = null;
   let evidenceArchiveRunning = false;
@@ -72,13 +73,16 @@ export function createUsCompanyRadarWorkerTick({
       const latestRunMs = Date.parse(status.latestRun?.finishedAt || status.latestRun?.startedAt || "");
       const configUpdatedMs = Date.parse(status.configUpdatedAt || "");
       const shouldRunAfterConfigChange = Number.isFinite(configUpdatedMs) && (!Number.isFinite(latestRunMs) || configUpdatedMs > latestRunMs);
-      if (status.latestRun?.status === "running" || shouldRunAfterConfigChange) {
-        await runOnce(`${reason}:config-updated`);
+      if (now() < scanRetryAt) {
+        log(`scan-skip reason=lease-recovery remainingMs=${scanRetryAt - now()}`);
+      } else if (status.latestRun?.status === "running" || shouldRunAfterConfigChange) {
+        const cause = status.latestRun?.status === "running" ? "interrupted" : "config-updated";
+        await runOnce(`${reason}:${cause}`, status);
       } else {
         const referenceMs = Number.isFinite(latestRunMs) ? Math.max(latestRunMs, lastRunAt) : Math.max(workerStartedAt, lastRunAt);
         if (referenceMs && now() - referenceMs < intervalMs) {
           log(`scan-skip reason=${reason} intervalMs=${intervalMs} remainingMs=${Math.max(0, intervalMs - (now() - referenceMs))}`);
-        } else await runOnce(reason);
+        } else await runOnce(reason, status);
       }
       try {
         await reconcileMissingRelationsIfDue(reason);
@@ -174,13 +178,19 @@ export function createUsCompanyRadarWorkerTick({
     log(`processed-existing-finish reason=${reason} elapsedMs=${now() - startedAt} message=${result?.message || result?.action || "done"}`);
   }
 
-  async function runOnce(reason) {
+  async function runOnce(reason, observed = null) {
     if (running || stopping) return;
     const release = await acquireRunLock(reason);
     if (!release) return;
     running = true;
     try {
       const status = await readWorkerStatus();
+      // A manual scan or another worker may have completed while we waited.
+      if (observed && (status.config?.enabled !== "1" || runVersion(status) !== runVersion(observed))) {
+        log("scan-skip reason=state-changed");
+        return;
+      }
+      release.signal?.throwIfAborted();
       setRuntimeConfig(status.config || {});
       const result = await adminService.runManualScan({
         summaryOnly: true,
@@ -188,8 +198,13 @@ export function createUsCompanyRadarWorkerTick({
         signal: release.signal, coordinationLease: release.lease,
         reason
       });
+      release.signal?.throwIfAborted();
       lastRunAt = now();
+      scanRetryAt = 0;
       log(`completed reason=${reason} candidates=${result?.latestRun?.found ?? 0}`);
+    } catch (error) {
+      if (release.signal?.aborted || error?.code === "conflict") scanRetryAt = now() + 5 * 60000;
+      throw error;
     } finally {
       running = false;
       await release();
@@ -212,6 +227,10 @@ export function createUsCompanyRadarWorkerTick({
     markStopping,
     isRunning: () => running || cycleRunning
   };
+}
+
+function runVersion({ latestRun = {}, configUpdatedAt } = {}) {
+  return JSON.stringify([latestRun?.id, latestRun?.status, latestRun?.startedAt, latestRun?.finishedAt, configUpdatedAt]);
 }
 
 export function shouldProcessExistingCandidates(config = {}) {

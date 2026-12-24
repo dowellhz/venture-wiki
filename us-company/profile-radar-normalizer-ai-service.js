@@ -1,5 +1,6 @@
 "use strict";
 
+const { modelServiceFailure } = require("../shared/radar-service-recovery.js");
 const { createAuditRecorder } = require("../shared/service-decorators.js");
 const { executeModelRequest } = require("../ai/public.js");
 const { recordTokenUsage } = require("../shared/token-usage-service.js");
@@ -62,6 +63,7 @@ function createProfileRadarNormalizerAiService({
         companyName: candidate.nameEn || "",
         reason: error.message || String(error)
       }).catch(() => {});
+      if (context.deferServiceFailures && modelServiceFailure(error)) throw error;
       return null;
     }
   }

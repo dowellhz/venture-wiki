@@ -38,6 +38,8 @@ function resolveState(candidate, config) {
   if (candidate.ingestStatus === "running" || candidate.enrichmentStatus === "running") return "running";
   if (candidate.ingestStatus === "queued") return "queued";
   if (candidate.ingestStatus === "cancelled") return "cancelled";
+  if (candidate.publishServiceWait?.exhausted || candidate.enrichmentServiceWait?.exhausted) return "budget_exhausted";
+  if (candidate.ingestStatus === "failed" && candidate.publishServiceWait) return "retry_wait";
   if (candidate.ingestRetryExhaustedAt || candidate.publishCheckpoint?.status === "retry_exhausted"
     || (candidate.ingestStatus === "failed" && isCandidatePublishRetryBudgetExhausted(candidate, config))) return "budget_exhausted";
   if (candidate.ingestStatus === "failed" || candidate.enrichmentStatus === "failed" || candidate.status === "failed") return "retry_wait";

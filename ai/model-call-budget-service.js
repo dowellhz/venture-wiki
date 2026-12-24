@@ -4,7 +4,7 @@ const { randomUUID } = require("node:crypto");
 const { Result } = require("../shared/result.js");
 
 function createModelCallBudgetService({ taskId, attemptId, policy, checkpoint = null,
-  saveCheckpoint, now = Date.now, createId = randomUUID }) {
+  saveCheckpoint, now = Date.now, createId = randomUUID, recoveryOperation = null }) {
   if (!taskId || !attemptId || typeof saveCheckpoint !== "function") throw new TypeError("Durable model budget identity and store required");
   for (const key of ["maxCalls", "maxTokens", "maxDurationMs"]) {
     if (!Number.isSafeInteger(policy?.[key]) || policy[key] <= 0) throw new TypeError(`Invalid model budget ${key}`);
@@ -56,7 +56,12 @@ function createModelCallBudgetService({ taskId, attemptId, policy, checkpoint = 
       const at = now();
       const consumed = next.calls.reduce((sum, call) => sum + chargedTokens(call), next.migrationReserve?.tokens || 0);
       const callCount = next.calls.length + (next.migrationReserve?.calls || 0);
-      if (at < next.startedAt || at - next.startedAt >= next.limits.maxDurationMs
+      // Only the first owned recovery reservation can open a fixed window.
+      // Persist it atomically with that call. Count and token limits never change.
+      if (recoveryOperation && operation === recoveryOperation && !next.serviceRecovery && at >= budgetDeadline(next)) {
+        next.serviceRecovery = { operation, issuedAt: at, expiresAt: at + Math.min(limits.maxDurationMs, 48 * 3600000) };
+      }
+      if (at < next.startedAt || at >= budgetDeadline(next)
         || callCount >= next.limits.maxCalls || maxTokens > next.limits.maxTokens - consumed) {
         return failure("MODEL_BUDGET_EXHAUSTED", "Model call budget exhausted; existing artifacts remain available");
       }
@@ -118,12 +123,26 @@ function chargedTokens(call) {
     ? call.actualTokens : call.reservedTokens;
 }
 
+function budgetDeadline(checkpoint) {
+  const original = checkpoint.startedAt + checkpoint.limits.maxDurationMs;
+  const grant = checkpoint.serviceRecovery;
+  if (!grant) return original;
+  if (!grant.operation || !Number.isSafeInteger(grant.issuedAt) || grant.issuedAt < original
+    || grant.expiresAt !== grant.issuedAt + Math.min(checkpoint.limits.maxDurationMs, 48 * 3600000)) {
+    throw new TypeError("Invalid model service recovery window");
+  }
+  return grant.expiresAt;
+}
+
 function validateCheckpoint(checkpoint, taskId, limits) {
   if (checkpoint.version !== 1 || checkpoint.taskId !== taskId || !Array.isArray(checkpoint.calls)
     || !Number.isSafeInteger(checkpoint.startedAt) || checkpoint.startedAt < 0
     || Object.keys(limits).some(key => checkpoint.limits?.[key] !== limits[key])) {
     throw new TypeError("Model budget checkpoint identity or policy incompatible; explicit migration required");
   }
+  budgetDeadline(checkpoint);
+  if (checkpoint.serviceRecovery && !checkpoint.calls.some(call => call.operation === checkpoint.serviceRecovery.operation
+    && call.startedAt === checkpoint.serviceRecovery.issuedAt)) throw new TypeError("Missing recovery reservation");
   if (checkpoint.migration || checkpoint.migrationReserve) {
     const reserve = checkpoint.migrationReserve;
     const grant = checkpoint.migration?.recoveryGrant;
@@ -159,4 +178,4 @@ function validateCheckpoint(checkpoint, taskId, limits) {
 
 function failure(code, message) { return Result.fail(message, { code, retryable: false }); }
 
-module.exports = { createModelCallBudgetService, validateModelBudgetCheckpoint: validateCheckpoint };
+module.exports = { budgetDeadline, createModelCallBudgetService, validateModelBudgetCheckpoint: validateCheckpoint };

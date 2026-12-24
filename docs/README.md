@@ -22,6 +22,7 @@ Updated: 2026-09-28
 - [radar-legacy-path-exit-inventory.md](radar-legacy-path-exit-inventory.md) — 旧读取、写入和迁移入口的退出边界、保留理由及验证清单。
 - [radar-legacy-migration-runbook.md](radar-legacy-migration-runbook.md) — 雷达旧快照检查、显式迁移、冲突处置与幂等恢复。
 - [radar-historical-recovery-runbook.md](radar-historical-recovery-runbook.md) — 历史候选单项核对、快照校验和一次性有界恢复额度。
+- [radar-service-recovery.md](radar-service-recovery.md) — 中英文雷达模型故障续跑、租约恢复及实际新增档案告警。
 - [radar-budget-retention-runbook.md](radar-budget-retention-runbook.md) — 预算及来源恢复账本退役配置、只读预览、持久化游标和累计消耗保护。
 - [radar-model-budget-coverage.md](radar-model-budget-coverage.md) — 高成本调用预算覆盖证据、自动审批上下文契约和待接入入口。
 - [radar-local-storage-boundaries.md](radar-local-storage-boundaries.md) — 中文雷达本地运行限制、共用写入保护及恢复/镜像边界。

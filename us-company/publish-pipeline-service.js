@@ -1,4 +1,5 @@
 "use strict";
+const { MAX_PROBES } = require("../shared/radar-service-recovery.js");
 const { createDurablePipelineService } = require("../shared/durable-pipeline-service.js");
 const { buildPipelineInputRevision } = require("../shared/pipeline-stage-checkpoint-service.js");
 const { assertPipelineImplementation } = require("../workflow-runtime/pipeline-definition.js");
@@ -29,10 +30,14 @@ function createUsCompanyPublishPipelineService({ store, getModelRevision, config
       fieldEvidence: candidate.fieldEvidence, nameZh: candidate.nameZh, website: candidate.website,
       fundingHistory: candidate.fundingHistory, headquarters: candidate.headquarters
     });
+    // The durable pipeline counts failures across restarts. Only grant
+    // persisted interruptions, without extending the time limit.
+    const interruptions = Math.min(MAX_PROBES, Math.max(0, Number(candidate.publishServiceWait?.attempts || 0)));
+    const recovery = Number(Boolean(meta.resumeFailedPublish || candidate.publishRecovery)) + Number(Boolean(candidate.checkpointRecovery));
     const pipeline = createDurablePipelineService({
       store, namespace: "usCompanyPublish", ownerId: candidate.id,
       inputRevision, modelRevision: getModelRevision(), steps,
-      maxAttempts: Number(config.maxAttempts || 2) + (meta.resumeFailedPublish ? 1 : 0),
+      maxAttempts: Number(config.maxAttempts || 2) + recovery + interruptions,
       maxDurationMs: config.maxDurationMs || 1800000,
       retentionMs: config.retentionMs || 30 * 86400000,
       designVersion: US_COMPANY_PUBLISH_PIPELINE_DEFINITION.designVersion,

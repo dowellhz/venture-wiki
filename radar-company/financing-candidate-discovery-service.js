@@ -1,5 +1,6 @@
 "use strict";
 
+const { semanticOperation } = require("./semantic-service-recovery.js");
 const { Result } = require("../shared/result.js");
 const { searchUnitRuntimeRevision } = require("./financing-search-checkpoint-revisions.js");
 const { createAuditRecorder } = require("../shared/service-decorators.js");
@@ -173,7 +174,7 @@ function createFinancingCandidateDiscoveryService(deps = {}) {
       "融资候选语义核验模型",
       (payload) => parseJsonObjectFromText(collectText(payload)),
       context,
-      "financing_candidate_semantic_normalization"
+      semanticOperation(candidate.semanticNormalization)
     );
   }
 

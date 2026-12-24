@@ -1,11 +1,16 @@
 "use strict";
 
+const { modelServiceFailure, serviceWait } = require("../shared/radar-service-recovery.js");
+
 const US_COMPANY_PUBLISH_RETRY_POLICY_VERSION = 1;
 const DEFAULT_MAX_PUBLISH_ATTEMPTS = 2;
 const DEFAULT_PUBLISH_RETRY_DELAY_MS = 30 * 60 * 1000;
 
 function isCandidatePublishRetryDue(candidate = {}, config = {}, nowMs = Date.now()) {
   if (String(candidate.ingestStatus || "") !== "failed") return true;
+  if (candidate.publishServiceWait) {
+    return !candidate.publishServiceWait.exhausted && Date.parse(candidate.publishServiceWait.nextRetryAt) <= nowMs;
+  }
   if (isCandidatePublishRetryBudgetExhausted(candidate, config)) return Boolean(publishRecoveryReason(candidate, config, nowMs));
   const retryAt = Date.parse(candidate.ingestNextRetryAt || "");
   return !Number.isFinite(retryAt) || retryAt <= nowMs;
@@ -18,8 +23,12 @@ function isCandidatePublishRetryBudgetExhausted(candidate = {}, config = {}) {
 function publishRecoveryReason(candidate, config, nowMs) {
   const checkpoint = candidate.publishCheckpoint;
   const failedAt = Date.parse(candidate.ingestRetryExhaustedAt || "");
-  if (candidate.publishRecovery || checkpoint?.status !== "retry_exhausted"
+  if (checkpoint?.status !== "retry_exhausted"
     || !Number.isFinite(failedAt) || failedAt + publishRetryDelayMs(config) > nowMs) return "";
+  if (checkpoint.checkpointId && !candidate.checkpointRecovery && (
+    candidate.ingestError === "Coordination lease lost" || candidate.ingestError === "Pipeline lease lost"
+    || (candidate.publishRecovery && candidate.ingestError === "逐字段生成未返回有效字段"))) return "checkpoint_resume";
+  if (candidate.publishRecovery) return "";
   if (candidate.ingestError === "timeout exceeded when trying to connect") return "connection_timeout";
   if (checkpoint.checkpointId && candidate.ingestError === "逐字段生成未返回有效字段") return "empty_profile_checkpoint";
   return "";
@@ -28,11 +37,12 @@ function publishRecoveryReason(candidate, config, nowMs) {
 function startCandidatePublishAttempt(candidate = {}, config = {}, now = new Date().toISOString()) {
   const attempt = Number(candidate.ingestAttempts || 0) + 1;
   const maxAttempts = maxPublishAttempts(config);
-  const recoveryReason = isCandidatePublishRetryBudgetExhausted(candidate, config)
+  const recoveryReason = !candidate.publishServiceWait && isCandidatePublishRetryBudgetExhausted(candidate, config)
     ? publishRecoveryReason(candidate, config, Date.parse(now))
     : "";
   return {
-    ...(recoveryReason ? { publishRecovery: { reason: recoveryReason, startedAt: now } } : {}),
+    ...(recoveryReason === "checkpoint_resume" ? { checkpointRecovery: { startedAt: now } }
+      : recoveryReason ? { publishRecovery: { reason: recoveryReason, startedAt: now } } : {}),
     ingestStatus: "running",
     ingestError: "",
     ingestAttempts: attempt,
@@ -55,15 +65,18 @@ function startCandidatePublishAttempt(candidate = {}, config = {}, now = new Dat
 function failCandidatePublishAttempt(candidate = {}, error, config = {}, now = new Date().toISOString()) {
   const attempt = Math.max(1, Number(candidate.ingestAttempts || 1));
   const maxAttempts = maxPublishAttempts(config);
-  const exhausted = attempt >= maxAttempts;
-  const retryAt = exhausted
+  const reason = error?.message || String(error || "发布失败");
+  const code = modelServiceFailure(error) || (["Coordination lease lost", "Pipeline lease lost"].includes(reason) ? "lease_lost" : "");
+  const wait = code ? serviceWait(candidate.publishServiceWait, code, now) : null;
+  const exhausted = wait ? wait.exhausted : attempt >= maxAttempts;
+  const retryAt = wait ? wait.nextRetryAt : exhausted
     ? ""
     : new Date(Date.parse(now) + publishRetryDelayMs(config)).toISOString();
-  const reason = error?.message || String(error || "发布失败");
   return {
+    publishServiceWait: wait,
     ingestStatus: "failed",
     ingestError: reason,
-    ingestAttempts: attempt,
+    ingestAttempts: wait ? attempt - 1 : attempt,
     ingestLastAttemptAt: candidate.ingestLastAttemptAt || now,
     ingestNextRetryAt: retryAt,
     ingestRetryExhaustedAt: exhausted ? now : "",
@@ -87,6 +100,7 @@ function failCandidatePublishAttempt(candidate = {}, error, config = {}, now = n
 function completeCandidatePublishAttempt(candidate = {}, companyId = "", config = {}, now = new Date().toISOString()) {
   const attempt = Math.max(1, Number(candidate.ingestAttempts || 1));
   return {
+    publishServiceWait: null,
     ingestAttempts: attempt,
     ingestLastAttemptAt: candidate.ingestLastAttemptAt || now,
     ingestNextRetryAt: "",

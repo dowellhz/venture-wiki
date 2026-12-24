@@ -1,5 +1,6 @@
 "use strict";
 
+const { semanticOperation } = require("./semantic-service-recovery.js");
 const { Result } = require("../shared/result.js");
 const { buildCandidateSemanticNormalizationPrompt } = require("./financing-discovery-prompts.js");
 
@@ -8,7 +9,7 @@ function createFinancingCandidateSemanticNormalizationAiService({ structuredMode
     if (!structuredModelService?.generateJson) return Result.fail("融资候选语义核验模型不可用");
     const generation = await structuredModelService.generateJson({
       label: "融资候选语义核验",
-      operation: "financing_candidate_semantic_normalization",
+      operation: semanticOperation(candidate.semanticNormalization),
       checkpointVersion: "financing-semantic-normalization-v1",
       usageType: "公司研究",
       timeoutMs: positiveNumber(context.timeoutMs, 30000),

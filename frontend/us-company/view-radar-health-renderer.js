@@ -7,7 +7,7 @@
     const queryRuns = queryLedger.reduce((sum, item) => sum + Number(item.runCount || 0), 0);
     const queryEvents = queryLedger.reduce((sum, item) => sum + Number(item.newEventCount || 0), 0);
     return `
-      <details class="panel radar-secondary-panel">
+      <details class="panel radar-secondary-panel"${health.alerts?.some(item => item.code?.endsWith("_company_publications")) ? " open" : ""}>
         <summary class="panel-head">
           <h3>发现漏斗与健康状态</h3>
           <span class="count-pill">${escapeHtml(String(metrics.total || 0))}</span>
@@ -18,7 +18,10 @@
           <div><span>已解析</span><strong>${escapeHtml(String(metrics.extracted || 0))}</strong></div>
           <div><span>已排除</span><strong>${escapeHtml(String(metrics.rejected || 0))}</strong></div>
           <div><span>处理失败</span><strong>${escapeHtml(String(metrics.failed || 0))}</strong></div>
-          <div><span>24 小时新增</span><strong>${escapeHtml(String(metrics.newLast24h || 0))}</strong></div>
+          ${metrics.publications ? `<div><span>今日新增公司</span><strong>${escapeHtml(String(metrics.publications.today))}</strong></div>
+          <div><span>昨日新增公司</span><strong>${escapeHtml(String(metrics.publications.yesterday))}</strong></div>
+          <div><span>近 24 小时新增公司</span><strong>${escapeHtml(String(metrics.publications.last24h))}</strong></div>` : ""}
+          <div><span>24 小时新增事件</span><strong>${escapeHtml(String(metrics.newLast24h || 0))}</strong></div>
           <div><span>查询新增率</span><strong>${escapeHtml(queryRuns ? `${Math.round(queryEvents / queryRuns * 100) / 100}/次` : "-")}</strong></div>
           <div><span>来源异常</span><strong>${escapeHtml(String(sourceFailures.length))}</strong></div>
         </div>

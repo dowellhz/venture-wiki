@@ -1,3 +1,4 @@
+const { modelServiceFailure } = require("../shared/radar-service-recovery.js");
 const { createAuditRecorder } = require("../shared/service-decorators.js");
 const { buildCompanyFieldGroups } = require("./profile-prompt-service.js");
 
@@ -43,6 +44,7 @@ function createProfileFieldGenerationService({
         await onFieldResult?.({ field, result });
       } catch (error) {
         if (context.signal?.aborted || error?.code === "conflict" || error?.category === "storage") throw error;
+        if (modelServiceFailure(error)) throw error;
         await reportCompanyFieldFailure({ appendAuditEvent, context, title, material, field, error });
       }
     }
@@ -94,6 +96,7 @@ function createProfileFieldGenerationService({
         }
       } catch (error) {
         if (context.signal?.aborted || error?.code === "conflict" || error?.category === "storage") throw error;
+        if (modelServiceFailure(error)) throw error;
         await audit.record("model.deepseek.field_group_fallback", {
           actor: "系统",
           file: material.title,

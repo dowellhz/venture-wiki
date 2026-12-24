@@ -2,7 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createUsCompanyRadarWorkerRuntime } from "./us-company-radar-worker-runtime.mjs";
-import leaseModule from "../shared/persistent-coordination-lease.js";
+import leaseModule from "../us-company/radar-business-health-service.js";
 import queueModule from "../us-company/candidate-processing-queue-service.js";
 import { createUsCompanyRadarWorkerSchedule } from "../us-company/worker/us-company-radar-worker-schedule.mjs";
 import { createUsCompanyRadarWorkerTick } from "../us-company/worker/us-company-radar-worker-tick.mjs";
@@ -16,7 +16,7 @@ const DATA_DIR = path.join(ROOT_DIR, "data");
 const RUN_ONCE = process.argv.includes("--once");
 
 const runtime = await createUsCompanyRadarWorkerRuntime({ rootDir: ROOT_DIR, dataDir: DATA_DIR });
-const lock = leaseModule.createPersistentCoordinationLease({ store: runtime.postgresWikiStore, namespace: "usRadarCoordination" });
+const lock = leaseModule.createUsRadarLease({ store: runtime.postgresWikiStore });
 const processingQueue = queueModule.createUsCompanyCandidateProcessingQueueService({
   enqueuePersistedJob: runtime.jobManager.enqueuePersistedJob, resumePersistedJobs: runtime.jobManager.resumePersistedJobs,
   acquireProcessingLease: () => lock.acquire("generation"),

@@ -28,7 +28,8 @@
             <span class="count-pill">${escapeHtml(config.enabled === "1" ? "计划扫描已启用" : "计划扫描已停止")}</span>
           </div>
           ${renderStatusGrid({ status, metrics, escapeHtml, formatAuditTime })}
-          ${renderThroughput(metrics.throughput, escapeHtml, formatAuditTime)}
+          ${renderThroughput(metrics.throughput, escapeHtml, formatAuditTime, metrics.publications)}
+          ${(status?.health?.reasons || []).map(reason => `<p role="status">${escapeHtml(reason.detail)}</p>`).join("")}
           ${renderArtifactMetrics(metrics.artifacts, escapeHtml, formatAuditTime)}
           ${renderConfigForm({ config, escapeHtml })}
           <div class="model-actions radar-actions">
@@ -132,9 +133,11 @@
     `;
   }
 
-  function renderThroughput(metrics, escapeHtml, formatAuditTime) {
+  function renderThroughput(metrics, escapeHtml, formatAuditTime, publications) {
     if (!metrics) return "";
     const counts = [
+      ...(publications ? [["今日新增公司", publications.today], ["昨日新增公司", publications.yesterday],
+        ["近 24 小时新增公司", publications.last24h]] : []),
       ["近 7 天首次发现", metrics.discovered7d], ["近 7 天发布或更新", metrics.published7d],
       ["近 7 天归档", metrics.archived7d], ["已到派发时间", metrics.ready],
       ["等待新证据", metrics.waitingEvidence],

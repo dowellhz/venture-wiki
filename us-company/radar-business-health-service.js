@@ -2,9 +2,15 @@
 const { createDurableHealthAlertService } = require("../operations/durable-health-alert-service.js");
 const { createPersistentCoordinationLease } = require("../shared/persistent-coordination-lease.js");
 
+function createUsRadarLease(options) {
+  return createPersistentCoordinationLease({
+    ...options, namespace: "usRadarCoordination", durationMs: 5 * 60000, retryHeartbeat: true
+  });
+}
+
 function createRadarCoordinationServices({ store, audit }) {
   const scanLease = store?.claimPipelineCheckpoint
-    ? createPersistentCoordinationLease({ store, namespace: "usRadarCoordination" }) : null;
+    ? createUsRadarLease({ store }) : null;
   const businessHealth = createRadarBusinessHealthService({ store, coordination: scanLease });
   const healthAlerts = scanLease && store?.readPipelineCheckpoint && store?.writePipelineCheckpoint
     ? createDurableHealthAlertService({
@@ -44,4 +50,4 @@ function createRadarBusinessHealthService({ store, coordination, now = () => Dat
   }
   return { recordHeartbeat, readHealth };
 }
-module.exports = { createRadarBusinessHealthService, createRadarCoordinationServices };
+module.exports = { createUsRadarLease, createRadarBusinessHealthService, createRadarCoordinationServices };

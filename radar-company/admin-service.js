@@ -349,6 +349,8 @@ function buildWorkflowAutoIngestBlock(workflow = null) {
     structured_evidence_insufficient: ["待核验证据", "已保存来源仍无法消除实体或融资事实歧义。", "warning"],
     semantic_normalization_pending: ["待语义核验", "融资主体与投资方等待结构化模型核验。", "warning"],
     semantic_normalization_retry_scheduled: ["语义核验重试", "结构化模型核验失败，已安排自动重试。", "warning"],
+    semantic_service_wait: ["模型暂不可用", "保留候选和证据，等待服务恢复后自动核验。", "warning"],
+    semantic_service_exhausted: ["服务重试已暂停", "服务恢复探测达到上限，保留候选等待重试。", "warning"],
     semantic_normalization_exhausted: ["语义核验暂停", "语义核验预算已耗尽，等待新材料、模型恢复或人工处理。", "warning"],
     draft_quality_blocked: ["草稿待修复", "草稿已保留，等待自动定点修复或重新审计。", "warning"]
   }[workflow.blockingCode];

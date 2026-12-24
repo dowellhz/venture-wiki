@@ -11,6 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
 const require = createRequire(import.meta.url);
 
+const { createFinancingPublicationMonitor } = require("../radar-company/financing-publication-monitor.js");
 const { resultToError } = require("../shared/result.js");
 const { createStateStore } = require("../storage/state/state-store.js");
 const { createRadarReadonlyStateWriteGuard } = require("../storage/local/radar-readonly-state-write-guard.js");
@@ -289,6 +290,7 @@ const manualEvidenceRecovery = createManualEvidenceRecoveryService({
   supplement: manualEvidenceUrlService.supplementCandidateEvidence
 });
 const scheduler = createFinancingRadarWorkerScheduler({
+  observePublications: createFinancingPublicationMonitor({ store: postgresWikiStore, appendAuditEvent: stateStore.appendAuditEvent }),
   consumeManualEvidence: config => manualEvidenceRecovery.consumePending(config),
   stopManualEvidence: () => manualEvidenceRecovery.stop(),
   assertStorageReady: () => assertFinancingRadarWorkerStorage(postgresWikiStore),

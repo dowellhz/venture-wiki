@@ -1,5 +1,6 @@
 "use strict";
 
+const { legacyOutage, waitForSemanticService } = require("./semantic-service-recovery.js");
 const { createHash } = require("node:crypto");
 const { buildCandidateBudgetWait, isCandidateModelBudgetFailure } = require("./financing-candidate-budget-wait-policy.js");
 
@@ -44,6 +45,12 @@ function createFinancingCandidateSemanticBacklogService({
         continue;
       }
       attempted += 1;
+      // Recheck the leased row: a second worker may have finished since the snapshot.
+      if (claimed.claim.candidate && !isSemanticWorkDue(claimed.claim.candidate, config, now())) {
+        const skipped = await workCoordinator.releaseCandidate(claimed.claim, { status: "completed", outcome: "not_due" });
+        if (!skipped.ok) await recordWorkFailure("release", candidate, skipped.error);
+        continue;
+      }
       const checkpointed = await workCoordinator.checkpointCandidate(claimed.claim, {
         step: "semantic_normalization",
         inputFingerprint: semanticInputFingerprint(candidate),
@@ -86,8 +93,10 @@ function createFinancingCandidateSemanticBacklogService({
         companyName: candidate.companyName || "",
         outcome: completed.outcome,
         attempts: completed.candidate.semanticNormalization?.attempts || 0,
-        nextRetryAt: completed.candidate.semanticNormalization?.nextRetryAt || ""
+        nextRetryAt: completed.candidate.semanticNormalization?.nextRetryAt || "",
+        serviceCode: completed.candidate.semanticNormalization?.serviceWait?.code || ""
       });
+      if (normalized?.semanticNormalization?.serviceCode) break;
     }
 
     if (!changed) return state;
@@ -119,9 +128,12 @@ function completeSemanticAttempt(candidate, normalized, config, at) {
   const attempts = Math.max(0, Number(previous.attempts || 0)) + 1;
   const maxAttempts = positiveInt(config.aiSemanticNormalizationMaxAttempts, DEFAULT_MAX_ATTEMPTS);
   const inputFingerprint = semanticInputFingerprint(candidate);
+  if (result.serviceCode) {
+    return waitForSemanticService(candidate, result.serviceCode, timestamp, inputFingerprint, SEMANTIC_BACKLOG_POLICY_VERSION);
+  }
   const semanticNormalization = {
     ...result,
-    ...(previous.budgetWait ? { budgetWait: previous.budgetWait } : {}),
+    ...(previous.budgetWait && !legacyOutage(previous) ? { budgetWait: previous.budgetWait } : {}),
     attempts,
     lastAttemptAt: timestamp,
     inputFingerprint,
@@ -196,7 +208,8 @@ function completeBudgetWait(candidate, failure, at) {
   const { budgetWait, nextRetryAt } = buildCandidateBudgetWait(semantic.budgetWait, failure, at, DEFAULT_RETRY_DELAY_MS);
   return { outcome: "model_budget_waiting", inputFingerprint: semanticInputFingerprint(candidate), candidate: {
     ...candidate,
-    semanticNormalization: { ...semantic, nextRetryAt, budgetWait },
+    semanticNormalization: { ...semantic, nextRetryAt, budgetWait,
+      ...(budgetWait.exhausted ? { recoveryStopped: true } : {}) },
     ...radarCandidateWorkflowPatch(candidate, budgetWait.exhausted ? RADAR_WORKFLOW_EVENTS.SEMANTIC_EXHAUSTED
       : RADAR_WORKFLOW_EVENTS.SEMANTIC_RETRY_SCHEDULED,
     { updatedAt: timestamp, nextActionAt: nextRetryAt, blockingCode: failure.code || "RADAR_MODEL_BUDGET_UNAVAILABLE" })
@@ -205,10 +218,15 @@ function completeBudgetWait(candidate, failure, at) {
 
 function isSemanticWorkDue(candidate = {}, config = {}, at = new Date()) {
   const semantic = candidate.semanticNormalization || {};
-  if (semantic.budgetWait?.exhausted) return false;
-  if (semantic.budgetWait && Date.parse(semantic.nextRetryAt || "") > at.getTime()) return false;
-  if (!semantic.status || ["confirmed", "rejected"].includes(semantic.status)) return false;
+  if (!["pending", "warning"].includes(semantic.status)) return false;
   if (["published", "archived", "failed"].includes(candidate.workflow?.outcome)) return false;
+  if (semantic.serviceWait?.exhausted || (semantic.budgetWait?.exhausted && !legacyOutage(semantic))) return false;
+  if (candidate.archivedAt || candidate.autoIngestEntryId || ["running", "queued", "succeeded", "suppressed"].includes(candidate.autoIngestStatus)) return false;
+  if (semantic.serviceWait || legacyOutage(semantic)) {
+    if (candidate.autoIngestDraftId || candidate.workflow?.stage && candidate.workflow.stage !== "semantic_pending") return false;
+    return !(Date.parse(semantic.nextRetryAt) > at.getTime());
+  }
+  if (semantic.budgetWait && Date.parse(semantic.nextRetryAt || "") > at.getTime()) return false;
   const fingerprintChanged = semantic.inputFingerprint
     && semantic.inputFingerprint !== semanticInputFingerprint(candidate);
   const policyChanged = semantic.policyVersion

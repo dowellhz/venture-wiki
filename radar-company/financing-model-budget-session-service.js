@@ -1,5 +1,6 @@
 "use strict";
 
+const { legacyOutage, semanticOperation } = require("./semantic-service-recovery.js");
 const { Result } = require("../shared/result.js");
 const { RETIRED_MODEL_BUDGET_KIND } = require("../ai/public.js");
 
@@ -29,7 +30,13 @@ function createFinancingModelBudgetSessionService({ store, createBudgetService, 
     let revision = loaded.revision;
     let budget;
     try {
+      const candidate = loaded.candidate;
+      const semantic = candidate?.semanticNormalization || {};
+      const isRecovery = execution.kind === "candidate-work" && candidate?.workflowWork?.purpose === "normalize_semantics"
+        && candidate.workflowWork.leaseId === execution.leaseId && candidate.workflow?.stage === "semantic_pending"
+        && !semantic.recoveryStopped && !semantic.serviceWait?.exhausted && (semantic.serviceWait || legacyOutage(semantic));
       budget = createBudgetService({ taskId: execution.taskId,
+        ...(isRecovery ? { recoveryOperation: semanticOperation(semantic) } : {}),
         attemptId: JSON.stringify(execution.kind === "candidate-work"
           ? ["candidate-work", execution.candidateKey, execution.leaseId, execution.version]
           : [execution.jobId, execution.leaseId]), policy: policy || checkpoint.limits, checkpoint,

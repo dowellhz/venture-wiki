@@ -1,4 +1,5 @@
 "use strict";
+const { publicationMetricsSql } = require("./radar/publication-metrics.js");
 const { createPostgresManualEvidenceSourceRetryStore } = require("./radar/postgres-manual-evidence-source-retry-store.js");
 const { createPostgresManualEvidenceStageRecoveryStore } = require("./radar/postgres-manual-evidence-stage-recovery-store.js");
 const { createPostgresManualEvidenceRetentionStore } = require("./radar/postgres-manual-evidence-retention-store.js");
@@ -288,6 +289,7 @@ async function queryFinancingRadarStatusMetrics(query) {
       FROM wiki_financing_radar_candidates candidate
     )
     SELECT
+      ${publicationMetricsSql("cn")} AS publications,
       statement_timestamp() AS observed_at,
       COUNT(*) FILTER (WHERE has_draft_record)::int AS candidates_with_draft_record,
       COUNT(*) FILTER (WHERE has_draft_reference AND NOT has_draft_record)::int AS missing_draft_references,
@@ -358,6 +360,7 @@ async function queryFinancingRadarStatusMetrics(query) {
 
 function financingRadarMetricsFromRow(row = {}) {
   return {
+    ...(row.publications ? { publications: row.publications } : {}),
     throughput: {
       discovered7d: Number(row.discovered_7d || 0),
       published7d: Number(row.published_7d || 0),

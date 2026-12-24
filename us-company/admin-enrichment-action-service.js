@@ -155,6 +155,7 @@ function createUsCompanyAdminEnrichmentActionService({
     let totalLinked = prelinked.linked;
     let totalPublished = 0;
     let totalArchived = 0;
+    let processed = 0;
     for (const target of targets) {
       payload.signal?.throwIfAborted();
       const runningTarget = startCandidateEnrichment(target, { runId: id("us_company_enrichment") });
@@ -164,6 +165,8 @@ function createUsCompanyAdminEnrichmentActionService({
       workingCandidates = workingCandidates.map((candidate) => candidate.id === target.id ? result.enriched : candidate);
       workingCandidates = reconcileEnrichedCandidateList(workingCandidates, config);
       await writeRadarState({ ...radar, candidates: workingCandidates, updatedAt: new Date().toISOString() });
+      processed += 1;
+      if (result.enriched.enrichmentFailureCategory === "model_service") break;
       const targetName = target.nameEn || target.companyName || target.title || target.id;
       log(`automation-start target=${targetName}`);
       const automation = await applyAutomation(workingCandidates, config, payload.actor || "US radar", payload);
@@ -176,13 +179,13 @@ function createUsCompanyAdminEnrichmentActionService({
     }
     await audit.record("us_company.radar.enrich_pending", {
       actor: payload.actor || "US radar",
-      count: targets.length,
+      count: processed,
       autoLinked: totalLinked,
       autoPublished: totalPublished,
       autoArchived: totalArchived
     });
     log(`enrich-pending-finish elapsedMs=${Date.now() - batchStartedAt}`);
-    return { ...(payload.executeQueued ? { candidateCount: workingCandidates.length } : await getStatus()), action: "enrich-pending", message: `已自动处理 ${targets.length} 条候选，自动链接 ${totalLinked} 条，自动入库 ${totalPublished} 条，自动忽略 ${totalArchived} 条。` };
+    return { ...(payload.executeQueued ? { candidateCount: workingCandidates.length } : await getStatus()), action: "enrich-pending", message: `已自动处理 ${processed} 条候选，自动链接 ${totalLinked} 条，自动入库 ${totalPublished} 条，自动忽略 ${totalArchived} 条。` };
   }
 
   async function enrichCandidateList(candidates = [], config = {}) {
@@ -199,7 +202,9 @@ function createUsCompanyAdminEnrichmentActionService({
         continue;
       }
       const runningCandidate = startCandidateEnrichment(candidate, { runId: id("us_company_enrichment") });
-      enriched.push(await runOwnedEnrichment(runningCandidate, entries, config));
+      const result = await runOwnedEnrichment(runningCandidate, entries, config);
+      enriched.push(result);
+      if (result.enrichmentFailureCategory === "model_service") targetIds.clear();
     }
     return enriched;
   }

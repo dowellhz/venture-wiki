@@ -196,6 +196,7 @@ async function runCandidateActions(candidates = [], options = {}) {
     const action = await publishCandidate(candidate, { actor, config, ...execution });
     if (!action?.patch) continue;
     updates.set(candidate.id, action.patch);
+    if (action.patch.publishServiceWait && action.patch.ingestStatus === "failed") break;
     published += action.published || 0;
     created += action.created || 0;
     reusedExisting += action.reusedExisting || 0;

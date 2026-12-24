@@ -1,4 +1,5 @@
 "use strict";
+const { publicationMetricsSql } = require("../radar/publication-metrics.js");
 
 function createPostgresUsCompanyDiscoveryEventRepository({ query } = {}) {
   async function upsertDiscoveryEvent(event = {}) {
@@ -47,8 +48,9 @@ function createPostgresUsCompanyDiscoveryEventRepository({ query } = {}) {
   async function readDiscoveryEventMetrics() {
     const result = await query(`
       SELECT
-        (SELECT MAX(created_at) FROM wiki_us_companies) AS latest_publication_at,
-        (SELECT COUNT(*)::int FROM wiki_us_companies WHERE created_at >= now() - interval '24 hours') AS published_last_24h,
+        ${publicationMetricsSql("overseas")} AS publications,
+        (SELECT MAX(created_at) FROM wiki_us_companies WHERE status='已发布') AS latest_publication_at,
+        (SELECT COUNT(*)::int FROM wiki_us_companies WHERE status='已发布' AND created_at >= now() - interval '24 hours') AS published_last_24h,
         COUNT(*)::int AS total,
         COUNT(*) FILTER (WHERE status = 'discovered')::int AS discovered,
         COUNT(*) FILTER (WHERE status IN ('extracted', 'entity_resolved'))::int AS extracted,
@@ -66,7 +68,9 @@ function createPostgresUsCompanyDiscoveryEventRepository({ query } = {}) {
     `);
     const row = result?.rows?.[0] || {};
     return {
-      latestPublicationAt: row.latest_publication_at || "",
+      ...(row.publications ? { publications: row.publications } : {}),
+      latestPublicationAt: row.latest_publication_at instanceof Date
+        ? row.latest_publication_at.toISOString() : row.latest_publication_at || "",
       publishedLast24h: Number(row.published_last_24h || 0),
       total: Number(row.total || 0),
       discovered: Number(row.discovered || 0),
