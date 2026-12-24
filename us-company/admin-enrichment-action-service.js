@@ -7,7 +7,7 @@ const {
 const { normalizeCompanyName } = require("./candidate-utils.js");
 const { normalizeUsCompanyLookupName } = require("./name-utils.js");
 const { DEFAULT_CONFIG, normalizeConfig } = require("./radar-config-service.js");
-const { isCandidateEntityAutomationBlocked, shouldEnrichCandidate } = require("./candidate-workflow-service.js");
+const { canAutoPublishCandidate, isCandidateEntityAutomationBlocked, shouldEnrichCandidate } = require("./candidate-workflow-service.js");
 const { US_COMPANY_SEARCH_STRATEGY_VERSION } = require("./search-query-builder.js");
 const {
   startCandidateEnrichment
@@ -141,7 +141,7 @@ function createUsCompanyAdminEnrichmentActionService({
     const entries = await readEntriesForMatching();
     const originalCandidates = Array.isArray(radar.candidates) ? radar.candidates : [];
     const config = normalizeConfig(radar.config || {});
-    const mergedCandidates = mergeCandidateSnapshot(originalCandidates, [], config.maxCandidates);
+    const mergedCandidates = reconcileEnrichedCandidateList(originalCandidates, config);
     const prelinked = reconcileExactSourceMatches(mergedCandidates, entries);
     const candidates = prelinked.candidates;
     if (prelinked.changed || mergedCandidates.some((candidate) => candidate.mergedIntoCandidateId
@@ -246,7 +246,15 @@ function createUsCompanyAdminEnrichmentActionService({
 }
 
 function reconcileEnrichedCandidateList(candidates = [], config = {}) {
-  return mergeCandidateSnapshot(candidates, [], config.maxCandidates || DEFAULT_CONFIG.maxCandidates);
+  const now = Date.now();
+  // The discovery window must not evict due retries before the automation batch
+  // applies its own enrichment and publication limits.
+  return mergeCandidateSnapshot(candidates, [], config.maxCandidates || DEFAULT_CONFIG.maxCandidates, candidate => {
+    if (config.autoPublishEnabled === "1" && candidate.ingestStatus === "failed"
+      && canAutoPublishCandidate(candidate, config, now)) return true;
+    return config.autoEnrichEnabled === "1" && candidate.enrichmentServiceWait
+      && shouldEnrichCandidate(candidate, config, now);
+  });
 }
 
 function reconcileExactSourceMatches(candidates = [], entries = []) {

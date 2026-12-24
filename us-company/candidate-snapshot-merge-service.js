@@ -7,11 +7,13 @@ const { applyUsCompanyCandidateCommand, CANDIDATE_COMMAND } = require("./candida
 
 // Snapshot omission cannot retire a persisted candidate. Keep absorbed records
 // with an explicit terminal transition and a reference to their survivor.
-function mergeCandidateSnapshot(next = [], previous = [], maxCandidates = 100) {
+function mergeCandidateSnapshot(next = [], previous = [], maxCandidates = 100, retainOutsideWindow = null) {
   const all = [...previous, ...next];
   const active = all.filter((candidate) => !candidate.mergedIntoCandidateId);
   const merged = mergeCandidates(active, [], Math.max(1, active.length));
-  const selected = merged.slice(0, Math.max(1, Number(maxCandidates) || 100));
+  const limit = Math.max(1, Number(maxCandidates) || 100);
+  // Resolve duplicates before selecting work so a retry never revives a merged record.
+  const selected = merged.filter((candidate, index) => index < limit || retainOutsideWindow?.(candidate));
   const selectedIds = new Set(selected.map(item => item.id));
   const index = createCandidateMatchIndex(selected, candidateMergeKeys);
   const retained = new Map();

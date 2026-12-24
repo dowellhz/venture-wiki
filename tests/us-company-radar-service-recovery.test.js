@@ -8,8 +8,40 @@ const { startCandidatePublishAttempt, failCandidatePublishAttempt, isCandidatePu
 const { failCandidateEnrichment } = require("../us-company/candidate-enrichment-lifecycle.js");
 const { normalizeCandidateWithAi } = require("../us-company/enrichment/enrichment-search-analysis-service.js");
 const { shouldEnrichCandidate } = require("../us-company/candidate-workflow-service.js");
+const { createUsCompanyAdminEnrichmentActionService } = require("../us-company/admin-enrichment-action-service.js");
 
 const now = "2026-12-24T08:00:00.000Z";
+
+test("queued processing keeps eligible historical retries across both snapshot merges without reopening all history", async () => {
+  const retry = { status: "auto_publish_ready", ingestStatus: "failed", ingestAttempts: 3,
+    ingestError: "Coordination lease lost", ingestRetryExhaustedAt: "2020-01-01T00:00:00.000Z",
+    publishCheckpoint: { status: "retry_exhausted", checkpointId: "original" } };
+  const candidates = Array.from({ length: 85 }, (_, i) => ({
+    id: "recent-" + i, nameEn: "Example Recent " + i, status: "published_new", updatedAt: now
+  }));
+  candidates.push(
+    { ...retry, id: "due", nameEn: "Old Eligible" },
+    { ...retry, id: "merged", nameEn: "Absorbed", mergedIntoCandidateId: "due", status: "archived" },
+    { ...retry, id: "spent", nameEn: "Exhausted", checkpointRecovery: { startedAt: now } },
+    { ...retry, id: "waiting", nameEn: "Not Due", publishServiceWait: { nextRetryAt: "2099-01-01T00:00:00Z" } }
+  );
+  const batches = [];
+  const service = createUsCompanyAdminEnrichmentActionService({
+    readEntriesForMatching: async () => [],
+    applyAutomation: async rows => {
+      batches.push(rows.filter(row => row.status === "auto_publish_ready").map(row => row.id));
+      return { candidates: rows, changed: false };
+    }
+  });
+  const config = { autoEnrichEnabled: "1", autoPublishEnabled: "1", maxCandidates: "80" };
+  const result = await service.enrichPendingCandidates({ executeQueued: true }, { candidates, config });
+  assert.equal(result.candidateCount, 82);
+  const disabled = await service.enrichPendingCandidates({ executeQueued: true }, {
+    candidates, config: { ...config, autoPublishEnabled: "0" }
+  });
+  assert.equal(disabled.candidateCount, 81);
+  assert.deepEqual(batches, [["due"], []]);
+});
 
 test("US normalization defers outages and preserves enrichment material and quality attempts", async () => {
   const failure = new Error("model HTTP 402");
