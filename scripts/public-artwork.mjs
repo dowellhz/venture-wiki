@@ -1,6 +1,5 @@
 // Original vector geometry for public distributions. No private images are read.
 export const artwork = Object.freeze([
-  ["assets/site-icon.png", "icon"],
   ...["healthcare-cover", "vc-cover", "vc-section", "vc-sources", "vc-thesis"]
     .map(role => ["report/pptx/assets/engineer-notebook-" + role + ".png", role])
 ].map(Object.freeze));
@@ -13,31 +12,6 @@ function line(ctx, points, color, width = 2) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.stroke();
-}
-
-// A six-unit spine stays one pixel wide at favicon size.
-function renderVentureMark(ctx) {
-  ctx.fillStyle = "#2d52f5";
-  ctx.beginPath();
-  ctx.roundRect(0, 0, 96, 96, 23);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffffff";
-  ctx.translate(48, 0);
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.scale(side, 1);
-    ctx.beginPath();
-    ctx.moveTo(36, 21);
-    ctx.lineTo(14, 29);
-    ctx.quadraticCurveTo(3, 33, 3, 44);
-    ctx.lineTo(3, 75);
-    ctx.lineTo(14, 69);
-    ctx.quadraticCurveTo(18, 67, 20, 61);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
 }
 
 function renderDiagram(ctx, role) {
@@ -82,10 +56,7 @@ function renderDiagram(ctx, role) {
 }
 
 export function renderPublicArtwork(role, createCanvas) {
-  const icon = role === "icon";
-  const canvas = icon ? createCanvas(96, 96) : createCanvas(1600, 900);
-  const ctx = canvas.getContext("2d");
-  if (icon) renderVentureMark(ctx);
-  else renderDiagram(ctx, role);
+  const canvas = createCanvas(1600, 900);
+  renderDiagram(canvas.getContext("2d"), role);
   return canvas.toBuffer("image/png");
 }

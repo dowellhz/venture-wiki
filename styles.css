@@ -239,8 +239,10 @@ html.auth-session-hinted #authOverlay {
 
 .brand-logo {
   display: block;
-  width: 40px;
+  width: 56px;
   height: 40px;
+  object-fit: cover;
+  mix-blend-mode: multiply;
 }
 
 .brand-title {

@@ -12,4 +12,4 @@
 
 执行 `npm ci` 和 `npm run build:frontend` 可按锁文件重建浏览器端资源和许可清单。清单根据 esbuild 实际打包的输入生成。单独分发浏览器包时请保留清单。其余按需安装的软件包见 [npm 锁文件](package-lock.json) 和相应组件的依赖声明。
 
-通过 `npm run export:public` 导出的源码包使用 [绘图脚本](scripts/public-artwork.mjs) 从几何图形生成的站点图标与五张演示文稿插图，按项目 MIT 许可分发。脚本使用开发依赖 `@napi-rs/canvas`，不读取、混入或转授权私有站点的原始插图。外部模型、搜索服务、用户上传材料与采集内容的使用权由各自来源决定。
+通过 `npm run export:public` 导出的源码包保留项目提供的蓝色 W 站点图标。五张演示文稿插图由[绘图脚本](scripts/public-artwork.mjs) 从几何图形生成，按项目 MIT 许可分发。脚本使用开发依赖 `@napi-rs/canvas`，不读取、混入或转授权私有站点的原始插图。外部模型、搜索服务、用户上传材料与采集内容的使用权由各自来源决定。

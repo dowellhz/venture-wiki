@@ -19,8 +19,9 @@ const binaries = new Set([
   "assets/fonts/SourceHanSansSC-Bold.otf", "assets/fonts/SourceHanSansSC-Regular.otf",
   "assets/fonts/SourceHanSerifSC-Regular.otf"
 ]);
-// A new screenshot at the same path must be reviewed before export.
-const reviewedScreenshots = Object.freeze({
+// A new image at the same path must be reviewed before export.
+const reviewedImages = Object.freeze({
+  "assets/site-icon.png": "102e7d6ff6d4ecd1fa8267f1688ab6f6a1deacabb2e2606eb3353f4da43b40a6",
   "docs/images/company-directory.png": "d0aa4ab678086df95cb0127c9813544e8078d11084247f6ef8936b501a4a6dda",
   "docs/images/overseas-directory.png": "81a7f76e975549f30786b6b0c567c2545da452e4d1550f4371be9b60b5bc5099",
   "docs/images/industry-directory.png": "e727d27b1f002f8cfdcc5ab78fdbd81e59a39cd7b1fd05cc011c01b49ede3340"
@@ -41,9 +42,9 @@ const indicators = [
 
 export function inspectFile(file, mode, bytes) {
   if (!["100644", "100755"].includes(mode)) return "not a regular file";
-  if (Object.hasOwn(reviewedScreenshots, file)) {
+  if (Object.hasOwn(reviewedImages, file)) {
     const digest = createHash("sha256").update(bytes).digest("hex");
-    return digest === reviewedScreenshots[file] ? "" : "unreviewed screenshot";
+    return digest === reviewedImages[file] ? "" : "unreviewed image";
   }
   if (privatePath.test(file) || privateExtension.test(file)) return "private path or artifact";
   if (/(^|\/)\.env(?:\.|$)/i.test(file) && !templates.has(file)) return "environment file";

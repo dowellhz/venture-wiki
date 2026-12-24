@@ -9,8 +9,8 @@
   "assets": {
     "styles": {
       "path": "styles.css",
-      "hash": "529fe9badabc6c06242a8074791e58c3a1b0ff7aa10711c1b7bec5ec554d4689",
-      "version": "529fe9badabc"
+      "hash": "8bbd71d7d726ebf51ad4f65abb6b3cb14848aea5abedb10c4b1cb532d2155872",
+      "version": "8bbd71d7d726"
     },
     "frontendShellBundle": {
       "path": "vendor/frontend-shell-bundle.js",

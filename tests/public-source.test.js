@@ -10,14 +10,14 @@ test("public source refuses local files, evaluation archives, unknown binaries a
   }
   assert.ok(inspectFile("file", "120000", Buffer.from("link")));
   assert.ok(inspectFile("file", "100644", Buffer.from([0, 1])));
-  assert.equal(inspectFile("assets/site-icon.png", "100644", Buffer.from([0, 1])), "");
+  assert.equal(inspectFile("assets/site-icon.png", "100644", Buffer.from([0, 1])), "unreviewed image");
 });
 
 test("public source blocks replacements at reviewed screenshot paths", async () => {
   const { inspectFile } = await import("../scripts/public-source.mjs");
   for (const section of ["company", "overseas", "industry"]) {
     const file = `docs/images/${section}-directory.png`;
-    assert.equal(inspectFile(file, "100644", Buffer.from("replacement")), "unreviewed screenshot");
+    assert.equal(inspectFile(file, "100644", Buffer.from("replacement")), "unreviewed image");
     assert.equal(inspectFile(file, "120000", Buffer.from("target")), "not a regular file");
   }
 });
@@ -31,7 +31,7 @@ test("public source flags secret formats without disclosing the matched data", a
   assert.equal(inspectFile("README.md", "100644", Buffer.from("hello")), "");
 });
 
-test("public export replaces all six private paths in an isolated index", async () => {
+test("public export replaces only the five private illustrations in an isolated index", async () => {
   const { publicTree } = await import("../scripts/public-source.mjs");
   const { artwork } = await import("../scripts/public-artwork.mjs");
   const env = { GIT_INDEX_FILE: "temporary" };
@@ -47,7 +47,8 @@ test("public export replaces all six private paths in an isolated index", async 
   });
   assert.equal(result, "public");
   assert.deepEqual(calls[0][0], ["read-tree", "private"]);
-  assert.equal(artwork.length, 6);
+  assert.equal(artwork.length, 5);
   const records = calls.find(([args]) => args[0] === "update-index")[1];
+  assert.ok(!records.includes("assets/site-icon.png"));
   for (const [file, role] of artwork) assert.ok(records.includes("100644 new-" + role + "\t" + file + "\n"));
 });
