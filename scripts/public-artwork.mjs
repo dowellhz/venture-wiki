@@ -15,46 +15,29 @@ function line(ctx, points, color, width = 2) {
   ctx.stroke();
 }
 
-// Keep the spine and the lifted page separated even at favicon size.
+// A six-unit spine stays one pixel wide at favicon size.
 function renderVentureMark(ctx) {
-  const background = ctx.createLinearGradient(12, 0, 84, 96);
-  background.addColorStop(0, "#116bfe");
-  background.addColorStop(0.6, "#1943df");
-  background.addColorStop(1, "#1923a8");
-  ctx.fillStyle = background;
+  ctx.fillStyle = "#2d52f5";
   ctx.beginPath();
   ctx.roundRect(0, 0, 96, 96, 23);
   ctx.fill();
 
   ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.moveTo(12, 25);
-  ctx.lineTo(30, 31);
-  ctx.quadraticCurveTo(37, 33, 40, 40);
-  ctx.lineTo(45, 52);
-  ctx.lineTo(36, 71);
-  ctx.closePath();
-  ctx.moveTo(44, 40);
-  ctx.lineTo(48, 30);
-  ctx.quadraticCurveTo(50, 25, 56, 23);
-  ctx.lineTo(76, 16);
-  ctx.lineTo(71, 26);
-  ctx.lineTo(56, 32);
-  ctx.quadraticCurveTo(48, 35, 44, 40);
-  ctx.fill();
-
-  const page = ctx.createLinearGradient(77, 30, 43, 75);
-  page.addColorStop(0, "#66fff0");
-  page.addColorStop(1, "#09c5fc");
-  ctx.fillStyle = page;
-  ctx.beginPath();
-  ctx.moveTo(39, 75);
-  ctx.lineTo(54, 44);
-  ctx.quadraticCurveTo(56, 40, 62, 38);
-  ctx.lineTo(84, 30);
-  ctx.lineTo(64, 68);
-  ctx.quadraticCurveTo(60, 75, 52, 75);
-  ctx.fill();
+  ctx.translate(48, 0);
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.beginPath();
+    ctx.moveTo(36, 21);
+    ctx.lineTo(14, 29);
+    ctx.quadraticCurveTo(3, 33, 3, 44);
+    ctx.lineTo(3, 75);
+    ctx.lineTo(14, 69);
+    ctx.quadraticCurveTo(18, 67, 20, 61);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 function renderDiagram(ctx, role) {
