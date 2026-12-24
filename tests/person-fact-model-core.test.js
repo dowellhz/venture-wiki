@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { create } = require("../person/model/person-fact-model.js");
@@ -260,10 +261,10 @@ test("person fact model builds structured person sections and keeps news out of 
   assert.doesNotMatch(sections.教育经历, /世界人工智能大会|5000/);
   assert.doesNotMatch(sections.工作经历, /科研全流程/);
   assert.doesNotMatch(sections["创业/项目经历"], /Analemma 发布 FARS 系统/);
-  assert.doesNotMatch(sections.相关新闻, /https:\/\/example.com\/fars/);
+  assertTextFragment(sections.相关新闻, "https://example.com/fars", false);
   assert.equal(sections.研究与成果, undefined);
   assert.equal(sections.发表观点, undefined);
   assert.equal((sections.公开链接.match(/Analemma 发布 FARS 系统/g) || []).length, 1);
-  assert.doesNotMatch(sections.公开链接, /https:\/\/example.com\/opinion/);
+  assertTextFragment(sections.公开链接, "https://example.com/opinion", false);
   assert.match(sections.来源备注, /机器之心/);
 });

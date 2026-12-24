@@ -5,13 +5,14 @@ const { OFFICE_PACKAGE_DEFAULT_LIMITS, DOCUMENT_INPUT_DEFAULT_MAX_BYTES } = requ
 const { executeChildProcess } = require("../../shared/child-process-executor.js");
 const { throwIfAborted } = require("../../storage/jobs/job-abort.js");
 const { extractLegacyWordFile } = require("./legacy-word-extraction.js");
-const { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } = require("node:fs/promises");
+const { readBoundedFile } = require("../../shared/bounded-file-reader.js");
+const { mkdir, mkdtemp, readdir, rm, writeFile } = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const { createDoclingLoader } = require("../../document-loaders/docling-loader.js");
 const { resolvePythonExecutable } = require("../../shared/python-executable-resolver.js");
 const {
-  decodeXmlEntities,
+  extractOfficeParagraphText,
   unzipEntries
 } = require("./office-open-xml-package.js");
 const {
@@ -232,15 +233,19 @@ async function collectExtractedAssets(assetsDir, { signal } = {}) {
         continue;
       }
       if (!item.isFile() || !isSupportedAssetFile(item.name)) continue;
-      const info = await stat(absolutePath);
-      if (info.size > 10 * 1024 * 1024) continue;
-      const buffer = await readFile(absolutePath, { signal });
+      let buffer;
+      try {
+        buffer = await readBoundedFile(absolutePath, 10 * 1024 * 1024, { signal });
+      } catch (error) {
+        if (error.code === "FILE_READ_LIMIT_EXCEEDED") continue;
+        throw error;
+      }
       throwIfAborted(signal);
       assets.push({
         path: `assets/${relativePath}`,
         filename: item.name,
         mime: mimeTypeForAsset(item.name),
-        size: info.size,
+        size: buffer.length,
         dataBase64: buffer.toString("base64")
       });
     }
@@ -362,11 +367,7 @@ function extractDocxParagraphs(xml) {
 }
 
 function extractDocxParagraphText(xml) {
-  return String(xml || "")
-    .replace(/<w:tab\/>/g, "\t")
-    .replace(/<w:br\/>/g, "\n")
-    .replace(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g, (_, value) => decodeXmlEntities(value))
-    .replace(/<[^>]+>/g, "");
+  return extractOfficeParagraphText(xml, "w");
 }
 
 module.exports = {

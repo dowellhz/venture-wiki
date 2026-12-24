@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
@@ -55,7 +56,7 @@ test("weekly prior report service selects the latest earlier digest for the same
   assert.match(result.context.reportExcerpt, /推理基础设施判断延续/);
   assert.match(result.context.reportExcerpt, /推理成本成为关键变量/);
   assert.match(result.context.reportExcerpt, /结构性机会/);
-  assert.doesNotMatch(result.context.reportExcerpt, /example\.com/);
+  assertTextFragment(result.context.reportExcerpt, "example.com", false);
   assert.equal(result.context.history.length, 2);
   assert.equal(result.context.history[0].digestId, "ai_latest");
   assert.equal(result.context.history[1].digestId, "ai_old");
@@ -91,5 +92,5 @@ test("investment section extraction supports legacy and investor-brief reports",
 
   assert.match(excerpt, /旧摘要/);
   assert.match(excerpt, /旧判断/);
-  assert.doesNotMatch(excerpt, /example\.com/);
+  assertTextFragment(excerpt, "example.com", false);
 });

@@ -115,7 +115,7 @@
       .replace(/热门城市\s+展开[\s\S]{0,1800}?(?=(?:相关推荐|热门企业|\[[SR]\d+\]|$))/g, " ")
       .replace(/相关推荐\s+相关公司[\s\S]{0,2600}?(?=(?:热门企业|\[[SR]\d+\]|$))/g, " ")
       .replace(/热门企业[\s\S]{0,2600}?(?=(?:\[[SR]\d+\]|$))/g, " ")
-      .replace(/已登录\s*-->\s*未登录\s*-->|公司地址\s*-->|-->/g, " ")
+      .split("-->").map(part => part.replace(/(?:已登录|未登录|公司地址)\s*$/, "")).join(" ")
       .replace(/(?:code|token|state|session|auth|access_token|refresh_token)=[A-Za-z0-9._~+/=-]{12,}/gi, " "))
       .split(/\n+/)
       .map((line) => line.trim())

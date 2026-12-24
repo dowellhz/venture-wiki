@@ -17,7 +17,7 @@ test("monthly financing report stage service exposes the authoritative twelve-st
     modelRevision: "model-v1",
     monthlyResearchAuditService: { auditReport: async () => ({}) },
     openDeepResearchClient: { isEnabled: () => false, runResearch: async () => ({}) },
-    outputDir: "/tmp/monthly-financing-report-stage-test",
+    outputDir: "/fixtures/monthly-financing-report-stage-test",
     reportPersistenceService: { preserveDraft: async () => ({}), publish: async () => ({}) },
     shouldPublish: false,
     shouldRunResearch: false,

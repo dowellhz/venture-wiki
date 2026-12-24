@@ -1,4 +1,13 @@
 (function initWikiAppUtilityController(global) {
+  function escapeAttributeValue(value, cssApi = global.CSS) {
+    const text = String(value ?? "");
+    if (cssApi?.escape) return cssApi.escape(text);
+    return text.replace(/["\\\n\r\f]/g, char => {
+      if (char === '"' || char === "\\") return "\\" + char;
+      return "\\" + char.codePointAt(0).toString(16) + " ";
+    });
+  }
+
   function create(deps = {}) {
     const {
       query = () => null,
@@ -19,8 +28,7 @@
     }
 
     function cssEscape(value) {
-      if (cssApi?.escape) return cssApi.escape(value);
-      return String(value || "").replace(/["\\]/g, "\\$&");
+      return escapeAttributeValue(value, cssApi);
     }
 
     function readInputValue(selector) {
@@ -47,7 +55,7 @@
     };
   }
 
-  const api = { create };
+  const api = { create, escapeAttributeValue };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.WikiAppUtilityController = api;
 })(typeof window !== "undefined" ? window : globalThis);

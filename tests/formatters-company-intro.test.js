@@ -11,6 +11,7 @@ function loadFormatters({ withTextCleaning = false } = {}) {
     context.window.WikiTextCleaning = context.WikiTextCleaning;
   }
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "frontend", "company-intro-formatter.js"), "utf8"), context);
+  context.window.WikiMarkupText = require("../shared/markup-text.js");
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "frontend", "formatters", "html-text-formatters.js"), "utf8"), context);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "frontend", "formatters", "markdown-inline-formatters.js"), "utf8"), context);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "frontend", "formatters", "markdown-table-formatters.js"), "utf8"), context);

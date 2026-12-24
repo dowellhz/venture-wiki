@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createWikiTextNormalizer } = require("../text/wiki-text-normalizer.js");
@@ -285,7 +286,7 @@ test("normalizeSections keeps non-company markdown out of company field rules", 
 
   assert.match(sections.正文, /## SWOT/);
   assert.match(sections.正文, /\| 分析 \| 维度 \| 内容 \|/);
-  assert.match(sections.正文, /https:\/\/example\.com\/report/);
+  assertTextFragment(sections.正文, "https://example.com/report");
 });
 
 test("normalizeSections strips markdown tables from natural company progress fields", () => {

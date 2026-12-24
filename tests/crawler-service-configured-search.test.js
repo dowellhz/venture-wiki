@@ -188,7 +188,7 @@ test("fetchConfiguredSearchInfo emits US radar search debug audit when enabled",
       { key: "funding", section: "funding_event", query: "\"Sail Research\" $80 million funding" }
     ]);
 
-    assert.ok(result.urls.includes("https://example.com/sail-research-funding"));
+    assert.ok(result.urls.some(value => value === "https://example.com/sail-research-funding"));
     assert.ok(calls.some((url) => url.startsWith("https://cn.bing.com/news/search")));
     const debugAudit = auditEvents.find(({ event }) => event === "crawler.us_company_radar.search_debug");
     assert.ok(debugAudit);

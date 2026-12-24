@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { buildRetrySourcePayload, createPaperWorkflowService, createNoopPaperStore } = require("../industry-paper/paper-workflow-service.js");
@@ -356,7 +357,7 @@ test("paper workflow repairs references before quality gate", async () => {
 
   assert.equal(result.ok, true);
   assert.equal(result.status, "published");
-  assert.match(committed.draft.companyIntro, /https:\/\/export\.arxiv\.org\/pdf\/1706\.03762/);
+  assertTextFragment(committed.draft.companyIntro, "https://export.arxiv.org/pdf/1706.03762");
   assert.equal(progressEvents.some((event) => event.stage === "analysis-debug"), true);
   assert.equal(auditEvents.some((event) => event.type === "industry.paper.references_repaired"), true);
 });

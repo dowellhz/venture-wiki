@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
@@ -221,7 +222,7 @@ test("person CEO enrichment writes strong and person-only matched evidence", asy
   assert.equal(person.personFacts.some((fact) => fact.factType === "current_role" && fact.normalizedValue?.organization === "其他公司"), false);
   assert.equal(person.sections.发表观点, undefined);
   assert.match(person.sections.观点与成果, /物理 AI 需要仿真数据/);
-  assert.match(person.sections.公开链接, /https:\/\/example.com\/b/);
+  assertTextFragment(person.sections.公开链接, "https://example.com/b");
   assert.equal(person.personFacts.some((fact) => fact.status === "pending"), false);
   assert.equal(person.personProfile.dataStatus, "enriched");
   assert.equal(person.personEnrichmentJobs[0].status, "published");

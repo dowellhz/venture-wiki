@@ -1,4 +1,5 @@
 "use strict";
+const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { createUsCompanyPipelineDraftViewService } = require("../us-company/pipeline-draft-view-service.js");
@@ -17,7 +18,7 @@ test("retained draft view shows partial content, all core columns and the failur
   assert.equal(result.partial, true);
   assert.match(html, /model timeout/);
   assert.match(html, /source-backed draft/);
-  assert.doesNotMatch(html, /<script>/);
+  assert.equal(JSDOM.fragment(html).querySelector("script"), null);
   for (const title of US_COMPANY_CORE_DETAIL_SECTIONS) assert.ok(html.includes(`<h2>${title}</h2>`));
 });
 

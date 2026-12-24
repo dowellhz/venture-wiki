@@ -111,7 +111,16 @@ function decodeXmlEntities(value) {
     .replace(/&amp;/g, "&");
 }
 
+function extractOfficeParagraphText(xml, prefix) {
+  const tokens = prefix === "w"
+    ? /<w:(tab|br)\s*\/>|<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g
+    : /<a:(tab|br)\s*\/>|<a:t(?:\s[^>]*)?>([^<]*)<\/a:t>/g;
+  return Array.from(String(xml || "").matchAll(tokens), ([, tag, text]) =>
+    tag === "tab" ? "\t" : tag === "br" ? "\n" : decodeXmlEntities(text)).join("");
+}
+
 module.exports = {
+  extractOfficeParagraphText,
   decodeXmlEntities,
   unzipEntries
 };

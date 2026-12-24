@@ -1,3 +1,4 @@
+const { decodeReferences, markupToText } = require("../shared/markup-text.js");
 const {
   decodeBingRedirectUrl,
   isUsefulPublicUrl,
@@ -121,29 +122,11 @@ function extractTitle(html) {
 }
 
 function htmlToText(html) {
-  return decodeHtml(html)
-    .replace(/<head[\s\S]*?<\/head>/gi, " ")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
-    .trim();
+  return markupToText(html);
 }
 
 function decodeHtml(value) {
-  return String(value || "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&emsp;/g, " ")
-    .replace(/&ensp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, "\"")
-    .replace(/&#39;/g, "'");
+  return decodeReferences(value);
 }
 
 module.exports = {

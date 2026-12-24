@@ -1,3 +1,4 @@
+const { escapeTableCell } = require("../shared/markdown-table-cell.js");
 function createFinancingNormalizer({ splitSectionFragments }) {
   function formatFinancingHistoryText(text, fallbackCitations = []) {
     const rounds = dedupeFinancingRounds(extractFinancingRounds(text, fallbackCitations));
@@ -190,7 +191,7 @@ function formatFinancingRoundTableRow(round) {
 }
 
 function escapeMarkdownTableCell(value) {
-  return String(value || "-").replace(/\|/g, "\\|").replace(/｜/g, "|").trim() || "-";
+  return escapeTableCell(String(value || "-").replace(/｜/g, "|").trim() || "-");
 }
 
 module.exports = {

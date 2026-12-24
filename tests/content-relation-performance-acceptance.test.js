@@ -108,3 +108,15 @@ function operation({ samples, p95, requests = samples, failures = 0 }) {
     latencyMs: { samples, p95 }
   };
 }
+
+test("metrics audit keeps worker credentials local and refuses redirects", async () => {
+  const request = async (_endpoint, options) => {
+    assert.equal(options.redirect, "error");
+    return { ok: true, json: async () => ({ metrics: {} }) };
+  };
+  await assert.rejects(runPerformanceAudit({
+    options: { baseUrl: "https://metrics.example.test" }, token: "fixture",
+    request: async () => assert.fail("no credential-bearing request allowed")
+  }), /loopback/);
+  await runPerformanceAudit({ options: parseArgs([]), token: "fixture", request, output: () => {} });
+});

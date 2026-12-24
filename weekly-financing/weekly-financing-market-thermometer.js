@@ -1,4 +1,5 @@
 "use strict";
+const { escapeTableCell } = require("../shared/markdown-table-cell.js");
 
 const { isEarlyStageRound } = require("./weekly-financing-digest-selection.js");
 const { parseFinancingAmountCny } = require("./currency-parser.js");
@@ -53,7 +54,7 @@ function cleanText(value) {
 }
 
 function escapeTable(value) {
-  return cleanText(value).replace(/\|/g, "\\|");
+  return escapeTableCell(cleanText(value));
 }
 
 module.exports = {

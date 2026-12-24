@@ -94,7 +94,7 @@ function mergeSourceAttempts(previous = [], next = []) {
     ...(Array.isArray(next) ? next : [])
   ]) {
     const key = `${item?.sourceUrl || ""}|${item?.reasonCode || ""}`.toLowerCase();
-    if (!key.replace("|", "")) continue;
+    if (!key || key === "|") continue;
     byKey.set(key, item);
   }
   return Array.from(byKey.values()).slice(0, 30);

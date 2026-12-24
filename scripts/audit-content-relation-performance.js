@@ -2,7 +2,7 @@
 "use strict";
 
 const path = require("node:path");
-const { readFile } = require("node:fs/promises");
+const { readBoundedFile } = require("../shared/bounded-file-reader.js");
 const { loadEnvFile } = require("../shared/runtime-config.js");
 const { writeStderr, writeStdout } = require("../shared/cli-output.js");
 const {
@@ -37,7 +37,13 @@ async function runPerformanceAudit({
   request = fetch,
   output = writeStdout
 } = {}) {
-  const response = await request(`${options.baseUrl}/api/content-relations/metrics`, {
+  const endpoint = new URL("/api/content-relations/metrics", options.baseUrl);
+  if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password
+    || (token && !["127.0.0.1", "[::1]", "localhost"].includes(endpoint.hostname))) {
+    throw new Error("Internal metrics credentials require a loopback endpoint");
+  }
+  const response = await request(endpoint.href, {
+    redirect: "error",
     headers: token ? { "x-internal-worker-token": token } : {}
   });
   const payload = await response.json();
@@ -71,14 +77,16 @@ async function main() {
 async function resolveInternalApiToken({
   rootDir,
   env = process.env,
-  readText = readFile
+  readText = async file => (await readBoundedFile(file, 4096)).toString("utf8")
 } = {}) {
   const configured = String(env.INTERNAL_API_TOKEN || "").trim();
   if (configured) return configured;
   const tokenFile = String(env.INTERNAL_API_TOKEN_FILE || "").trim()
     || path.join(rootDir, "data", "internal-api-token");
   try {
-    return String(await readText(tokenFile, "utf8") || "").trim();
+    const token = String(await readText(tokenFile, "utf8") || "").trim();
+    if (!/^[\x21-\x7e]{1,4096}$/.test(token)) return "";
+    return token;
   } catch {
     return "";
   }

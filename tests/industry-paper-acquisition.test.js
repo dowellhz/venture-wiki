@@ -175,7 +175,7 @@ test("paper acquisition falls back to alternate arxiv download hosts", async () 
     storePdf: async ({ buffer }) => ({ pdfRef: "fallback.pdf", size: buffer.length }),
     fetcher: async (url) => {
       calls.push(url);
-      if (url.includes("export.arxiv.org")) throw new Error("fetch failed: ECONNRESET");
+      if (new URL(url).hostname === "export.arxiv.org") throw new Error("fetch failed: ECONNRESET");
       return new Response(PDF, { headers: { "content-type": "application/pdf" } });
     }
   });

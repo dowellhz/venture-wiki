@@ -26,10 +26,10 @@ function parseSourceGapTarget(args) {
   if (args.length !== 4 || !["before-source-checkpoint", "before-source-ack", ""].includes(fault)) throw new Error("Invalid source gap barrier");
   return { ...parseTarget([...args.slice(0, 3), ""]), fault };
 }
-function rootDirectory(schema) { return path.join(os.tmpdir(), `${schema}-source-gap`); }
-function sourceDirectory(schema) { return path.join(rootDirectory(schema), "data", "financing-radar-sources"); }
 async function verifyManualEvidenceSourceGap({ query, target, schema, pool }) {
   parseSourceGapTarget([target.host, String(target.port), schema, ""]);
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "wiki-source-gap-"));
+  const sourceDir = path.join(cwd, "data", "financing-radar-sources");
   try {
     const candidate = { id: key, storageKey: key, companyName: "星河", autoIngestTaskId: taskId };
     await query("INSERT INTO wiki_financing_radar_candidates(candidate_key,data,version) VALUES($1,$2,1)", [key, JSON.stringify(candidate)]);
@@ -40,14 +40,14 @@ async function verifyManualEvidenceSourceGap({ query, target, schema, pool }) {
     const readLedger = async () => (await query("SELECT * FROM wiki_pipeline_stage_checkpoints WHERE task_id=$1", [`radar-model-budget-v1:${taskId}`])).rows[0];
     const readRetained = async () => (await query("SELECT * FROM wiki_pipeline_stage_checkpoints WHERE namespace='radar-evidence-source-v1' AND owner_id=$1", [key])).rows;
     const originalLedger = await readLedger();
-    const crashed = await runProcess({ target, schema, fault: "before-source-checkpoint", workerFile: __filename, validate: parseSourceGapTarget });
+    const crashed = await runProcess({ cwd, target, schema, fault: "before-source-checkpoint", workerFile: __filename, validate: parseSourceGapTarget });
     assert.deepEqual(crashed.counts, { fetches: 1, models: 0 });
     const afterCrash = await readCandidate();
     assert.equal(afterCrash.data.sourceTextRef, undefined);
     assert.equal(afterCrash.work_checkpoint.manualEvidenceProgress.completed.length, 0);
     assert.equal(afterCrash.work_checkpoint.manualEvidenceProgress.fetchBudget.attempts.length, 1);
     assert.equal((await readRetained()).length, 0);
-    const sources = createFinancingCandidateSourceStore({ sourceDir: sourceDirectory(schema) });
+    const sources = createFinancingCandidateSourceStore({ sourceDir });
     assert.match(await sources.readRadarCandidateSourceSnapshot(crashed.snapshot), /强杀窗口来源正文/);
     const ids = await sources.listSourceRetentionIntents(); await sources.closeSourceRetentionScan();
     assert.equal(ids.length, 1);
@@ -59,11 +59,11 @@ async function verifyManualEvidenceSourceGap({ query, target, schema, pool }) {
     assert.equal(intent.progress.inputRevision, afterCrash.work_checkpoint.manualEvidenceProgress.inputRevision);
     await query("UPDATE wiki_financing_radar_candidates SET lease_expires_at=clock_timestamp()-interval '1 second' WHERE candidate_key=$1", [key]);
     // A fresh process commits the receipt, then dies before acknowledging the local intent.
-    const second = await runProcess({ target, schema, fault: "before-source-ack", workerFile: __filename, validate: parseSourceGapTarget });
+    const second = await runProcess({ cwd, target, schema, fault: "before-source-ack", workerFile: __filename, validate: parseSourceGapTarget });
     assert.deepEqual(second.counts, { fetches: 0, models: 0 });
     const retained = await readRetained(); assert.equal(retained.length, 1);
     assert.deepEqual(retained[0].data.sourceSnapshot, crashed.snapshot);
-    await fs.access(path.join(sourceDirectory(schema), `${ids[0]}.intent.json`));
+    await fs.access(path.join(sourceDir, `${ids[0]}.intent.json`));
     const restoredCandidate = await readCandidate();
     assert.equal(Number(restoredCandidate.version), Number(afterCrash.version) + 1);
     assert.equal(restoredCandidate.work_checkpoint.manualEvidenceProgress.completed.length, 1);
@@ -72,24 +72,24 @@ async function verifyManualEvidenceSourceGap({ query, target, schema, pool }) {
     assert.equal(restoredCandidate.lease_id, afterCrash.lease_id);
     assert.deepEqual(await readLedger(), originalLedger);
     await query("UPDATE wiki_pipeline_stage_checkpoints SET lease_expires_at=clock_timestamp()-interval '1 second' WHERE task_id=$1", [`radar-source-retry-v1:${ids[0]}:ack`]);
-    const final = await runProcess({ target, schema, fault: "", workerFile: __filename, validate: parseSourceGapTarget });
+    const final = await runProcess({ cwd, target, schema, fault: "", workerFile: __filename, validate: parseSourceGapTarget });
     assert.deepEqual(final.counts, { fetches: 0, models: 0 }); assert.equal(final.result.retained, 1);
     const ackRecord = (await query("SELECT data FROM wiki_pipeline_stage_checkpoints WHERE task_id=$1", [`radar-source-retry-v1:${ids[0]}:ack`])).rows[0].data;
     assert.equal(ackRecord.attempts, 2); assert.equal(ackRecord.status, "completed");
     assert.deepEqual(await readRetained(), retained); assert.deepEqual(await readCandidate(), restoredCandidate);
     assert.deepEqual(await readLedger(), originalLedger);
-    await assert.rejects(fs.access(path.join(sourceDirectory(schema), `${ids[0]}.intent.json`)), { code: "ENOENT" });
-    await fs.access(path.join(sourceDirectory(schema), `${ids[0]}.retained.json`));
+    await assert.rejects(fs.access(path.join(sourceDir, `${ids[0]}.intent.json`)), { code: "ENOENT" });
+    await fs.access(path.join(sourceDir, `${ids[0]}.retained.json`));
     const bodyText = await sources.readRadarCandidateSourceSnapshot(intent.sourceSnapshot);
     const duplicates = await Promise.all(Array.from({ length: 8 }, () => sources.storeRadarCandidateSourceSnapshot(candidate, bodyText,
       { retentionIdentity: intent.identity, retentionProgress: intent.progress })));
     assert.ok(duplicates.every(value => value.snapshot.ref === intent.sourceSnapshot.ref));
-    await assert.rejects(fs.access(path.join(sourceDirectory(schema), `${ids[0]}.intent.json`)), { code: "ENOENT" });
+    await assert.rejects(fs.access(path.join(sourceDir, `${ids[0]}.intent.json`)), { code: "ENOENT" });
     assert.deepEqual(await readRetained(), retained); assert.deepEqual(await readCandidate(), restoredCandidate);
     assert.deepEqual(await readLedger(), originalLedger);
     const withClient = async run => { const client = await pool.connect(); try { return await run(client); } finally { client.release(); } };
     const store = { isEnabled: () => true, ...createPostgresManualEvidenceSourceRetryStore({ withClient }), ...createPostgresManualEvidenceStageRecoveryStore({ withClient }), ...createPostgresManualEvidenceRetentionStore({ withClient }) };
-    const admin = createFinancingRadarAdminService({ rootDir: rootDirectory(schema), postgresWikiStore: store });
+    const admin = createFinancingRadarAdminService({ rootDir: cwd, postgresWikiStore: store });
     const read = await admin.runAction({ action: "read-retained-evidence", retentionId: retained[0].data.id });
     assert.equal(read.ok, true, read.error); assert.match(read.text, /强杀窗口来源正文/);
     const work = createPostgresFinancingRadarWorkRepository({ withClient, candidateKey: value => value.storageKey, dateOrNull: value => value });
@@ -100,7 +100,7 @@ async function verifyManualEvidenceSourceGap({ query, target, schema, pool }) {
       checkpointFinancingRadarCandidateWork: work.checkpointCandidateWork, releaseFinancingRadarCandidateWork: work.releaseCandidateWork
     });
     let fetches = 0, models = 0;
-    const service = createManualEvidenceUrlService({ sourceDir: sourceDirectory(schema),
+    const service = createManualEvidenceUrlService({ sourceDir,
       crawlerService: { fetchPublicPage: async () => { fetches++; throw new Error("completed source must not be fetched again"); } },
       evidenceEvaluator: createManualEvidenceAiEvaluator({ getModelConfig: () => ({ apiKey: "fixture", model: "fixture", baseUrl: "https://fixture.invalid/v1" }),
         recordUsage: async () => {}, fetchImpl: async () => { models++; return { ok: true, json: async () => ({ usage: { total_tokens: 20 },
@@ -163,9 +163,10 @@ async function verifyManualEvidenceSourceGap({ query, target, schema, pool }) {
     }
     assert.deepEqual((await query("SELECT * FROM wiki_pipeline_stage_checkpoints WHERE task_id=$1", [bodyClaim.claim.id])).rows[0], beforeAck);
     assert.equal((await readLedger()).data.calls.length, 1);
-  } finally { await fs.rm(rootDirectory(schema), { recursive: true, force: true }); }
+  } finally { await fs.rm(cwd, { recursive: true, force: true }); }
 }
 async function worker(args) {
+  const sourceDir = path.join(process.cwd(), "data", "financing-radar-sources");
   const { target, schema, fault } = parseSourceGapTarget(args);
   const pool = new Pool({ ...target, options: `-c search_path=${schema},public -c statement_timeout=10000` });
   const query = pool.query.bind(pool);
@@ -175,7 +176,7 @@ async function worker(args) {
     if (fault === phase) { process.send({ phase, counts, ...payload }); await new Promise(() => {}); }
   };
   try {
-    const sources = createFinancingCandidateSourceStore({ sourceDir: sourceDirectory(schema) });
+    const sources = createFinancingCandidateSourceStore({ sourceDir });
     const store = { isEnabled: () => true, ...createPostgresManualEvidenceSourceRetryStore({ withClient }), ...createPostgresManualEvidenceStageRecoveryStore({ withClient }), ...createPostgresManualEvidenceRetentionStore({ withClient }) };
     let result;
     if (fault === "before-source-checkpoint") {
@@ -190,7 +191,7 @@ async function worker(args) {
           return work.checkpointCandidateWork(...args);
         }
       });
-      const service = createManualEvidenceUrlService({ sourceDir: sourceDirectory(schema),
+      const service = createManualEvidenceUrlService({ sourceDir,
         crawlerService: { fetchPublicPage: async url => { counts.fetches++; return { url, title: "来源", text: "强杀窗口来源正文。".repeat(40) }; } },
         evidenceEvaluator: { evaluate: async () => { counts.models++; assert.fail("source checkpoint must precede model"); } } });
       result = await createServerManualEvidenceRuntime(store).run(key, (candidate, context) => service.supplementCandidateEvidence(candidate, { urls: ["https://fixture.test/"] }, {}, context));

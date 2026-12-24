@@ -6,6 +6,7 @@ const { throwIfAborted } = require("../../storage/jobs/job-abort.js");
 const { OFFICE_PACKAGE_DEFAULT_LIMITS } = require("../../shared/resource-limit-contracts.js");
 const { Result } = require("../../shared/result.js");
 const {
+  extractOfficeParagraphText,
   decodeXmlEntities,
   unzipEntries
 } = require("./office-open-xml-package.js");
@@ -100,11 +101,7 @@ function extractDrawingParagraphs(xml) {
 }
 
 function extractDrawingParagraphText(xml) {
-  return String(xml || "")
-    .replace(/<a:tab\/>/g, "\t")
-    .replace(/<a:br\/>/g, "\n")
-    .replace(/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g, (_, value) => decodeXmlEntities(value))
-    .replace(/<[^>]+>/g, "");
+  return extractOfficeParagraphText(xml, "a");
 }
 
 async function writePptxMedia(entries, assetsDir, { signal } = {}) {

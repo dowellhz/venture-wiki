@@ -1,4 +1,5 @@
-const { readFile, stat } = require("node:fs/promises");
+const { open } = require("node:fs/promises");
+const { constants } = require("node:fs");
 const path = require("node:path");
 const { promisify } = require("node:util");
 const zlib = require("node:zlib");
@@ -20,8 +21,10 @@ async function serveStatic({ requestPath, res, rootDir, mimeTypes, headOnly = fa
   const relativePath = normalized === "/" ? "index.html" : normalized.replace(/^[/\\]/, "");
   const filePath = path.join(rootDir, relativePath);
   if (!filePath.startsWith(rootDir)) return text(res, 403, "Forbidden");
+  let file;
   try {
-    const info = await stat(filePath);
+    file = await open(filePath, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
+    const info = await file.stat();
     if (!info.isFile()) return text(res, 404, "Not found");
     const ext = path.extname(filePath);
     const headers = {
@@ -37,7 +40,7 @@ async function serveStatic({ requestPath, res, rootDir, mimeTypes, headOnly = fa
       return true;
     }
     const body = await prepareStaticBody({
-      body: await readFile(filePath),
+      body: await file.readFile(),
       ext,
       headers,
       requestHeaders
@@ -50,6 +53,8 @@ async function serveStatic({ requestPath, res, rootDir, mimeTypes, headOnly = fa
     return true;
   } catch {
     return text(res, 404, "Not found");
+  } finally {
+    await file?.close();
   }
 }
 

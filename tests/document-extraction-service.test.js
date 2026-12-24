@@ -223,7 +223,7 @@ test("document extraction rejects empty, unreadable and unsupported uploads", as
   const service = createDocumentExtractionService({ doclingLoader: { load: async () => ({ ok: false, error: "unsupported" }) } });
   assert.match((await service.extractFile({ filename: "empty.txt", dataBase64: "" })).error, /文件内容为空/);
   assert.match((await service.extractFile({ filename: "missing.txt", stagedPath: "/missing/upload.txt" })).error, /文件读取失败/);
-  assert.match((await service.extractFile({ filename: "payload.bin", stagedPath: "/tmp/payload.bin", dataBase64: Buffer.from("binary").toString("base64") })).error, /暂不支持/);
+  assert.match((await service.extractFile({ filename: "payload.bin", stagedPath: "/fixtures/payload.bin", dataBase64: Buffer.from("binary").toString("base64") })).error, /暂不支持/);
 });
 
 test("document extraction handles plain text and preserves markdown", async () => {
@@ -231,15 +231,15 @@ test("document extraction handles plain text and preserves markdown", async () =
   const markdown = await service.extractFile({
     filename: "../unsafe:name.md",
     mime: "text/markdown",
-    stagedPath: "/tmp/upload.md",
+    stagedPath: "/fixtures/upload.md",
     dataBase64: Buffer.from("# Title\r\n\r\n- item\u0000").toString("base64")
   });
   assert.equal(markdown.ok, true);
   assert.equal(markdown.filename, "unsafe_name.md");
   assert.equal(markdown.markdown, "# Title\n\n- item");
-  const csv = await service.extractFile({ filename: "data.csv", stagedPath: "/tmp/data.csv", dataBase64: Buffer.from("a,b\r\n1,2").toString("base64") });
+  const csv = await service.extractFile({ filename: "data.csv", stagedPath: "/fixtures/data.csv", dataBase64: Buffer.from("a,b\r\n1,2").toString("base64") });
   assert.equal(csv.markdown, "a,b\n\n1,2");
-  const mimeText = await service.extractFile({ filename: "data.unknown", mime: "text/custom", stagedPath: "/tmp/data", dataBase64: Buffer.from("hello").toString("base64") });
+  const mimeText = await service.extractFile({ filename: "data.unknown", mime: "text/custom", stagedPath: "/fixtures/data", dataBase64: Buffer.from("hello").toString("base64") });
   assert.equal(mimeText.ok, true);
 });
 
@@ -248,7 +248,7 @@ test("document extraction uses Docling for supported office documents", async ()
     doclingLoader: { load: async () => ({ ok: true, engine: "docling-test", markdown: "# Slides\n\nUseful content" }) }
   });
   for (const [filename, mime] of [["deck.pptx", ""], ["legacy.ppt", "application/vnd.ms-powerpoint"], ["sheet.xlsx", ""], ["page.htm", ""], ["memo.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]]) {
-    const result = await service.extractFile({ filename, mime, stagedPath: `/tmp/${filename}`, dataBase64: Buffer.from("office").toString("base64") });
+    const result = await service.extractFile({ filename, mime, stagedPath: `/fixtures/${filename}`, dataBase64: Buffer.from("office").toString("base64") });
     assert.equal(result.engine, "docling-test", filename);
   }
 });
@@ -279,11 +279,11 @@ test("PPTX extraction falls back to native OOXML parsing when Docling is unavail
 
 test("document extraction reports Docling, DOCX and legacy conversion failures", async () => {
   const docx = createDocumentExtractionService({ doclingLoader: { load: async () => ({ ok: false, error: "docling down" }) } });
-  assert.match((await docx.extractFile({ filename: "bad.docx", stagedPath: "/tmp/bad.docx", dataBase64: Buffer.from("not zip").toString("base64") })).error, /docling down|DOCX fallback/);
-  const pptx = await docx.extractFile({ filename: "bad.pptx", stagedPath: "/tmp/bad.pptx", dataBase64: Buffer.from("bad").toString("base64") });
+  assert.match((await docx.extractFile({ filename: "bad.docx", stagedPath: "/fixtures/bad.docx", dataBase64: Buffer.from("not zip").toString("base64") })).error, /docling down|DOCX fallback/);
+  const pptx = await docx.extractFile({ filename: "bad.pptx", stagedPath: "/fixtures/bad.pptx", dataBase64: Buffer.from("bad").toString("base64") });
   assert.match(pptx.error, /docling down/);
   const legacy = createDocumentExtractionService({ textutilPath: "/missing/textutil", doclingLoader: { load: async () => ({ ok: false, error: "no docling" }) } });
-  assert.match((await legacy.extractFile({ filename: "old.rtf", stagedPath: "/tmp/old.rtf", dataBase64: Buffer.from("rtf").toString("base64") })).error, /文件解析失败/);
+  assert.match((await legacy.extractFile({ filename: "old.rtf", stagedPath: "/fixtures/old.rtf", dataBase64: Buffer.from("rtf").toString("base64") })).error, /文件解析失败/);
 });
 
 test("PDF extraction merges Docling figures and asset metadata into text layer", async () => {
@@ -300,7 +300,7 @@ test("PDF extraction merges Docling figures and asset metadata into text layer",
       };
     } }
   });
-  const result = await service.extractFile({ filename: "report.pdf", stagedPath: "/tmp/report.pdf", dataBase64: Buffer.from("pdf").toString("base64") });
+  const result = await service.extractFile({ filename: "report.pdf", stagedPath: "/fixtures/report.pdf", dataBase64: Buffer.from("pdf").toString("base64") });
   assert.equal(result.engine, "node-text+docling-figures");
   assert.match(result.markdown, /Revenue chart|Chart/);
   assert.equal(result.assets[0].caption, "Chart");
@@ -315,7 +315,7 @@ test("PDF extraction returns a structured failure when every engine fails", asyn
     pythonPath: "/missing/python",
     doclingLoader: { load: async () => ({ ok: false, error: "docling failed" }) }
   });
-  const result = await service.extractFile({ filename: "bad.pdf", stagedPath: "/tmp/bad.pdf", dataBase64: Buffer.from("pdf").toString("base64") });
+  const result = await service.extractFile({ filename: "bad.pdf", stagedPath: "/fixtures/bad.pdf", dataBase64: Buffer.from("pdf").toString("base64") });
   assert.match(result.error, /Node 文本层 node failed/);
   assert.match(result.error, /Docling docling failed/);
 });

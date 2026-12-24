@@ -1,3 +1,4 @@
+const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
@@ -30,7 +31,7 @@ test("entry content chart view escapes labels and returns empty for unsuitable d
     }]
   });
 
-  assert.doesNotMatch(html, /<img|<script>/);
+  assert.equal(JSDOM.fragment(html).querySelector("img, script"), null);
   assert.match(html, /&lt;img/);
   assert.equal(view.renderSectionCharts("风险与问题", { kind: "text" }), "");
 });
@@ -92,7 +93,7 @@ test("entry content chart view renders AI-selected report charts without accepti
   });
 
   assert.match(html, /financing-report-charts/);
-  assert.doesNotMatch(html, /<script>/);
+  assert.equal(JSDOM.fragment(html).querySelector("script"), null);
   assert.match(html, /AI 仅从系统结构化候选中选图/);
   assert.equal((html.match(/entry-chart-bar/g) || []).length, 2);
 });

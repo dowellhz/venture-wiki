@@ -158,7 +158,7 @@
     if (start < 0) return null;
     const tail = text.slice(start);
     if (!/\|\|/.test(tail)) return null;
-    const endMatch = tail.match(/(?:\|\|[^。；;\n]*){1,}(?:[。；;]|$)/);
+    const endMatch = tail.match(/\|\|[^。；;\n]*(?:[。；;]|$)/);
     const raw = endMatch ? tail.slice(0, endMatch.index + endMatch[0].length) : tail;
     const cleaned = raw.replace(/[。；;]\s*$/, "").trim();
     return isCompactMarkdownTableBlock(cleaned) ? { index: start, text: cleaned } : null;

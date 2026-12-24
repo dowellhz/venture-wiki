@@ -25,10 +25,10 @@ function parseTarget(args) {
   }
   return { target: { host, port: +port, database: "postgres" }, schema, fault };
 }
-function runProcess({ target, schema, fault, workerFile = __filename, validate = parseTarget }) {
+function runProcess({ target, schema, fault, workerFile = __filename, validate = parseTarget, cwd }) {
   const args = [target.host, String(target.port), schema, fault]; validate(args);
   return new Promise((resolve, reject) => {
-    const child = fork(workerFile, args, { stdio: ["ignore", "ignore", "pipe", "ipc"] });
+    const child = fork(workerFile, args, { cwd, stdio: ["ignore", "ignore", "pipe", "ipc"] });
     let report, failure, stderr = "";
     const timer = setTimeout(() => { failure = new Error("RAG worker exceeded 30s deadline"); child.kill("SIGKILL"); }, 30000);
     child.stderr.on("data", chunk => { stderr = (stderr + chunk).slice(-8000); });

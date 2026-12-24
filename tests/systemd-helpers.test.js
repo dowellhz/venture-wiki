@@ -34,6 +34,7 @@ test("systemd helper installs generated unit files through injected IO", async (
     { targetPath: "/etc/systemd/system/wiki.service", content: "[Service]\n" }
   ], {
     runCommand: (command, args) => commands.push([command, args]),
+    mkdtemp: async () => "/private/units",
     writeFile: async (file, content) => writes.push([file, content]),
     rm: async (file) => removed.push(file),
     afterReload: (run) => run("sudo", ["systemctl", "enable", "--now", "wiki.service"])

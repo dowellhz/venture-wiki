@@ -117,7 +117,7 @@ test("meeting prep resource collector builds a bounded cited resource bundle", a
   assert.equal(result.value.claims.length, 0);
   assert.equal(result.value.resources[0].excerpt, "xLLM 是大语言模型推理引擎。");
   assert.deepEqual(result.value.coverage.coveredSeeds, ["刘童璇", "xLLM"]);
-  assert.ok(result.value.resources.every((item) => !item.url.includes("espn.com")));
+  assert.ok(result.value.resources.every((item) => !/^(?:[^.]+\.)*espn\.com$/i.test(new URL(item.url).hostname)));
 });
 
 test("meeting prep resource collector prioritizes and exposes person evidence", async () => {

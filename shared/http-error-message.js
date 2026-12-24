@@ -1,5 +1,6 @@
 (function initWikiHttpErrorMessage(global) {
   "use strict";
+  const { decodeReferences } = global.WikiMarkupText || require("./markup-text.js");
 
   function sanitizeHttpErrorMessage(value, options = {}) {
     const status = Number(options.status || 0);
@@ -55,13 +56,7 @@
   }
 
   function decodeHtmlEntities(value) {
-    return String(value || "")
-      .replace(/&nbsp;|&#160;/gi, " ")
-      .replace(/&amp;/gi, "&")
-      .replace(/&lt;/gi, "<")
-      .replace(/&gt;/gi, ">")
-      .replace(/&quot;|&#34;/gi, "\"")
-      .replace(/&#39;|&apos;/gi, "'");
+    return decodeReferences(value);
   }
 
   function collapseWhitespace(value) {

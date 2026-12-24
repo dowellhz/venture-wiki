@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -47,7 +48,7 @@ test("weekly financing report repair removes boilerplate without treating invest
   assert.match(captured.prompt, /每个数字引用 \[n\]/);
   assert.match(captured.prompt, /不写搜索、查阅、联系/);
   assert.match(captured.prompt, /反向证据与证伪指标/);
-  assert.match(captured.prompt, /https:\/\/example\.com\/research/);
+  assertTextFragment(captured.prompt, "https://example.com/research");
   assert.doesNotMatch(result.report, /```/);
 });
 

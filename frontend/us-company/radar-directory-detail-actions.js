@@ -1,4 +1,5 @@
 (function initWikiUsCompanyRadarDirectoryDetailActions(global) {
+  const { escapeAttributeValue } = global.WikiAppUtilityController || require("../app-utility-controller.js");
   function createUsCompanyRadarDirectoryDetailActions({
     apiBase = "",
     apiClient = null,
@@ -113,9 +114,7 @@
     async function supplementUsCompanySources(companyId = "", urlTextOverride = "") {
       const id = String(companyId || "").trim();
       if (!id || !apiBase || !apiClient) return;
-      const escaped = typeof global.CSS?.escape === "function"
-        ? global.CSS.escape(id)
-        : id.replace(/"/g, '\\"');
+      const escaped = escapeAttributeValue(id);
       const element = documentRef?.querySelector?.(`[data-us-company-source-urls="${escaped}"]`);
       const urlText = String(urlTextOverride || element?.value || "").trim();
       if (!urlText) return;

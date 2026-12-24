@@ -1,3 +1,4 @@
+const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
@@ -355,7 +356,7 @@ test("recovery panel exposes waiting reasons and versioned retry while escaping 
   assert.match(root.innerHTML, /入库恢复/);
   assert.match(root.innerHTML, /data-radar-action="retry-recovery"/);
   assert.match(root.innerHTML, /data-radar-recovery-revision="8"/);
-  assert.doesNotMatch(root.innerHTML, /<unsafe>|<script>/);
+  assert.equal(JSDOM.fragment(root.innerHTML).querySelector("unsafe, script"), null);
   assert.match(root.innerHTML, />16<\/td>/);
 });
 

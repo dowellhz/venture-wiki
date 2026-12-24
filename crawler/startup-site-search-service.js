@@ -1,5 +1,5 @@
 const { STARTUP_SITE_SEARCHES } = require("./startup-sites.js");
-const { decodeHtml, extractSearchResultUrls, isUsefulPublicUrl } = require("./url-utils.js");
+const { decodeHtml, htmlToText, extractSearchResultUrls, isUsefulPublicUrl } = require("./url-utils.js");
 const {
   dedupePagesByUrl,
   normalizeUrlDedupKey
@@ -223,12 +223,7 @@ function extractStartupSiteSearchResults(site, html, searchUrl) {
 }
 
 function cleanAnchorText(value) {
-  return decodeHtml(String(value || "")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " "))
-    .replace(/\s+/g, " ")
-    .trim();
+  return htmlToText(value);
 }
 
 function startupSiteResultUrlMatches(site, value) {

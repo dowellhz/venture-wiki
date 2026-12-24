@@ -1,4 +1,5 @@
 (function initWikiFinancingRadarActionController(global) {
+  const { escapeAttributeValue } = global.WikiAppUtilityController || require("./app-utility-controller.js");
   function create(deps = {}) {
     const {
       $ = () => null,
@@ -118,7 +119,7 @@
     }
 
     function readEvidenceUrlText(candidateId = "") {
-      const escaped = typeof global.CSS?.escape === "function" ? global.CSS.escape(candidateId) : String(candidateId || "").replace(/"/g, '\\"');
+      const escaped = escapeAttributeValue(candidateId);
       const element = findRadarElement(`[data-radar-evidence-urls="${escaped}"]`);
       return String(element?.value || "").trim();
     }

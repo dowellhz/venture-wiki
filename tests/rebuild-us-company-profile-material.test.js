@@ -15,7 +15,7 @@ test("US profile rebuild external refresh queries exclude official website", () 
   });
   assert.ok(queries.length >= 6);
   assert.ok(queries.every((item) => item.query.includes('"Anthropic"')));
-  assert.ok(queries.some((item) => item.query.includes("-anthropic.com")));
+  assert.ok(queries.some((item) => item.query.split(/\s+/).some(term => term === "-anthropic.com")));
   assert.ok(queries.some((item) => item.query.includes("competitors")));
 });
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { writeFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,12 +36,12 @@ export async function installJournaldRetention(options = {}, deps = {}) {
   const run = deps.runCommand || runCommand;
   const write = deps.writeFile || writeFile;
   const remove = deps.rm || rm;
-  const tempFiles = [];
+  const tempDir = await (deps.mkdtemp || mkdtemp)(path.join(os.tmpdir(), "wiki-units-"));
+  let index = 0;
   try {
     for (const target of [...plan.configFiles, ...plan.serviceDropIns]) {
-      const tempPath = path.join(os.tmpdir(), `enterprise-wiki-journal-${process.pid}-${tempFiles.length}.conf`);
-      await write(tempPath, target.content);
-      tempFiles.push(tempPath);
+      const tempPath = path.join(tempDir, String(index++));
+      await write(tempPath, target.content, { flag: "wx" });
       run("sudo", ["mkdir", "-p", path.dirname(target.path)]);
       run("sudo", ["cp", tempPath, target.path]);
     }
@@ -55,7 +55,7 @@ export async function installJournaldRetention(options = {}, deps = {}) {
       serviceDropIns: plan.serviceDropIns.map((item) => item.path)
     };
   } finally {
-    await Promise.all(tempFiles.map((file) => remove(file, { force: true })));
+    await remove(tempDir, { recursive: true, force: true });
   }
 }
 

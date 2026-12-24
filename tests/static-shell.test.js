@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { JSDOM } = require("jsdom");
 
 test("static shell renders core wiki type filters before app hydration", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
@@ -70,10 +71,9 @@ test("static shell loads the generated frontend bundle without blocking parsing"
   const meta = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "vendor", "frontend-shell-bundle.meta.json"), "utf8"));
   const styles = Array.from(html.matchAll(/<link([^>]*)href="([^"]+)"[^>]*>/g))
     .map((match) => ({ attrs: match[1], href: match[2] }));
-  const scripts = Array.from(html.matchAll(/<script([^>]*)src="([^"]+)"[^>]*><\/script>/g))
-    .map((match) => ({ attrs: match[1], src: match[2] }));
+  const scripts = Array.from(JSDOM.fragment(html).querySelectorAll("script[src]"));
 
   assert.ok(styles.some((style) => style.href === `./styles.css?v=${meta.assets.styles.version}`));
-  assert.deepEqual(scripts.map((script) => script.src), [`./vendor/frontend-shell-bundle.js?v=${meta.assets.frontendShellBundle.version}`]);
-  assert.equal(scripts.every((script) => /\bdefer\b/.test(script.attrs)), true);
+  assert.deepEqual(scripts.map((script) => script.getAttribute("src")), [`./vendor/frontend-shell-bundle.js?v=${meta.assets.frontendShellBundle.version}`]);
+  assert.equal(scripts.every((script) => script.hasAttribute("defer")), true);
 });

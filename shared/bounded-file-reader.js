@@ -6,7 +6,7 @@ const { throwIfAborted } = require("../storage/jobs/job-abort.js");
 async function readBoundedFile(filePath, maxBytes, { openFile = open, signal } = {}) {
   throwIfAborted(signal);
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 0 || maxBytes > 128 * 1024 * 1024) throw failure("FILE_READ_LIMIT_INVALID", "文件读取限额无效");
-  const handle = await openFile(filePath, constants.O_RDONLY | constants.O_NONBLOCK);
+  const handle = await openFile(filePath, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
   try {
     throwIfAborted(signal);
     const stat = await handle.stat();

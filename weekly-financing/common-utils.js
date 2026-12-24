@@ -1,4 +1,5 @@
 "use strict";
+const { decodeReferences } = require("../shared/markup-text.js");
 
 const { normalizeCompanyDisplayName: normalizeSharedCompanyDisplayName } = require("../shared/company-name-normalizer.js");
 const { isDigestRegion } = require("./weekly-financing-region.js");
@@ -264,16 +265,7 @@ function normalizeCompanyDisplayName(value = "") {
 }
 
 function decodeBasicHtmlEntities(value = "") {
-  return String(value || "")
-    .replace(/&#(\d+);/g, (_, code) => {
-      const number = Number(code);
-      return Number.isFinite(number) ? String.fromCodePoint(number) : _;
-    })
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, "\"")
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+  return decodeReferences(value);
 }
 
 module.exports = { buildLookupContext, cleanId, cleanIndustry, cleanText, collectRelatedSources, collectSourceTitles, dedupeStrings, extractUrls, findEntryForCandidate, findUsCompanyForCandidate, getEntryBasicInfo, getEntrySectionText, identityKey, isDateInWindow, isDigestRegion, isExcludedStatus, isSuccessfulRadarCandidate, normalizeArray, normalizeCompanyDisplayName, normalizeDateOnly, normalizeDateWindow, normalizeEventStatus, normalizeStringList, normalizeTitleList, normalizeUrlForIdentity, numberOrNull, parseDate, pickEventDate, truncate };

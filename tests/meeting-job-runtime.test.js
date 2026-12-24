@@ -6,7 +6,7 @@ const { createMeetingJobRuntime } = require("../scripts/meeting-job-runtime.js")
 
 test("meeting job runtime composes both recovery ports without the API connector", () => {
   const runtime = createMeetingJobRuntime({
-    rootDir: "/tmp/enterprise-wiki-meeting-runtime-test",
+    rootDir: "/fixtures/enterprise-wiki-meeting-runtime-test",
     postgresWikiStore: { query: async () => ({ rows: [] }) },
     crawlerService: {},
     openDeepResearchClient: {},

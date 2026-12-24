@@ -21,6 +21,7 @@ test("journald retention installer copies generated config and reloads systemd",
   const removed = [];
   const result = await installJournaldRetention({ mode: "global" }, {
     runCommand: (command, args) => commands.push([command, args]),
+    mkdtemp: async () => "/private/units",
     writeFile: async (file, content) => writes.push([file, content]),
     rm: async (file) => removed.push(file)
   });

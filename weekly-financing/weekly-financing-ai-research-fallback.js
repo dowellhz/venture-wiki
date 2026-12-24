@@ -1,4 +1,5 @@
 "use strict";
+const { escapeTableCell } = require("../shared/markdown-table-cell.js");
 
 const {
   isEarlyStageRound,
@@ -420,7 +421,7 @@ function cleanText(value) {
 }
 
 function escapeTable(value) {
-  return cleanText(value).replace(/\|/g, "\\|");
+  return escapeTableCell(cleanText(value));
 }
 
 function isPublicUrl(value = "") {

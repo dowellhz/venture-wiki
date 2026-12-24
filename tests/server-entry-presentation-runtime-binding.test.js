@@ -20,7 +20,7 @@ test("server binds the presentation job service to the deferred application port
   container.register("postgresWikiStore", () => postgresWikiStore);
 
   registerConnectorApiServices(container, {
-    paths: { dataDir: "/tmp/enterprise-wiki-presentation-binding", rootDir: "/repo" },
+    paths: { dataDir: "/fixtures/enterprise-wiki-presentation-binding", rootDir: "/repo" },
     stateAccess: {
       isPostgresStorageEnabled: () => true,
       readEntryPdfBundle: async () => ({ entry: null }),

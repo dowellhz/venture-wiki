@@ -1,4 +1,5 @@
 (function initWikiHtmlTextFormatters(global) {
+  const { decodeReferences } = global.WikiMarkupText || require("../../shared/markup-text.js");
   function formatCitations(text) {
     return String(text || "")
       .replace(/[（(]\s*(?:\[(?:S|R)\d+]\s*)+[）)]/g, "")
@@ -69,11 +70,11 @@
   }
 
   function normalizeEditorLine(line, options = {}) {
-    return String(line || "")
+    const plain = String(line || "")
       .replace(/^#{1,6}\s*/, "")
       .replace(/^[-*]\s*/, "")
-      .replace(/^>\s*/, "")
-      .replace(options.preserveNumberedHeadings ? /^$/ : /^\d+\.\s*/, "")
+      .replace(/^>\s*/, "");
+    return (options.preserveNumberedHeadings ? plain : plain.replace(/^\d+\.\s*/, ""))
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -144,13 +145,7 @@
   }
 
   function decodeHtmlEntities(text) {
-    return String(text || "")
-      .replace(/&nbsp;/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, "\"")
-      .replace(/&#39;/g, "'");
+    return decodeReferences(text);
   }
 
   function stripNoiseTokens(text) {

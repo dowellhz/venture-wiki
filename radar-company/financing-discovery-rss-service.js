@@ -1,4 +1,5 @@
 "use strict";
+const { decodeReferences } = require("../shared/markup-text.js");
 
 const {
   candidateKey,
@@ -103,14 +104,7 @@ function decodeXmlContent(value) {
 }
 
 function decodeXmlEntities(value) {
-  return String(value || "")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
+  return decodeReferences(value);
 }
 
 function defaultId(prefix) {

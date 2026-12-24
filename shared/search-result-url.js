@@ -8,10 +8,10 @@ const {
 function unwrapSearchUrl(value, baseUrl = "") {
   try {
     const url = value.startsWith("/") && baseUrl ? new URL(value, baseUrl) : new URL(value);
-    if (url.hostname.includes("bing.com") && url.searchParams.get("u")) {
+    if ((url.hostname === "bing.com" || url.hostname.endsWith(".bing.com")) && url.searchParams.get("u")) {
       return decodeBingRedirectUrl(url.searchParams.get("u"));
     }
-    if (url.hostname.includes("duckduckgo.com") && url.searchParams.get("uddg")) {
+    if ((url.hostname === "duckduckgo.com" || url.hostname.endsWith(".duckduckgo.com")) && url.searchParams.get("uddg")) {
       return decodeURIComponent(url.searchParams.get("uddg"));
     }
     return url.toString();

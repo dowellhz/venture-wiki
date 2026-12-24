@@ -78,7 +78,7 @@ test("legal web evidence service keeps authoritative pages as W evidence", async
 
   assert.equal(result.hits.length, 1);
   assert.equal(result.hits[0].sourceType, "web");
-  assert.match(result.hits[0].url, /ecfr\.gov/);
+  assert.equal(new URL(result.hits[0].url).hostname, "www.ecfr.gov");
   assert.equal(result.trace.webSearchStatus, "searched");
   assert.equal(result.trace.webAuthoritativePageCount, 1);
 });

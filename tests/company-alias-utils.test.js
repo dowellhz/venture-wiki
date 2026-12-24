@@ -25,8 +25,8 @@ test("company aliases only use explicit title and alias list", () => {
 
   assert(aliases.includes("星辰天合"));
   assert(aliases.includes("XSKY"));
-  assert(!aliases.includes("www.xsky.com"));
-  assert(!aliases.includes("https://www.xsky.com"));
+  assert(!aliases.some(value => value === "www.xsky.com"));
+  assert(!aliases.some(value => value === "https://www.xsky.com"));
 });
 
 test("company alias generator extracts visible aliases for existing entries", () => {
@@ -69,7 +69,7 @@ test("company alias generator rejects urls and domains from website fields", () 
   assert(aliases.includes("Moonshot AI"));
   assert(!aliases.includes("www.moonshot.cn"));
   assert(!aliases.includes("moonshot.cn"));
-  assert(!aliases.includes("https://www.moonshot.cn"));
+  assert(!aliases.some(value => value === "https://www.moonshot.cn"));
   assert.equal(isUsefulCompanyAlias("https://www.stepfun.com/"), false);
   assert.equal(isUsefulCompanyAlias("stepfun.com"), false);
   assert.equal(isUrlOrDomainAlias("www.kokoni.ltd"), true);

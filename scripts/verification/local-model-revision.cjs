@@ -20,9 +20,12 @@ async function run() {
     const first = await read(roots);
     assert.equal(await read(roots), first);
     assert.equal(await createLocalModelRevisionReader()(roots), first);
-    const original = await fs.stat(weights);
-    await fs.writeFile(weights, "weights-v2");
-    await fs.utimes(weights, original.atime, original.mtime);
+    const file = await fs.open(weights, "r+");
+    try {
+      const original = await file.stat();
+      await file.writeFile("weights-v2");
+      await file.utimes(original.atime, original.mtime);
+    } finally { await file.close(); }
     const second = await read(roots);
     assert.notEqual(second, first);
     assert.equal(await createLocalModelRevisionReader()(roots), second);

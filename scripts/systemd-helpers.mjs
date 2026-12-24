@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { writeFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -67,17 +67,17 @@ export async function installSystemdUnitFiles(files = [], options = {}) {
   const run = options.runCommand || runCommand;
   const write = options.writeFile || writeFile;
   const remove = options.rm || rm;
-  const tempFiles = [];
+  const tempDir = await (options.mkdtemp || mkdtemp)(path.join(os.tmpdir(), "wiki-units-"));
+  let index = 0;
   try {
     for (const file of files) {
-      const tempPath = path.join(os.tmpdir(), `${path.basename(file.targetPath)}.${process.pid}.${tempFiles.length}`);
-      await write(tempPath, file.content);
-      tempFiles.push(tempPath);
+      const tempPath = path.join(tempDir, String(index++));
+      await write(tempPath, file.content, { flag: "wx" });
       run("sudo", ["cp", tempPath, file.targetPath]);
     }
     run("sudo", ["systemctl", "daemon-reload"]);
     await options.afterReload?.(run);
   } finally {
-    await Promise.all(tempFiles.map((file) => remove(file, { force: true })));
+    await remove(tempDir, { recursive: true, force: true });
   }
 }

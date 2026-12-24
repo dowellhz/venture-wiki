@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -54,7 +55,7 @@ test("meeting prep deep research receives discovered URLs and internal knowledge
     previousUpdatedAt: "2026-07-19T00:00:00.000Z",
     researchReportMarkdown: "# 旧报告\nxLLM Technical Report 的第一作者为 Tongxuan Liu。"
   }]);
-  assert.match(prompt, /https:\/\/github\.com\/xLLM-AI\/xllm/);
+  assertTextFragment(prompt, "https://github.com/xLLM-AI/xllm");
   assert.match(prompt, /xLLM is an inference engine/);
   assert.match(prompt, /内部人物线索/);
   assert.match(prompt, /xLLM Technical Report 的第一作者/);
@@ -120,7 +121,7 @@ test("meeting prep deep research returns a cited agent report", async () => {
   assert.equal(result.value.sources[0].sourceType, "open_deep_research");
   assert.equal(result.value.researchProgress.discoveredSources, 3);
   assert.equal(result.value.completion.finishReason, "stop");
-  assert.match(calls[0].prompt, /github\.com\/xLLM-AI\/xllm/);
+  assertTextFragment(calls[0].prompt, "github.com/xLLM-AI/xllm");
   assert.equal(calls[0].heartbeatMs, 15_000);
   assert.equal(progress[0].stage, "deep-research");
   assert.match(progress[0].message, /2 组研究笔记/);

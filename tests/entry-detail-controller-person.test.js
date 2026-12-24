@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { loadEntryDetailController } = require("./helpers/frontend-script-loader.js");
@@ -209,9 +210,9 @@ test("entry detail controller hides company template body and links deduped pers
   assert.ok(html.indexOf("<strong>来源证据</strong>") < html.indexOf("<strong>公开链接</strong>"));
   assert.match(html, /class="person-public-link"/);
   const publicLinksHtml = html.slice(html.indexOf("<strong>公开链接</strong>"));
-  assert.doesNotMatch(publicLinksHtml, /https:\/\/example\.com\/opinion/);
-  assert.doesNotMatch(publicLinksHtml, /https:\/\/example\.com\/insight/);
-  assert.doesNotMatch(publicLinksHtml, /https:\/\/example\.com\/fars/);
+  assertTextFragment(publicLinksHtml, "https://example.com/opinion", false);
+  assertTextFragment(publicLinksHtml, "https://example.com/insight", false);
+  assertTextFragment(publicLinksHtml, "https://example.com/fars", false);
   assert.doesNotMatch(html, /全球销量第一的AI玩具[^<]*https:\/\/hub\.baai\.ac\.cn/);
   assert.doesNotMatch(html, /<span>https:\/\/huacheng\.gz-cmc\.com/);
   assert.doesNotMatch(html, /FARS 团队认为研究系统应遵循第一性原理[^<]*https:\/\/example\.com\/research/);

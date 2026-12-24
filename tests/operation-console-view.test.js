@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -69,7 +70,7 @@ test("operation console renders only supported navigation actions", () => {
   assert.match(html, /data-view="radar"/);
   assert.match(html, /data-view="us-radar"/);
   assert.match(html, /data-view="ingest"/);
-  assert.doesNotMatch(html, /https:\/\/example\.com/);
+  assertTextFragment(html, "https://example.com", false);
   assert.doesNotMatch(html, /javascript/);
 });
 

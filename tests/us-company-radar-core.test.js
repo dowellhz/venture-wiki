@@ -67,7 +67,7 @@ test("US enrichment blocks game portal noise returned by search", async () => {
     status: "discovered",
     confidence: 0.6
   });
-  const noise = candidate.sourceClassifications.find((item) => item.url.includes("4399.com"));
+  const noise = candidate.sourceClassifications.find((item) => new URL(item.url).hostname === "www.4399.com");
   assert.equal(noise.sourceType, "search_noise");
   assert.equal(noise.blocked, true);
   assert.equal(noise.relevant, false);

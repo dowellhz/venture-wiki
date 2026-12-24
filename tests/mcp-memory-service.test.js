@@ -1,4 +1,5 @@
 "use strict";
+const { JSDOM } = require("jsdom");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createMcpMemoryService } = require("../mcp/mcp-memory-service.js");
@@ -44,7 +45,7 @@ test("memory fetch does not accept arbitrary URLs and marks oversized content ex
 
 test("consent page escapes untrusted client metadata and labels the read-only grant", () => {
   const html = renderMcpConsentPage({ pending: { clientName: '<script>evil</script>', redirectUri: 'https://evil.example/"' }, request: '" onload="evil', csrf: "nonce" });
-  assert.doesNotMatch(html, /<script>|value="" onload/);
+  assert.equal(JSDOM.fragment(html).querySelector("script, [onload]"), null);
   assert.match(html, /授权只读访问/);
   assert.match(renderMcpConnectionsPage("nonce"), /撤销我的全部连接授权/);
 });

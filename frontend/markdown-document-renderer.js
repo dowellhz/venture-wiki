@@ -74,13 +74,8 @@ function restoreMarkdownBreaks(text) {
 }
 
 function decodeHtmlEntities(text) {
-  return String(text || "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, "\"")
-    .replace(/&#39;/g, "'");
+  return String(text || "").replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, entity =>
+    entity === "&nbsp;" ? " " : md.utils.unescapeAll(entity));
 }
 
 function normalizeLooseTables(text) {

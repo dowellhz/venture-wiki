@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
@@ -49,7 +50,7 @@ test("industry reports can repair missing reference section from structured sour
   }]);
 
   assert.match(repaired, /# 参考来源/);
-  assert.match(repaired, /https:\/\/example\.com\/report/);
+  assertTextFragment(repaired, "https://example.com/report");
   assert.equal(inspectIndustryReportQuality(repaired).ok, true);
 });
 
@@ -58,7 +59,7 @@ test("industry reports repair references from body urls when structured sources 
   const repaired = appendIndustryReferenceSectionFromSources(report, []);
 
   assert.match(repaired, /# 参考来源/);
-  assert.match(repaired, /https:\/\/example\.com\/body-report/);
+  assertTextFragment(repaired, "https://example.com/body-report");
   assert.equal(inspectIndustryReportQuality(repaired).ok, true);
 });
 
@@ -133,7 +134,7 @@ test("industry reports add structured urls to existing formal references", () =>
   }]);
 
   assert.match(repaired, /# 参考来源/);
-  assert.match(repaired, /https:\/\/wohlersassociates\.com\/report-2025/);
+  assertTextFragment(repaired, "https://wohlersassociates.com/report-2025");
   assert.equal(inspectIndustryReportQuality(repaired).ok, true);
 });
 

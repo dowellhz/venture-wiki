@@ -1,6 +1,7 @@
 "use strict";
+const { markupToText } = require("../shared/markup-text.js");
 
-const { createHash } = require("node:crypto");
+const { createHash, randomUUID } = require("node:crypto");
 const { sendSmtpMail } = require("../shared/smtp-mailer.js");
 const { sendResendMail } = require("./resend-email-client.js");
 
@@ -172,8 +173,8 @@ function readResendConfig(env = {}) {
 function buildMimeMessage({
   from = "", to = [], subject = "", markdown = "", html = "", attachments = [], generatedAt = "", messageId = ""
 } = {}) {
-  const alternativeBoundary = `weekly-financing-alt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-  const mixedBoundary = `weekly-financing-mixed-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  const alternativeBoundary = `weekly-financing-alt-${randomUUID()}`;
+  const mixedBoundary = `weekly-financing-mixed-${randomUUID()}`;
   const text = String(markdown || "").trim() || stripHtml(html);
   const safeHtml = String(html || "").trim() || `<pre>${escapeHtml(text)}</pre>`;
   const normalizedAttachments = normalizeAttachments(attachments);
@@ -303,7 +304,7 @@ function normalizeCrlf(value = "") {
 }
 
 function stripHtml(value = "") {
-  return String(value || "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return markupToText(value);
 }
 
 function escapeHtml(value = "") {

@@ -1,4 +1,5 @@
 "use strict";
+const { decodeReferences } = require("../shared/markup-text.js");
 
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -57,12 +58,7 @@ function discoverPdfUrl(html, baseUrl) {
 }
 
 function decodeHtml(value) {
-  return String(value || "")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, "\"")
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+  return decodeReferences(value);
 }
 
 module.exports = {

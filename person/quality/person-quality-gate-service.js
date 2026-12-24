@@ -84,7 +84,7 @@ function evidenceMatchesContext(evidences = [], personName = "", personAliases =
 function isBlockedEvidence(evidence = {}) {
   const fetchStatus = String(evidence.meta?.fetchStatus || evidence.fetchStatus || "").trim();
   const usagePolicy = String(evidence.usagePolicy || evidence.meta?.usagePolicy || "").trim();
-  return /^blocked_|http_error|manual_required/.test(fetchStatus) || usagePolicy === "link_only";
+  return fetchStatus.startsWith("blocked_") || ["http_error", "manual_required"].includes(fetchStatus) || usagePolicy === "link_only";
 }
 
 function evidenceText(evidence = {}) {

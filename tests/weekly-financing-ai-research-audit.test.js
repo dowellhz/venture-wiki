@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
@@ -175,7 +176,7 @@ test("AI research audit allows sourced external companies and only blocks curren
   const service = createWeeklyFinancingResearchAuditService({
     structuredJsonModelService: {
       generateJson: async (request) => {
-        assert.match(request.prompt, /https:\/\/example\.com\/benchmark/);
+        assertTextFragment(request.prompt, "https://example.com/benchmark");
         return Result.ok({
           value: {
             issues: [{
@@ -288,7 +289,7 @@ test("AI research audit prompt accepts external cases and requires mappable sour
   assert.match(prompt, /blockingConfirmed=true/);
   assert.match(prompt, /结构化事件字段为空只表示系统未收录/);
   assert.match(prompt, /只有能明确映射到相关主张时才视为有来源/);
-  assert.match(prompt, /https:\/\/example\.com\/external-ai/);
+  assertTextFragment(prompt, "https://example.com/external-ai");
 });
 
 test("AI research audit downgrades an unconfirmed high-severity candidate to a warning", async () => {

@@ -1,3 +1,4 @@
+import markupText from "../shared/markup-text.js";
 import { readFile, writeFile } from "node:fs/promises";
 
 const statePath = new URL("../data/state.json", import.meta.url);
@@ -8,13 +9,7 @@ const noEvidenceText = "当前来源未找到相关可确认信息，需补充�
 function decodeHtmlEntitiesDeep(text) {
   let value = String(text || "");
   for (let index = 0; index < 3; index += 1) {
-    const next = value
-      .replace(/&nbsp;/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, "\"")
-      .replace(/&#39;/g, "'");
+    const next = markupText.decodeReferences(value);
     if (next === value) break;
     value = next;
   }

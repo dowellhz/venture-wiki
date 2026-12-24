@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
@@ -110,5 +111,5 @@ test("entry workflow mismatch detection keeps domain brands distinct from prefix
   );
 
   assert.match(message, /SuperPlane有限公司/);
-  assert.match(message, /Super\.com/);
+  assertTextFragment(message, "Super.com");
 });

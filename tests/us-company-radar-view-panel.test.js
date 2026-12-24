@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { renderUsCompanyRadarView } = require("../frontend/us-company/view.js");
@@ -71,11 +72,11 @@ test("US radar renders configurable search address and search test result", () =
   });
 
   assert.match(root.innerHTML, /id="usRadarDirectBingBaseUrlInput"/);
-  assert.match(root.innerHTML, /https:\/\/www\.bing\.com/);
+  assertTextFragment(root.innerHTML, "https://www.bing.com");
   assert.match(root.innerHTML, /data-us-radar-search-test/);
   assert.match(root.innerHTML, /Omen AI Series A/);
   assert.match(root.innerHTML, /BingDirect/);
-  assert.match(root.innerHTML, /techcrunch\.com/);
+  assertTextFragment(root.innerHTML, "techcrunch.com");
 });
 
 test("US radar candidate actions prefer native US route when both entry ids exist", () => {
@@ -246,7 +247,7 @@ test("US radar view renders discovery source status", () => {
   assert.match(root.innerHTML, /来源状态/);
   assert.match(root.innerHTML, /TechCrunch/);
   assert.match(root.innerHTML, /rss · strong/);
-  assert.match(root.innerHTML, /techcrunch\.com/);
+  assertTextFragment(root.innerHTML, "techcrunch.com");
   assert.match(root.innerHTML, /抓取 20 条 · 候选 3 条/);
   assert.match(root.innerHTML, /Broken Feed/);
   assert.match(root.innerHTML, /500 fetch failed/);

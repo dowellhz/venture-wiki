@@ -65,12 +65,21 @@ function annotateExistingSplitFiles() {
   }
   for (const name of targets) {
     const file = path.join(testDir, name);
-    if (!fs.existsSync(file)) continue;
-    const source = fs.readFileSync(file, "utf8");
-    if (source.startsWith(legacySplitLintDirective)) {
-      fs.writeFileSync(file, `${splitLintDirective}${source.slice(legacySplitLintDirective.length)}`);
-    } else if (!source.startsWith(splitLintDirective)) {
-      fs.writeFileSync(file, `${splitLintDirective}\n${source}`);
+    let fd;
+    try {
+      fd = fs.openSync(file, fs.constants.O_RDWR | fs.constants.O_NOFOLLOW);
+      const source = fs.readFileSync(fd, "utf8");
+      if (source.startsWith(splitLintDirective)) continue;
+      const updated = source.startsWith(legacySplitLintDirective)
+        ? splitLintDirective + source.slice(legacySplitLintDirective.length) : splitLintDirective + "\n" + source;
+      const bytes = Buffer.from(updated);
+      let offset = 0;
+      while (offset < bytes.length) offset += fs.writeSync(fd, bytes, offset, bytes.length - offset, offset);
+      fs.ftruncateSync(fd, bytes.length);
+    } catch (error) {
+      if (error.code !== "ENOENT" || fd !== undefined) throw error;
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd);
     }
   }
 }

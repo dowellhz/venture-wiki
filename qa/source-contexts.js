@@ -140,12 +140,16 @@ function safeReadDir(dir) {
 }
 
 function readSmallTextFile(filePath) {
+  let fd;
   try {
-    const stat = fs.statSync(filePath);
+    fd = fs.openSync(filePath, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW);
+    const stat = fs.fstatSync(fd);
     if (!stat.isFile() || stat.size > 20 * 1024 * 1024) return "";
-    return fs.readFileSync(filePath, "utf8");
+    return fs.readFileSync(fd, "utf8");
   } catch {
     return "";
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
 }
 

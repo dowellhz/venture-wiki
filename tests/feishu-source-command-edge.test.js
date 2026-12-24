@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
@@ -92,5 +93,5 @@ test("source ref command maps multiple public pages to stable source numbers", a
 
   assert.equal(result.sourceNo, "S2");
   assert.match(replies[0], /Page B/);
-  assert.match(replies[0], /https:\/\/example.com\/b/);
+  assertTextFragment(replies[0], "https://example.com/b");
 });

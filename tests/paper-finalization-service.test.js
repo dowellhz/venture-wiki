@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -59,7 +60,7 @@ test("paper finalization uses the configured text model and persists a reusable 
   assert.equal(checkpoints.length, 2);
   assert.match(requests[0].prompt, /必须包含以下一级标题/);
   assert.match(requests[0].prompt, /需要修复的原报告/);
-  assert.match(requests[0].prompt, /https:\/\/example\.com\/verified/);
+  assertTextFragment(requests[0].prompt, "https://example.com/verified");
   assert.equal(context.checkpointData.paperFinalization.nextStep, "");
 });
 

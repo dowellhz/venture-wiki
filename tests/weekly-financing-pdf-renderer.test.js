@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
@@ -53,7 +54,7 @@ test("weekly financing PDF preserves v2 conclusions, counter-evidence and source
   assert.match(extracted.markdown, /推理基础设施和可观测性/);
   assert.match(extracted.markdown, /若生产调用量没有增长/);
   assert.match(extracted.markdown, /示例来源/);
-  assert.match(extracted.markdown, /example\.com/);
+  assertTextFragment(extracted.markdown, "example.com");
 });
 
 function countPdfPages(buffer) {

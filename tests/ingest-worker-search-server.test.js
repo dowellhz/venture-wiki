@@ -68,3 +68,24 @@ async function invoke(handler, { method, url, body } = {}) {
   await handler(req, res);
   return JSON.parse(responseBody);
 }
+
+test("internal search faults are reported locally and the response omits exception details", async () => {
+  let handler;
+  const errors = [];
+  const server = new EventEmitter();
+  server.listen = (_port, _host, done) => done();
+  server.address = () => ({ port: 1235 });
+  server.close = done => done();
+  const proxy = createIngestWorkerSearchServer({
+    port: 0,
+    createHttpServer: fn => { handler = fn; return server; },
+    loadInternalResearchSearchService: async () => { throw new Error("private diagnostic"); },
+    reportError: error => errors.push(error)
+  });
+  await proxy.start();
+  try {
+    const body = await invoke(handler, { method: "POST", url: "/api/internal/research-search", body: {} });
+    assert.deepEqual(body, { ok: false, error: "内部搜索服务暂时不可用" });
+    assert.equal(errors[0].message, "private diagnostic");
+  } finally { await proxy.close(); }
+});

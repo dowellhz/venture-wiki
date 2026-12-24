@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { writeFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,13 +83,14 @@ export function buildOpenDeepResearchSystemdUnit(options = {}) {
 
 export async function installOpenDeepResearchSystemd(options = {}) {
   const unit = buildOpenDeepResearchSystemdUnit(options);
-  const servicePath = path.join(os.tmpdir(), `${unit.serviceName}.${process.pid}`);
-  const overridePath = path.join(os.tmpdir(), `${MANAGED_OVERRIDE_NAME}.${process.pid}`);
   const overrideDirectory = `/etc/systemd/system/${unit.serviceName}.d`;
   const wasActive = commandSucceeds("systemctl", ["is-active", "--quiet", unit.serviceName]);
-  await writeFile(servicePath, unit.service);
-  await writeFile(overridePath, unit.managedOverride);
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), "wiki-odr-"));
+  const servicePath = path.join(tempDir, "unit.service");
+  const overridePath = path.join(tempDir, "override.conf");
   try {
+    await writeFile(servicePath, unit.service, { flag: "wx" });
+    await writeFile(overridePath, unit.managedOverride, { flag: "wx" });
     runCommand("sudo", ["cp", servicePath, `/etc/systemd/system/${unit.serviceName}`]);
     runCommand("sudo", ["mkdir", "-p", overrideDirectory]);
     runCommand("sudo", ["cp", overridePath, path.join(overrideDirectory, MANAGED_OVERRIDE_NAME)]);
@@ -108,8 +109,7 @@ export async function installOpenDeepResearchSystemd(options = {}) {
       restarted: Boolean(options.restartIfActive && wasActive)
     };
   } finally {
-    await rm(servicePath, { force: true });
-    await rm(overridePath, { force: true });
+    await rm(tempDir, { recursive: true, force: true });
   }
 }
 

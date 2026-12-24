@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { createPersonEnrichmentService } = require("../person/services/person-source-enrichment-service.js");
@@ -271,5 +272,5 @@ test("person enrichment service stores URL-only source as accepted external link
   assert.equal(state.entries[0].personFacts[0].factType, "external_link");
   assert.equal(state.entries[0].personFacts[0].status, "accepted");
   assert.match(state.entries[0].sections.外部链接, /个人主页/);
-  assert.match(state.entries[0].sections.外部链接, /example\.com/);
+  assertTextFragment(state.entries[0].sections.外部链接, "example.com");
 });

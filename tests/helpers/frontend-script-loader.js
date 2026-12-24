@@ -29,6 +29,7 @@ const APP_EVENT_MODULES = [
 ];
 
 function loadEntryDetailController(context) {
+  context.window.WikiMarkupText = require("../../shared/markup-text.js");
   vm.createContext(context);
   for (const script of ENTRY_DETAIL_SCRIPTS) runFrontendScript(context, script);
   return context.window.WikiEntryDetailController;

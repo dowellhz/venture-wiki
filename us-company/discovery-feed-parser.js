@@ -1,3 +1,4 @@
+const { decodeReferences } = require("../shared/markup-text.js");
 const { normalizeText } = require("./candidate-utils.js");
 
 function parseRssItems(xml) {
@@ -73,12 +74,7 @@ function readRssLink(block) {
 }
 
 function decodeXml(value) {
-  return String(value || "")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'");
+  return decodeReferences(value);
 }
 
 function stripHtml(value) {

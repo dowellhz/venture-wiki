@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
@@ -172,7 +173,7 @@ test("model settings render provider-specific models and collapse connection det
   assert.match(mainModelSelect, /gpt-4o/);
   assert.doesNotMatch(mainModelSelect, /deepseek-v4/);
   const mainCard = html.match(/主模型配置[\s\S]*?(?=<div class="model-role-card">)/)?.[0] || "";
-  assert.match(mainCard, /https:\/\/api\.openai\.com\/v1\/chat\/completions/);
+  assertTextFragment(mainCard, "https://api.openai.com/v1/chat/completions");
   assert.match(mainCard, /sk-open\.\.\.ai/);
   assert.doesNotMatch(mainCard, /api\.deepseek\.com|sk-deep/);
   assert.match(html, /<details class="compact-settings-details model-connection-details">/);

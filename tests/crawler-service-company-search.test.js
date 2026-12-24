@@ -216,7 +216,7 @@ test("fetchCompanyInfoByQueries uses startup site search pages directly", async 
     assert.deepEqual(result.urls, ["https://www.36kr.com/p/123456789"]);
     assert.match(result.text, /完成新一轮融资/);
     assert.ok(calls.some((url) => url === "https://www.36kr.com/search/articles/%E6%8B%93%E8%83%9C%E5%8C%BB%E8%8D%AF"));
-    assert.ok(!calls.some((url) => String(url).includes("itjuzi.com")));
+    assert.ok(!calls.some((url) => /^(?:[^.]+\.)*itjuzi\.com$/i.test(new URL(url).hostname)));
     assert.ok(!calls.some((url) => String(url).includes("site%3A36kr") || String(url).includes("site:36kr")));
   } finally {
     global.fetch = originalFetch;

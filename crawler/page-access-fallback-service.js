@@ -131,7 +131,12 @@ function detectAccessBlock(page = {}) {
     page.rawMarkdown
   ].map((value) => String(value || "")).join("\n").slice(0, 16000);
   if (!text.trim()) return "";
-  if (/google\.com\/sorry\/index/i.test(text)) return "Google unusual traffic challenge";
+  const links = text.match(/https?:\/\/[^\s<>"')]+/gi) || [];
+  if (links.some(link => {
+    if (!URL.canParse(link)) return false;
+    const { hostname, pathname } = new URL(link);
+    return (hostname === "google.com" || hostname.endsWith(".google.com")) && pathname === "/sorry/index";
+  })) return "Google unusual traffic challenge";
   if (/(?:我们的系统检测到.{0,80}异常流量|our systems have detected.{0,80}unusual traffic)/is.test(text)) {
     return "Google unusual traffic challenge";
   }

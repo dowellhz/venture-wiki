@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const { getRawFeishuConnections } = require("../shared/runtime-config.js");
 const { testEnv } = require("./helpers/env.js");
 const { restoreEnv } = require("./helpers/feishu-env.js");
@@ -32,7 +33,7 @@ test("normalizeFeishuEvent extracts text and links from post messages", () => {
 
   assert.equal(event.messageId, "om_1");
   assert.match(event.text, /公司：星辰天合/);
-  assert.match(event.text, /https:\/\/example.com/);
+  assertTextFragment(event.text, "https://example.com");
 });
 
 test("Feishu webhook challenge and text ingest use background job", async () => {

@@ -37,7 +37,7 @@ test("content capability runtime delegates optional jobs and reconciliation", as
   const runtime = createContentWorkerCapabilityRuntime({
     selection: { capabilities: { entryPresentation: true, industryDocument: true } },
     coreRuntime: createCoreRuntime(),
-    dataDir: "/tmp/content-worker-capability-test",
+    dataDir: "/fixtures/content-worker-capability-test",
     readPositiveIntEnv: (_name, fallback) => fallback,
     loadRuntime: async () => ({ base: true }),
     factories: {

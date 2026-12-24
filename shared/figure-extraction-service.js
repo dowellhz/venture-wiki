@@ -1,4 +1,5 @@
 "use strict";
+const { markupToText } = require("./markup-text.js");
 
 const { createHash } = require("node:crypto");
 const path = require("node:path");
@@ -103,7 +104,7 @@ function findNearbyCaption(lines, index) {
 }
 
 function cleanCaption(value) {
-  return String(value || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+  return markupToText(value, "").slice(0, 300);
 }
 
 function parsePageHint(url, caption) {

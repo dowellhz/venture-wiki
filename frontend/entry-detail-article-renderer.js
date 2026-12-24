@@ -1,4 +1,5 @@
 (function initWikiEntryDetailArticleRenderer(global) {
+  const { markupToText } = global.WikiMarkupText || require("../shared/markup-text.js");
   const entryModelFactory = global.WikiEntryDetailEntryModel || (typeof require !== "undefined" ? require("./entry-detail-entry-model.js") : {});
   const topActionsFactory = global.WikiEntryDetailTopActionsView || (typeof require !== "undefined" ? require("./entry-detail-top-actions-view.js") : {});
   const companyDetailSectionGroupView = global.WikiCompanyDetailSectionGroupView || (typeof require !== "undefined" ? require("./company-detail-section-group-view.js") : {});
@@ -121,18 +122,7 @@
   function isEmptyRenderedSection(html = "") {
     const raw = String(html || "").trim();
     if (!raw) return true;
-    const text = raw
-      .replace(/<script[\s\S]*?<\/script>/gi, " ")
-      .replace(/<style[\s\S]*?<\/style>/gi, " ")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/&nbsp;/gi, " ")
-      .replace(/&amp;/gi, "&")
-      .replace(/&lt;/gi, "<")
-      .replace(/&gt;/gi, ">")
-      .replace(/&quot;/gi, "\"")
-      .replace(/&#39;|&apos;/gi, "'")
-      .replace(/\s+/g, " ")
-      .trim();
+    const text = markupToText(raw);
     if (!text) return true;
     return /^暂无可确认内容[。.\s]*$/.test(text);
   }

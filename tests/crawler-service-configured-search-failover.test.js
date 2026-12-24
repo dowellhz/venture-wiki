@@ -74,7 +74,7 @@ test("configured search keeps /prep-style results when Chromium returns HTTP 403
     assert.equal(typeof result.providerWarnings[0].code, "string");
     assert.match(result.providerWarnings[0].message, /403/);
     assert.deepEqual(result.providerWarnings[0].recoveredBy, ["DeepSeek WebSearch"]);
-    assert.ok(calls.includes("https://api.deepseek.test/anthropic/v1/messages"));
+    assert.ok(calls.some(value => value === "https://api.deepseek.test/anthropic/v1/messages"));
     const failover = events.find(({ event }) => event === "crawler.search_provider_failover.success");
     assert.ok(failover);
     assert.equal(failover.payload.triggers[0].provider, "Chromium Search");
@@ -132,7 +132,7 @@ test("configured search reports only executed providers when Chromium has usable
 
     assert.deepEqual(result.providers, ["Chromium Search"]);
     assert.deepEqual(result.resultProviders, ["Chromium Search"]);
-    assert.equal(calls.includes("https://api.deepseek.test/anthropic/v1/messages"), false);
+    assert.equal(calls.some(value => value === "https://api.deepseek.test/anthropic/v1/messages"), false);
     const success = events.find(({ event }) => event === "crawler.configured_search.success");
     assert.deepEqual(success.payload.providers, ["Chromium Search"]);
     assert.deepEqual(success.payload.resultProviders, ["Chromium Search"]);
@@ -257,9 +257,9 @@ test("fetchConfiguredSearchInfo filters noisy direct Bing pages for US radar", a
 
     assert.ok(calls.some((url) => url.startsWith("https://cn.bing.com/search") && url.includes("ensearch=1")));
     assert.equal(calls.some((url) => url.startsWith("http://127.0.0.1")), false);
-    assert.equal(result.urls.includes("https://zhidao.baidu.com/question/1"), false);
-    assert.equal(result.urls.includes("https://www.qcc.com/"), false);
-    assert.ok(result.urls.includes("https://example.com/appsflyer-funding"));
+    assert.equal(result.urls.some(value => value === "https://zhidao.baidu.com/question/1"), false);
+    assert.equal(result.urls.some(value => value === "https://www.qcc.com/"), false);
+    assert.ok(result.urls.some(value => value === "https://example.com/appsflyer-funding"));
   } finally {
     global.fetch = originalFetch;
   }
@@ -271,7 +271,7 @@ test("US scoped search stays disabled without its injected BingDirect provider",
   global.fetch = async (url) => {
     const value = String(url);
     calls.push(value);
-    if (value.startsWith("https://cn.bing.com") || value.startsWith("https://www.bing.com")) {
+    if (["https://cn.bing.com", "https://www.bing.com"].includes(new URL(value).origin)) {
       throw new Error("generic crawler should not call US BingDirect");
     }
     if (value.startsWith("http://127.0.0.1")) {
@@ -315,7 +315,7 @@ test("US scoped search stays disabled without its injected BingDirect provider",
     ]);
 
     assert.equal(calls.some((url) => url.startsWith("http://127.0.0.1")), false);
-    assert.equal(calls.some((url) => url.startsWith("https://cn.bing.com") || url.startsWith("https://www.bing.com")), false);
+    assert.equal(calls.some((url) => ["https://cn.bing.com", "https://www.bing.com"].includes(new URL(url).origin)), false);
     assert.deepEqual(result.providers, []);
   } finally {
     global.fetch = originalFetch;

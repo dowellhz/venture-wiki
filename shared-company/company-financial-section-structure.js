@@ -145,6 +145,8 @@ function loadFormatters() {
   const formatterDir = path.join(__dirname, "..", "frontend", "formatters");
   const formattersFile = path.join(__dirname, "..", "frontend", "formatters.js");
   const context = { window: {} };
+  const markupFile = path.join(__dirname, "..", "shared", "markup-text.js");
+  vm.runInNewContext(fs.readFileSync(markupFile, "utf8"), context);
   vm.runInNewContext(fs.readFileSync(companyIntroFormatterFile, "utf8"), context);
   for (const file of [
     "html-text-formatters.js",

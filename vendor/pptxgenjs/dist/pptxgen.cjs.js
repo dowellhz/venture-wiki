@@ -2,6 +2,7 @@
 'use strict';
 
 var JSZip = require('jszip');
+const { randomInt } = require('node:crypto');
 
 /******************************************************************************
 Copyright (c) Microsoft Corporation.
@@ -662,7 +663,7 @@ function getSmartParseNumber(size, xyDir, layout) {
  */
 function getUuid(uuidFormat) {
     return uuidFormat.replace(/[xy]/g, function (c) {
-        const r = (Math.random() * 16) | 0;
+        const r = randomInt(16);
         const v = c === 'x' ? r : (r & 0x3) | 0x8;
         return v.toString(16);
     });
@@ -6964,7 +6965,9 @@ class PptxGenJS {
                     else if (!data.includes(';'))
                         data = 'image/png;' + data;
                     // C: Add media
-                    zip.file(rel.Target.replace('..', 'ppt'), data.split(',').pop(), { base64: true });
+                    const media = /^\.\.\/media\/([\p{L}\p{N}_.-]+\.[A-Za-z0-9]+)$/u.exec(rel.Target);
+                    if (!media) throw new Error('Invalid presentation media target');
+                    zip.file('ppt/media/' + media[1], data.split(',').pop(), { base64: true });
                 }
             });
         };

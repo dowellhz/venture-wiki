@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { formatUsCompanyBasicInfoValue, renderUsCompanyDirectoryView, renderUsCompanyRadarView } = require("../frontend/us-company/view.js");
@@ -118,7 +119,7 @@ test("US company directory renders native company detail through shared entry re
   assert.match(root.innerHTML, /抓取、核验并更新档案/);
   assert.match(root.innerHTML, /US000-1/);
   assert.match(root.innerHTML, /Native AI raises seed/);
-  assert.match(root.innerHTML, /https:\/\/example\.com\/native/);
+  assertTextFragment(root.innerHTML, "https://example.com/native");
   assert.ok(
     root.innerHTML.indexOf("source-table-wrap") < root.innerHTML.indexOf('data-us-company-source-urls="us_native_ai"'),
     "补充 URL 输入区应显示在引用来源列表下方"

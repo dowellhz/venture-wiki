@@ -457,6 +457,6 @@ test("US search service preserves external news when official pages dominate", a
 
   assert.equal(pages.length, 4);
   assert.equal(hosts.filter((host) => host === "anthropic.com").length, 2);
-  assert.ok(hosts.includes("techcrunch.com"));
-  assert.ok(hosts.includes("venturebeat.com"));
+  assert.ok(hosts.some(value => value === "techcrunch.com"));
+  assert.ok(hosts.some(value => value === "venturebeat.com"));
 });

@@ -136,7 +136,7 @@ function classifyCompanyFieldResultStatus(applied = {}) {
 function normalizeFieldText(value) {
   return normalizeCompactMarkdownTables(String(value || "")
     .replace(/\r/g, "")
-    .replace(/^\s*\|(.+\|)+\s*$/gm, (line) => line.trim()))
+    .replace(/^[^\S\n]*\|.+\|[^\S\n]*$/gm, (line) => line.trim()))
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

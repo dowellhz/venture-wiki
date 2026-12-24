@@ -39,18 +39,21 @@ function createMcpOAuthRoutes({ provider, authService, publicUrl }) {
     res.setHeader("Content-Security-Policy", `default-src 'none'; form-action 'self'${callbackSource}; frame-ancestors 'none'; base-uri 'none'`);
     res.type("html").send(connections ? renderMcpConnectionsPage(csrf) : renderMcpConsentPage({ pending, request, csrf, user }));
   });
-  app.post(["/mcp/consent", "/mcp/connections"], async (req, res) => {
+  function validateForm(req, res, next) {
     const csrfCookie = String(req.headers.cookie || "").split(";").map(part => part.trim()).find(part => part.startsWith("ew_mcp_csrf="))?.slice(12) || "";
     const csrf = String(req.body.csrf || "");
-    if (req.headers.origin !== origin || !/^[A-Za-z0-9_-]{43}$/.test(csrf) || csrf.length !== csrfCookie.length || !timingSafeEqual(Buffer.from(csrf), Buffer.from(csrfCookie))) {
+    if (req.headers.origin !== origin || !/^[A-Za-z0-9_-]{43}$/.test(csrf) || !/^[A-Za-z0-9_-]{43}$/.test(csrfCookie) || !timingSafeEqual(Buffer.from(csrf), Buffer.from(csrfCookie))) {
       return res.status(403).send("授权页面已失效，请重新打开连接器。");
     }
-    if (req.path === "/mcp/connections") {
-      const user = await authService.currentUser(req);
-      if (!user) return res.status(401).send("请先登录网站。");
-      await provider.revokeUser(user);
-      return res.type("text").send("已撤销当前账号的全部连接授权。");
-    }
+    next();
+  }
+  app.post("/mcp/connections", validateForm, async (req, res) => {
+    const user = await authService.currentUser(req);
+    if (!user) return res.status(401).send("请先登录网站。");
+    await provider.revokeUser(user);
+    return res.type("text").send("已撤销当前账号的全部连接授权。");
+  });
+  app.post("/mcp/consent", validateForm, async (req, res) => {
     const pending = await provider.pending(String(req.body.request || ""));
     if (!pending) return res.status(400).send("授权请求已过期。");
     if (req.body.decision === "deny") {

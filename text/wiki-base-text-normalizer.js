@@ -1,4 +1,5 @@
 "use strict";
+const { decodeReferences } = require("../shared/markup-text.js");
 
 function createWikiBaseTextNormalizer({
   stripExternalCitationNumbers = (value) => value
@@ -80,7 +81,7 @@ function createWikiBaseTextNormalizer({
       .replace(/<\s*br\s*\/?\s*>/gi, "\n")
       .replace(/<\/\s*p\s*>/gi, "\n\n")
       .replace(/<\s*p[^>]*>/gi, "")
-      .replace(/(^|\n)\s*(?:w\d+:)?[A-Za-z][\w:-]*="[^"]*"(?:\s+(?:w\d+:)?[\w:-]+="[^"]*")*\s*>/g, "$1")
+      .replace(/(^|\n)\s*[A-Za-z][\w:-]*="[^"]*"(?:\s+[\w:-]+="[^"]*")*\s*>/g, "$1")
       .replace(/!\[[^\]]*]\([^)]+\)/g, "")
       .replace(/\[[^\]]*]\(\s*https?:\/\/internal-api-drive-stream[^)]*\)/gi, "")
       .replace(/\s+>>>\s*/g, "\n")
@@ -139,15 +140,7 @@ function createWikiBaseTextNormalizer({
   }
 
   function decodeHtmlEntityText(value) {
-    return String(value)
-      .replace(/&nbsp;/g, " ")
-      .replace(/&emsp;/g, " ")
-      .replace(/&ensp;/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, "\"")
-      .replace(/&#39;/g, "'");
+    return decodeReferences(value);
   }
 
   function stripNoiseTokens(text) {

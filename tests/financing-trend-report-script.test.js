@@ -14,7 +14,7 @@ test("monthly financing CLI keeps its store open until the report pipeline settl
 
   const result = await runFinancingTrendReport({
     args: { variant: "ai" },
-    rootDir: "/tmp/monthly-financing-lifecycle-test",
+    rootDir: "/fixtures/monthly-financing-lifecycle-test",
     createStore: () => store,
     createRunner: ({ store: runnerStore }) => ({
       run: async () => {
@@ -43,7 +43,7 @@ test("monthly financing CLI closes its store after a report pipeline failure", a
 
   await assert.rejects(() => runFinancingTrendReport({
     args: { variant: "healthcare" },
-    rootDir: "/tmp/monthly-financing-lifecycle-test",
+    rootDir: "/fixtures/monthly-financing-lifecycle-test",
     createStore: () => store,
     createRunner: () => ({ run: async () => { throw new Error("pipeline failed"); } })
   }), /pipeline failed/u);

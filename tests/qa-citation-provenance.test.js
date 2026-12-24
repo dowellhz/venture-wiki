@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -245,7 +246,7 @@ test("entry QA cites a directly supporting external page", async () => {
       fetchImpl: async (_url, request) => {
         const body = JSON.parse(request.body);
         assert.match(body.messages[0].content, /Wiki 条目正文和生成报告自身不是外部证据/);
-        assert.match(body.messages[1].content, /https:\/\/example\.com\/supporting-research/);
+        assertTextFragment(body.messages[1].content, "https://example.com/supporting-research");
         return {
           ok: true,
           json: async () => ({

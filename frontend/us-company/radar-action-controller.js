@@ -1,4 +1,5 @@
 (function initWikiUsCompanyRadarActionController(global) {
+  const { escapeAttributeValue } = global.WikiAppUtilityController || require("../app-utility-controller.js");
   const radarConfigForm = typeof require === "function"
     ? require("./radar-config-form.js")
     : global.WikiUsCompanyRadarConfigForm;
@@ -183,9 +184,7 @@
     }
 
     function readEvidenceUrlText(candidateId = "") {
-      const escaped = typeof global.CSS?.escape === "function"
-        ? global.CSS.escape(candidateId)
-        : String(candidateId || "").replace(/"/g, '\\"');
+      const escaped = escapeAttributeValue(candidateId);
       const root = global.document?.querySelector?.("#usCompanyRadarView");
       const element = root?.querySelector?.(`[data-us-radar-evidence-urls="${escaped}"]`)
         || global.document?.querySelector?.(`[data-us-radar-evidence-urls="${escaped}"]`);

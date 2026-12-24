@@ -60,7 +60,7 @@ function createIngestWorkerSearchServer({
         return writeJson(res, result, result.httpStatus || (result.ok === false ? 503 : 200));
       } catch (error) {
         reportError(error);
-        return writeJson(res, { ok: false, error: error.message || String(error) }, 500);
+        return writeJson(res, { ok: false, error: "内部搜索服务暂时不可用" }, 500);
       }
     });
     await new Promise((resolve, reject) => {

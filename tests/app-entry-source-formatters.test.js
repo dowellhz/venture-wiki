@@ -16,7 +16,7 @@ test("app entry source formatters shorten citation urls", () => {
 
   assert.equal(formatters.shortenCitationUrl("https://example.com/a"), "https://example.com/a");
   const short = formatters.shortenCitationUrl("https://example.com/reports/medical/weekly/report.html?query=long-value#section", 36);
-  assert.match(short, /^example\.com/);
+  assert.equal(short.split("/")[0], "example.com");
   assert.match(short, /\.\.\./);
   assert.ok(short.length <= 36);
   assert.match(formatters.shortenCitationUrl("not a url with a very long body value", 24), /\.\.\./);

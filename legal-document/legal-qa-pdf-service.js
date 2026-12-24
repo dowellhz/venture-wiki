@@ -1,4 +1,5 @@
 "use strict";
+const { markupToText } = require("../shared/markup-text.js");
 
 const {
   FONT_ERROR_MESSAGE,
@@ -185,14 +186,14 @@ function writeListItem(doc, marker, text, {
 }
 
 function cleanInlineMarkdown(value = "") {
-  return String(value || "")
+  const plain = String(value || "")
     .replace(/\[CITATION:[^\]]+\]/gi, "")
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 $2")
-    .replace(/<[^>]+>/g, "")
     .replace(/[ \t]+\n/g, "\n")
     .trim();
+  return plain.includes("<") ? markupToText(plain, "") : plain;
 }
 
 function formatTraceStatus(trace = {}) {

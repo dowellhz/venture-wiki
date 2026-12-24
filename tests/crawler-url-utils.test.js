@@ -76,5 +76,14 @@ test("html utilities extract title and readable text", () => {
 test("public url helpers filter search engines and build candidates", () => {
   assert.equal(isUsefulPublicUrl("https://example.com/a"), true);
   assert.equal(isUsefulPublicUrl("https://www.bing.com/search?q=x"), false);
-  assert.ok(buildCompanyCandidateUrls("腾讯").includes("https://www.tencent.com"));
+  assert.ok(buildCompanyCandidateUrls("腾讯").some(value => value === "https://www.tencent.com"));
+});
+
+test("only search provider domains and their subdomains unwrap redirect parameters", () => {
+  for (const host of ["otherbing.com", "bing.com.example.test", "duckduckgo.com.example.test"]) {
+    const url = new URL("https://" + host + "/");
+    url.searchParams.set("u", "https://example.test/article");
+    url.searchParams.set("uddg", "https://example.test/article");
+    assert.equal(unwrapSearchUrl(url.href), url.href);
+  }
 });

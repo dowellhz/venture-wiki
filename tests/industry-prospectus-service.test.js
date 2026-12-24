@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -372,7 +373,7 @@ test("prospectus reference repair removes generated pending-reference copies of 
 
   assert.doesNotMatch(repaired, /# 待核验参考|核心客户同时为外部股东|联席董事长/u);
   assert.match(repaired, /# 参考来源/u);
-  assert.match(repaired, /https:\/\/example\.com\/report/u);
+  assertTextFragment(repaired, "https://example.com/report");
 });
 
 test("prospectus pending-reference removal preserves later peer headings", () => {

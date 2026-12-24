@@ -1,3 +1,4 @@
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { inspectPaperAnalysisQuality } = require("../industry-paper/paper-quality-gate-service.js");
@@ -255,8 +256,8 @@ test("paper reports repair no-url formal references from paper metadata", () => 
   });
 
   assert.match(repaired, /# 参考来源/);
-  assert.match(repaired, /https:\/\/arxiv\.org\/abs\/1706\.03762/);
-  assert.match(repaired, /https:\/\/doi\.org\/10\.48550\/arXiv\.1706\.03762/);
+  assertTextFragment(repaired, "https://arxiv.org/abs/1706.03762");
+  assertTextFragment(repaired, "https://doi.org/10.48550/arXiv.1706.03762");
   assert.doesNotMatch(repaired, /^# 待核验参考$/m);
   assert.equal(inspectPaperAnalysisQuality(repaired).ok, true);
 });

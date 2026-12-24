@@ -20,12 +20,12 @@ function parseEvidenceTarget(args) {
   if (args.length !== 4 || !["second-url", "before-release", ""].includes(fault)) throw new Error("Invalid evidence recovery barrier");
   return { ...parseTarget([...args.slice(0, 3), ""]), fault };
 }
-function sourceDirectory(schema) { return path.join(os.tmpdir(), `${schema}-evidence`, "financing-radar-sources"); }
 async function verifyManualEvidenceProcess({ query, target, schema, pool }) {
   parseEvidenceTarget([target.host, String(target.port), schema, ""]);
-  const sourceDir = sourceDirectory(schema);
-  await fs.mkdir(sourceDir, { recursive: true });
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "wiki-evidence-"));
+  const sourceDir = path.join(cwd, "financing-radar-sources");
   try {
+    await fs.mkdir(sourceDir);
     const taskId = resolveFinancingIngestTaskIdentity({ storageKey: key }).taskId;
     await query("INSERT INTO wiki_financing_radar_candidates(candidate_key,data,version) VALUES($1,$2,1)", [key,
       JSON.stringify({ id: key, storageKey: key, autoIngestTaskId: taskId, companyName: "星河", autoIngestJobId: "" })]);
@@ -36,7 +36,7 @@ async function verifyManualEvidenceProcess({ query, target, schema, pool }) {
     const sourceStore = createFinancingCandidateSourceStore({ sourceDir });
     const repository = createPostgresFinancingRadarWorkRepository({ withClient: run => run(pool) });
     for (const [fault, expected] of [["second-url", { fetches: 2, models: 0 }], ["before-release", { fetches: 1, models: 1 }], ["", { fetches: 0, models: 0 }]]) {
-      const report = await runProcess({ target, schema, fault, workerFile: __filename, validate: parseEvidenceTarget });
+      const report = await runProcess({ cwd, target, schema, fault, workerFile: __filename, validate: parseEvidenceTarget });
       assert.deepEqual(report.counts, expected);
       const row = (await query("SELECT * FROM wiki_financing_radar_candidates WHERE candidate_key=$1", [key])).rows[0];
       assert.equal(row.data.autoIngestTaskId, taskId);
@@ -78,7 +78,7 @@ async function verifyManualEvidenceProcess({ query, target, schema, pool }) {
         assert.equal((await repository.listManualEvidenceRecoveryCandidates()).some(item => item.candidateId === key), false);
       }
     }
-  } finally { await fs.rm(path.dirname(sourceDir), { recursive: true, force: true }); }
+  } finally { await fs.rm(cwd, { recursive: true, force: true }); }
 }
 async function worker(args) {
   const { target, schema, fault } = parseEvidenceTarget(args);
@@ -94,7 +94,7 @@ async function worker(args) {
       listManualEvidenceRecoveryCandidates: async options => (await work.listManualEvidenceRecoveryCandidates(options)).filter(row => row.candidateId === key),
       checkFinancingRadarCandidateWork: work.checkCandidateWork, claimFinancingRadarCandidateWork: work.claimCandidateWork, checkpointFinancingRadarCandidateWork: work.checkpointCandidateWork,
       releaseFinancingRadarCandidateWork: async (...input) => { await barrier("before-release"); return work.releaseCandidateWork(...input); } };
-    const service = createManualEvidenceUrlService({ sourceDir: sourceDirectory(schema), crawlerService: { fetchPublicPage: async url => {
+    const service = createManualEvidenceUrlService({ sourceDir: path.join(process.cwd(), "financing-radar-sources"), crawlerService: { fetchPublicPage: async url => {
       counts.fetches++;
       if (url.includes("two")) await barrier("second-url");
       return { url, title: "融资来源", text: `星河来源正文 ${url} `.repeat(20) };

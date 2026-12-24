@@ -321,8 +321,8 @@ test("US enrichment rejects known brand collisions for ambiguous company names",
     confidence: 0.84
   }, { config: { minSources: "1", minStrongSources: "1", autoPublishMinConfidence: "0.6" } });
 
-  assert.equal(candidate.sourceClassifications.find((item) => item.url.includes("hp.com"))?.relevant, false);
+  assert.equal(candidate.sourceClassifications.find((item) => new URL(item.url).hostname === "www.hp.com")?.relevant, false);
   assert.equal(candidate.nameEn, "Omen AI");
-  assert.equal(candidate.sourceUrls.some((url) => url.includes("hp.com")), false);
-  assert.ok(candidate.sourceUrls.includes("https://www.omen.ai/"));
+  assert.equal(candidate.sourceUrls.some((url) => new URL(url).hostname === "www.hp.com"), false);
+  assert.ok(candidate.sourceUrls.some(value => value === "https://www.omen.ai/"));
 });

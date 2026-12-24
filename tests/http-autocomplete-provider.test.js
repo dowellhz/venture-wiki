@@ -13,7 +13,7 @@ test("default autocomplete providers build Bing, Brave and Startpage requests", 
     startpage: ["open", ["openai company"]]
   };
   const fetchImpl = async (url, options) => {
-    const name = url.includes("bing.com") ? "bing" : url.includes("brave.com") ? "brave" : "startpage";
+    const name = new URL(url).hostname === "www.bing.com" ? "bing" : new URL(url).hostname === "search.brave.com" ? "brave" : "startpage";
     calls.push({ name, url, options });
     return { ok: true, json: async () => payloads[name] };
   };

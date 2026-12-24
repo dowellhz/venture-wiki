@@ -1,4 +1,5 @@
 "use strict";
+const { assertTextFragment } = require("./helpers/text-assertions.js");
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
@@ -54,7 +55,7 @@ function fixture({ target = "domestic", quote = "示例公司总部位于中国"
     normalizeCandidate: async (input, _config, context) => {
       calls.push("model");
       assert.ok(context.modelCallBudget && context.signal);
-      assert.match(input.sourceText, /example.com\/about/);
+      assertTextFragment(input.sourceText, "example.com/about");
       if (rejectModel && !failed) {
         failed = true;
         throw new Error("temporary outage");

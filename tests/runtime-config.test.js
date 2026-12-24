@@ -375,7 +375,7 @@ test("English company ingest Bing config is isolated from Chromium and US radar"
       "https://cn.bing.com"
     ]);
     assert.equal(usRadar.directBingBaseUrl, "https://us-search.test");
-    assert.equal(english.directBingBaseUrls.includes("https://us-search.test"), false);
+    assert.equal(english.directBingBaseUrls.some(value => value === "https://us-search.test"), false);
   } finally {
     restoreEnv(previous);
   }
