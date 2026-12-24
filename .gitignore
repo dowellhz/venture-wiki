@@ -21,7 +21,10 @@ output/
 
 # Local research, screenshots and vendored evaluation output
 /other doc/
-/docs/images/
+/docs/images/*
+!/docs/images/company-directory.png
+!/docs/images/overseas-directory.png
+!/docs/images/industry-directory.png
 /vendor/agentic-rag/
 /vendor/open_deep_research/tests/expt_results/
 /vendor/open_deep_research/src/legacy/*.ipynb

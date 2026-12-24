@@ -13,6 +13,15 @@ test("public source refuses local files, evaluation archives, unknown binaries a
   assert.equal(inspectFile("assets/site-icon.png", "100644", Buffer.from([0, 1])), "");
 });
 
+test("public source blocks replacements at reviewed screenshot paths", async () => {
+  const { inspectFile } = await import("../scripts/public-source.mjs");
+  for (const section of ["company", "overseas", "industry"]) {
+    const file = `docs/images/${section}-directory.png`;
+    assert.equal(inspectFile(file, "100644", Buffer.from("replacement")), "unreviewed screenshot");
+    assert.equal(inspectFile(file, "120000", Buffer.from("target")), "not a regular file");
+  }
+});
+
 test("public source flags secret formats without disclosing the matched data", async () => {
   const { inspectFile } = await import("../scripts/public-source.mjs");
   const token = "sk-" + "x".repeat(32);

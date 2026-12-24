@@ -4,6 +4,22 @@
 
 Enterprise Wiki is a local-first research workspace for companies, people, industries and financing events. It connects source documents, structured research, fact checks, versioned entries and search. The interface and most development guides are in Chinese.
 
+## Screenshots
+
+These screenshots show an earlier version with its original branding. A fresh installation starts without the data shown here.
+
+### Chinese company directory
+
+![Filter companies by funding stage and investment sector](docs/images/company-directory.png)
+
+### Overseas company directory
+
+![Browse overseas companies, funding stages and profiles](docs/images/overseas-directory.png)
+
+### Industry research
+
+![Browse research reports, papers and prospectus analyses](docs/images/industry-directory.png)
+
 ## Try it locally
 
 From the extracted source directory, run Docker with Compose v2 or newer.

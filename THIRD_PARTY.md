@@ -4,6 +4,7 @@
 
 | 组件 | 用途 | 随附资料 |
 | --- | --- | --- |
+| README 界面截图 | 展示早期版本的目录界面 | 截图中的品牌标识归各自权利人所有，仅用于展示界面 |
 | LangChain Open Deep Research | 深度研究服务，含项目适配 | [MIT](vendor/open_deep_research/LICENSE) · [依赖锁](vendor/open_deep_research/uv.lock) |
 | PptxGenJS | 演示文稿导出，使用本地补丁 | [MIT](vendor/pptxgenjs/LICENSE) · [修改说明](vendor/pptxgenjs/PATCHES.md) |
 | Adobe 思源黑体、思源宋体 | 中文排版 | [来源](assets/fonts/README.md) · [黑体 OFL](assets/fonts/LICENSE-SourceHanSans.txt) · [宋体 OFL](assets/fonts/LICENSE-SourceHanSerif.txt) |
