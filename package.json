@@ -205,7 +205,7 @@
     "undici": "7.30.5"
   },
   "devDependencies": {
-    "@babel/parser": "^7.29.7",
+    "@babel/parser": "^8.1.9",
     "@napi-rs/canvas": "0.1.80",
     "@types/node": "^24.13.3",
     "eslint": "^10.8.0",
