@@ -2,10 +2,10 @@
   "generatedBy": "scripts/build-frontend-shell-bundle.mjs",
   "minified": true,
   "scriptCount": 285,
-  "sourceHash": "4b901135e140a39073cefb14b4f17d1f56d9139e8c42531db253709bfbc4c177",
-  "sourceBytes": 2228901,
-  "outputBytes": 1603835,
-  "gzipBytes": 463496,
+  "sourceHash": "900be7a2010f0680f2f926530cd7940dd5ccb9a77df13ccc46b4e8b912c7e38d",
+  "sourceBytes": 2229389,
+  "outputBytes": 1604199,
+  "gzipBytes": 462502,
   "assets": {
     "styles": {
       "path": "styles.css",
@@ -14,8 +14,8 @@
     },
     "frontendShellBundle": {
       "path": "vendor/frontend-shell-bundle.js",
-      "hash": "0416a1132a11ca142e45c84d48bd696db38deabb56794589a2e885fa4f5ba107",
-      "version": "0416a1132a11"
+      "hash": "a56ec6b2b4b4d6330e2d81c61143a4f04ea207dfe408736c7ac1269cf3d05c82",
+      "version": "a56ec6b2b4b4"
     }
   },
   "lazyAssets": {
@@ -46,7 +46,8 @@
     "./shared/company-investment-category-matcher.js?v=2",
     "./shared/industry-entry-content-type.js?v=1",
     "./text/text-cleaning.js?v=4",
-    "./shared/markup-text.js?v=1",
+    "./vendor/markdown-document-renderer.js?v=8",
+    "./shared/markup-text.js?v=2",
     "./shared/http-error-message.js?v=2",
     "./frontend/feature-registry.js?v=1",
     "./frontend/api-client.js?v=2",
@@ -76,7 +77,6 @@
     "./frontend/formatters.js?v=22",
     "./entry/entry-formatting-adapter.js?v=3",
     "./entry/entry-detail-model.js?v=14",
-    "./vendor/markdown-document-renderer.js?v=7",
     "./frontend/heavy-runtime-loader.js?v=1",
     "./frontend/admin-user-management-view.js?v=2",
     "./frontend/admin-feishu-config-view.js?v=1",

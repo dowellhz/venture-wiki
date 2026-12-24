@@ -21,3 +21,9 @@ test("Office paragraph extraction preserves literal text and ignores non-text el
   assert.equal(extractOfficeParagraphText("<w:t>&lt;one&gt;</w:t><w:tab/><w:meta>hidden</w:meta><w:t>two</w:t>", "w"), "<one>\ttwo");
   assert.equal(extractOfficeParagraphText('<a:t xml:space="preserve">line</a:t><a:br/><a:t>A&amp;B</a:t>', "a"), "line\nA&B");
 });
+
+test("public page cleanup preserves address labels without a comment delimiter", () => {
+  const { cleanPublicPageText } = require("../text/text-cleaning.js");
+  assert.equal(cleanPublicPageText("这段企业资料主要用于说明公司地址"), "这段企业资料主要用于说明公司地址");
+  assert.equal(cleanPublicPageText("已登录 --> 未登录 --> 公司地址 --> 示例内容"), "示例内容");
+});

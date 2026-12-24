@@ -31,7 +31,6 @@ test("manual evidence service merges prior evidence and promotes the best curren
   let storedText = "";
   let storedConfig = {};
   const service = createManualEvidenceUrlService({
-    sourceDir: "/tmp/financing-radar-sources",
     readFile: async () => buildCombinedSourceText(priorPages),
     crawlerService: {
       fetchPublicPage: async (url) => ({ url, title: "36氪完整报道", text: "桌面级 CNC 企业奇塑科技正在搭建 AI 自主决策的柔性工厂，并完成近亿元天使轮融资。".repeat(3) })
@@ -158,7 +157,7 @@ test("manual evidence forwards execution context and stops fetching after cancel
   assert.equal(fetched.length, 2); assert.equal(evaluations, 0);
   const supplied = { modelCallBudget: { marker: true } };
   const evaluating = createManualEvidenceUrlService({ readFile: async () => buildCombinedSourceText([{ url: "https://first.test", text: "来源正文" }]),
-    sourceDir: "/tmp/financing-radar-sources", storeRadarCandidateSourceText: async () => ({ ref: "source", truncated: false }),
+    storeRadarCandidateSourceText: async () => ({ ref: "source", truncated: false }),
     evidenceEvaluator: { evaluate: async (_candidate, pages, _config, execution) => {
       assert.equal(execution, supplied); return readyEvaluation(pages);
     } } });

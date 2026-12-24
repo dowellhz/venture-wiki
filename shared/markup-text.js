@@ -16,9 +16,7 @@
 
   function parseInert(source) {
     if (parser) return /<(?:html|head|body)\b/i.test(source) ? parser.parse(source) : parser.parseFragment(source);
-    const template = global.document.createElement("template");
-    template.innerHTML = source;
-    return template.content;
+    return global.WikiMarkdownRenderer.parseTextFragment(source);
   }
 
   function markupToText(value, separator = " ") {

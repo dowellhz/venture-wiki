@@ -29,6 +29,18 @@ md.renderer.rules.table_close = () => "</table></div>";
 
 const DOMPurify = createDOMPurify(window);
 
+// Return inert nodes only for plain-text extraction. Links, media, embedded
+// documents and all attributes are unnecessary in this path.
+function parseTextFragment(source) {
+  return DOMPurify.sanitize(source, {
+    RETURN_DOM_FRAGMENT: true,
+    ALLOWED_TAGS: ["p", "div", "span", "br", "b", "i", "em", "strong", "li", "ul", "ol", "table", "tr", "td", "th", "pre", "code"],
+    ALLOWED_ATTR: [],
+    ALLOW_ARIA_ATTR: false,
+    ALLOW_DATA_ATTR: false
+  });
+}
+
 function renderMarkdownDocument(text) {
   const normalized = normalizeDirtyMarkdown(String(text || ""));
   const math = protectMarkdownMath(normalized);
@@ -251,6 +263,7 @@ function formatLooseTable({ rows }) {
 }
 
 window.WikiMarkdownRenderer = {
+  parseTextFragment,
   renderMarkdownDocument,
   normalizeDirtyMarkdown
 };

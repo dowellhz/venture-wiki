@@ -120,6 +120,10 @@ test("frontend shell initializes all library modules without missing globals", (
     .map((src) => fs.readFileSync(path.join(rootDir, src.split("?")[0].replace(/^\.\//, "")), "utf8"))
     .join("\n;");
   assert.doesNotThrow(() => window.eval(librarySource));
+  const source = '<p title="untrusted">Alpha</p><style>hidden</style><script>hidden</script><img src="bad"><b>Beta &amp; Co</b>';
+  assert.equal(window.WikiMarkupText.markupToText(source), "Alpha Beta & Co");
+  const fragment = window.WikiMarkdownRenderer.parseTextFragment(source);
+  assert.equal(fragment.querySelector("script, img, style, [title]"), null);
   assert.ok(window.WikiIngestPendingStateAccess);
   assert.ok(window.WikiIngestViewModel);
   assert.ok(window.WikiUsCompanyRadarResourceAccess);

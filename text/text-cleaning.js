@@ -115,7 +115,12 @@
       .replace(/热门城市\s+展开[\s\S]{0,1800}?(?=(?:相关推荐|热门企业|\[[SR]\d+\]|$))/g, " ")
       .replace(/相关推荐\s+相关公司[\s\S]{0,2600}?(?=(?:热门企业|\[[SR]\d+\]|$))/g, " ")
       .replace(/热门企业[\s\S]{0,2600}?(?=(?:\[[SR]\d+\]|$))/g, " ")
-      .split("-->").map(part => part.replace(/(?:已登录|未登录|公司地址)\s*$/, "")).join(" ")
+      .split("-->").map((part, index, parts) => {
+        if (index === parts.length - 1) return part;
+        if (index > 0 && /已登录\s*$/.test(parts[index - 1]) && part.trim() === "未登录") return "";
+        if (index + 2 < parts.length && parts[index + 1].trim() === "未登录") return part.replace(/已登录\s*$/, "");
+        return part.replace(/公司地址\s*$/, "");
+      }).join(" ")
       .replace(/(?:code|token|state|session|auth|access_token|refresh_token)=[A-Za-z0-9._~+/=-]{12,}/gi, " "))
       .split(/\n+/)
       .map((line) => line.trim())
