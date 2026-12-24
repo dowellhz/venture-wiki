@@ -1106,53 +1106,33 @@ ${qp(n,E,!0)}
       </div>
     `}function a(r,o,i,m){return r?`<div class="radar-status-grid">${[...m?[["\u4ECA\u65E5\u65B0\u589E\u516C\u53F8",m.today],["\u6628\u65E5\u65B0\u589E\u516C\u53F8",m.yesterday],["\u8FD1 24 \u5C0F\u65F6\u65B0\u589E\u516C\u53F8",m.last24h]]:[],["\u8FD1 7 \u5929\u9996\u6B21\u53D1\u73B0",r.discovered7d],["\u8FD1 7 \u5929\u53D1\u5E03\u6216\u66F4\u65B0",r.published7d],["\u8FD1 7 \u5929\u5F52\u6863",r.archived7d],["\u5DF2\u5230\u6D3E\u53D1\u65F6\u95F4",r.ready],["\u7B49\u5F85\u65B0\u8BC1\u636E",r.waitingEvidence],["\u6700\u65E9\u5F85\u8865\u8BC1\u5019\u9009",r.oldestWaitingEvidenceAt?i(r.oldestWaitingEvidenceAt):"\u2014"]].map(([y,S])=>`<div><span>${y}</span><strong>${o(String(S))}</strong></div>`).join("")}</div>`:""}function u(r,o,i){return r?`<div class="radar-status-grid">${[["\u5173\u8054\u5DF2\u53D1\u5E03\u516C\u53F8","candidatesWithPublishedCompany"],["\u4FDD\u7559\u8349\u7A3F","candidatesWithDraftRecord"],["\u5931\u8D25\u4F46\u4FDD\u7559\u8349\u7A3F","failedWithDraftRecord"],["\u8349\u7A3F\u5F15\u7528\u7F3A\u5931","missingDraftReferences"],["\u516C\u53F8\u5F15\u7528\u672A\u786E\u8BA4","unverifiedCompanyReferences"],["\u53D1\u5E03\u72B6\u6001\u7F3A\u5C11\u516C\u53F8\u5173\u8054","publishedWithoutLinkedCompany"]].map(([g,y])=>`<div><span>${o(g)}</span><strong>${o(String(r[y]??"\u672A\u6838\u5BF9"))}</strong></div>`).join("")}</div>
       <p class="muted">\u6309\u5F53\u524D\u5019\u9009\u5173\u8054\u8BA1\u6570\uFF0C\u540C\u4E00\u516C\u53F8\u53EF\u5173\u8054\u591A\u4E2A\u5019\u9009\uFF1B\u4E0D\u662F\u65B0\u589E\u516C\u53F8\u6570\u3002\u8349\u7A3F\u8BB0\u5F55\u5B58\u5728\u4E0D\u4EE3\u8868\u6B63\u6587\u5B8C\u6574\u3002
-      \u6838\u5BF9\u65F6\u95F4\uFF1A${o(r.observedAt?i(r.observedAt):"\u672A\u77E5")}</p>`:'<p class="muted">\u5173\u8054\u4EA7\u7269\u5C1A\u672A\u6838\u5BF9\u3002</p>'}function c({config:r,escapeHtml:o}){return`
-      <div class="runtime-config-form radar-config-form">
-        <label>\u8BA1\u5212\u626B\u63CF
-          <select id="radarEnabledInput">
-            ${s("1","\u542F\u7528",r.enabled||"0",o)}
-            ${s("0","\u7981\u7528",r.enabled||"0",o)}
+      \u6838\u5BF9\u65F6\u95F4\uFF1A${o(r.observedAt?i(r.observedAt):"\u672A\u77E5")}</p>`:'<p class="muted">\u5173\u8054\u4EA7\u7269\u5C1A\u672A\u6838\u5BF9\u3002</p>'}function c({config:r,escapeHtml:o}){function i(m,g,y){return`<label>${o(m)}
+          <select id="${o(g)}">
+            ${s("1","\u542F\u7528",y,o)}
+            ${s("0","\u7981\u7528",y,o)}
           </select>
-        </label>
+        </label>`}return`
+      <div class="runtime-config-form radar-config-form">
+        ${i("\u8BA1\u5212\u626B\u63CF","radarEnabledInput",r.enabled||"0")}
         <label>\u8FD0\u884C\u5468\u671F\uFF08\u5C0F\u65F6\uFF09
           <input id="radarIntervalHoursInput" type="number" min="1" max="168" value="${o(r.intervalHours||"6")}" autocomplete="off" />
         </label>
         <label>\u6BCF\u65E5\u8FD0\u884C\u65F6\u95F4
           <input id="radarRunAtInput" type="time" value="${o(r.runAt||"")}" autocomplete="off" />
         </label>
-        <label>\u542F\u52A8\u540E\u81EA\u52A8\u8DD1
-          <select id="radarRunOnStartInput">
-            ${s("1","\u542F\u7528",r.runOnStart||"0",o)}
-            ${s("0","\u7981\u7528",r.runOnStart||"0",o)}
-          </select>
-        </label>
+        ${i("\u542F\u52A8\u540E\u81EA\u52A8\u8DD1","radarRunOnStartInput",r.runOnStart||"0")}
         <label>\u56DE\u770B\u5929\u6570
           <input id="radarLookbackDaysInput" type="number" min="1" max="730" value="${o(r.lookbackDays||"7")}" autocomplete="off" />
         </label>
         <label>\u6700\u591A\u5019\u9009
           <input id="radarMaxCandidatesInput" type="number" min="5" max="100" value="${o(r.maxCandidates||"30")}" autocomplete="off" />
         </label>
-        <label>\u81EA\u52A8\u5165\u5E93
-          <select id="radarAutoIngestInput">
-            ${s("1","\u542F\u7528",r.autoIngestEnabled||"1",o)}
-            ${s("0","\u7981\u7528",r.autoIngestEnabled||"1",o)}
-          </select>
-        </label>
+        ${i("\u81EA\u52A8\u5165\u5E93","radarAutoIngestInput",r.autoIngestEnabled||"1")}
         <label>\u5355\u6B21\u5165\u5E93\u4E0A\u9650
           <input id="radarAutoIngestMaxInput" type="number" min="1" max="20" value="${o(r.autoIngestMaxPerRun||"1")}" autocomplete="off" />
         </label>
-        <label>\u66F4\u65B0\u5DF2\u6709\u516C\u53F8
-          <select id="radarAutoUpdateExistingInput">
-            ${s("1","\u542F\u7528",r.autoUpdateExisting||"1",o)}
-            ${s("0","\u7981\u7528",r.autoUpdateExisting||"1",o)}
-          </select>
-        </label>
-        <label>\u98DE\u4E66\u901A\u77E5
-          <select id="radarFeishuNotifyInput">
-            ${s("1","\u542F\u7528",r.feishuNotifyEnabled||"1",o)}
-            ${s("0","\u7981\u7528",r.feishuNotifyEnabled||"1",o)}
-          </select>
-        </label>
+        ${i("\u66F4\u65B0\u5DF2\u6709\u516C\u53F8","radarAutoUpdateExistingInput",r.autoUpdateExisting||"1")}
+        ${i("\u98DE\u4E66\u901A\u77E5","radarFeishuNotifyInput",r.feishuNotifyEnabled||"1")}
         <label>\u641C\u7D22\u8D85\u65F6\uFF08\u79D2\uFF09
           <input id="radarSearchTimeoutInput" type="number" min="5" max="180" value="${o(r.searchTimeoutSeconds||"30")}" autocomplete="off" />
         </label>

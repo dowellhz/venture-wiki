@@ -166,53 +166,37 @@
   }
 
   function renderConfigForm({ config, escapeHtml }) {
+    function renderToggle(label, id, value) {
+      return `<label>${escapeHtml(label)}
+          <select id="${escapeHtml(id)}">
+            ${renderOption("1", "启用", value, escapeHtml)}
+            ${renderOption("0", "禁用", value, escapeHtml)}
+          </select>
+        </label>`;
+    }
+
     return `
       <div class="runtime-config-form radar-config-form">
-        <label>计划扫描
-          <select id="radarEnabledInput">
-            ${renderOption("1", "启用", config.enabled || "0", escapeHtml)}
-            ${renderOption("0", "禁用", config.enabled || "0", escapeHtml)}
-          </select>
-        </label>
+        ${renderToggle("计划扫描", "radarEnabledInput", config.enabled || "0")}
         <label>运行周期（小时）
           <input id="radarIntervalHoursInput" type="number" min="1" max="168" value="${escapeHtml(config.intervalHours || "6")}" autocomplete="off" />
         </label>
         <label>每日运行时间
           <input id="radarRunAtInput" type="time" value="${escapeHtml(config.runAt || "")}" autocomplete="off" />
         </label>
-        <label>启动后自动跑
-          <select id="radarRunOnStartInput">
-            ${renderOption("1", "启用", config.runOnStart || "0", escapeHtml)}
-            ${renderOption("0", "禁用", config.runOnStart || "0", escapeHtml)}
-          </select>
-        </label>
+        ${renderToggle("启动后自动跑", "radarRunOnStartInput", config.runOnStart || "0")}
         <label>回看天数
           <input id="radarLookbackDaysInput" type="number" min="1" max="730" value="${escapeHtml(config.lookbackDays || "7")}" autocomplete="off" />
         </label>
         <label>最多候选
           <input id="radarMaxCandidatesInput" type="number" min="5" max="100" value="${escapeHtml(config.maxCandidates || "30")}" autocomplete="off" />
         </label>
-        <label>自动入库
-          <select id="radarAutoIngestInput">
-            ${renderOption("1", "启用", config.autoIngestEnabled || "1", escapeHtml)}
-            ${renderOption("0", "禁用", config.autoIngestEnabled || "1", escapeHtml)}
-          </select>
-        </label>
+        ${renderToggle("自动入库", "radarAutoIngestInput", config.autoIngestEnabled || "1")}
         <label>单次入库上限
           <input id="radarAutoIngestMaxInput" type="number" min="1" max="20" value="${escapeHtml(config.autoIngestMaxPerRun || "1")}" autocomplete="off" />
         </label>
-        <label>更新已有公司
-          <select id="radarAutoUpdateExistingInput">
-            ${renderOption("1", "启用", config.autoUpdateExisting || "1", escapeHtml)}
-            ${renderOption("0", "禁用", config.autoUpdateExisting || "1", escapeHtml)}
-          </select>
-        </label>
-        <label>飞书通知
-          <select id="radarFeishuNotifyInput">
-            ${renderOption("1", "启用", config.feishuNotifyEnabled || "1", escapeHtml)}
-            ${renderOption("0", "禁用", config.feishuNotifyEnabled || "1", escapeHtml)}
-          </select>
-        </label>
+        ${renderToggle("更新已有公司", "radarAutoUpdateExistingInput", config.autoUpdateExisting || "1")}
+        ${renderToggle("飞书通知", "radarFeishuNotifyInput", config.feishuNotifyEnabled || "1")}
         <label>搜索超时（秒）
           <input id="radarSearchTimeoutInput" type="number" min="5" max="180" value="${escapeHtml(config.searchTimeoutSeconds || "30")}" autocomplete="off" />
         </label>
