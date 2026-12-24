@@ -1,4 +1,4 @@
-# VentureWiki
+# <img src="assets/site-icon.png" width="36" height="36" alt="" align="absmiddle"> VentureWiki
 
 **简体中文** · [English](README.en.md) · [快速开始](#快速开始) · [产品界面](#产品界面) · [参与开发](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY.md)
 
