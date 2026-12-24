@@ -1,14 +1,10 @@
-# Enterprise Wiki
+# VentureWiki
 
-Enterprise Wiki 是一个面向投资研究和企业知识管理的本地优先知识系统。它把上传材料、公开网页、AI 研究、人工审核、PostgreSQL、企业问答和中美融资雷达连接成一条可追踪的知识生产链路。
+**简体中文** · [English](README.en.md) · [快速开始](#快速开始) · [产品界面](#产品界面) · [参与开发](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY.md)
 
-系统关注的不是“生成一篇看起来完整的文章”，而是让每条公司、人物、行业和融资结论都能回答三个问题：
+VentureWiki 是一款本地优先的 AI 投研知识库。你可以从一份材料、一篇报道或一家公司的名字开始，整理公司与行业研究，跟踪中英文融资动态，并从条目回查原始证据和修改历史。
 
-1. 结论来自哪里？
-2. 经过了什么处理和审核？
-3. 后续如何更新、纠错和回退？
-
-[English](README.en.md) · [快速开始](#快速开始) · [参与开发](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY.md)
+例如，看到一条融资消息后，你可以核对融资主体和轮次，打开引用的报道，再对照历史版本查看这次更新改了哪些内容。新证据与旧记录冲突时，系统会保留草稿、核验结果和重试入口。
 
 ## 核心能力
 
@@ -71,9 +67,11 @@ Enterprise Wiki 是一个面向投资研究和企业知识管理的本地优先�
 
 ### 本机体验（Docker Compose）
 
-需要 Docker 和 Compose v2 或更新版本。在解压后的项目目录中执行：
+需要 Docker 和 Compose v2 或更新版本。已有源码时，进入项目根目录，跳过前两条命令。
 
 ```bash
+git clone https://github.com/dowellhz/venture-wiki.git
+cd venture-wiki
 docker compose up -d --build --wait
 docker compose exec wiki cat /var/lib/wiki/initial-admin-password
 ```
