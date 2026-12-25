@@ -165,11 +165,21 @@ async function hydratePersonJobStatusNames(status = {}, readPersonStatusEntries 
   if (!needsHydration.length) return status;
   let entries = [];
   try {
-    entries = await readPersonStatusEntries(buildPersonStatusLookup(needsHydration));
+    const lookup = buildPersonStatusLookup(needsHydration);
+    if (lookup.personIds.length) {
+      entries = await readPersonStatusEntries({ ...lookup, companyNames: [] });
+      if (!Array.isArray(entries)) entries = [];
+    }
+    const found = new Set(entries.filter(entry => entry?.type === "人物" && entry.title).map(entry => entry.id));
+    const unresolved = needsHydration.filter(job => !found.has(statusPersonId(job)));
+    const fallback = buildPersonStatusLookup(unresolved);
+    if (fallback.companyNames.length) {
+      const related = await readPersonStatusEntries({ ...fallback, personIds: [], limit: lookup.limit });
+      if (Array.isArray(related)) entries = entries.concat(related);
+    }
   } catch {
-    return status;
+    if (!entries?.length) return status;
   }
-  if (!Array.isArray(entries)) entries = [];
   if (!entries.length) return status;
   const hydrate = (job) => hydratePersonJobRecord(job, entries);
   return {
@@ -212,11 +222,16 @@ function hydratePersonJobRecord(job = {}, entries = []) {
   };
 }
 
+function statusPersonId(job) {
+  const progress = job.progress || job.lastProgress;
+  return String(job.payload?.personId || job.result?.personId || progress?.personId || "").trim();
+}
+
 function findPersonForStatusJob(job = {}, entries = []) {
   const payload = job.payload || {};
   const result = job.result || {};
   const progress = job.progress || job.lastProgress || {};
-  const personId = String(payload.personId || result.personId || progress.personId || "").trim();
+  const personId = statusPersonId(job);
   if (personId) {
     const byId = entries.find((entry) => entry?.type === "人物" && entry.id === personId);
     if (byId) return byId;

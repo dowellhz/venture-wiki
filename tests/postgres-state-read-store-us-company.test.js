@@ -46,8 +46,10 @@ test("postgres state reader exposes dedicated US company refs separately from cl
   assert.equal(queries.some((sql) => /SELECT[^]*entry\.data[^]*FROM wiki_entries/i.test(sql)), false);
   assert.equal(queries.find((sql) => sql.includes("FROM wiki_us_companies")).includes(", data"), false);
   const draftQuery = queries.find((sql) => sql.includes("FROM wiki_drafts"));
-  assert.match(draftQuery, /data #> '\{\}' AS data\s+FROM wiki_drafts\s+WHERE [(]data->>'lifecycleStatus'[)] IS DISTINCT FROM '已归档'\s+ORDER BY created_at NULLS LAST, id\s+OFFSET 0/);
-  assert.match(draftQuery, /ORDER BY created_at NULLS LAST, id/);
+  assert.match(draftQuery, /data #> '\{\}' AS data\s+FROM wiki_drafts\s+WHERE [(]data->>'lifecycleStatus'[)] IS DISTINCT FROM '已归档'\s+OFFSET 0/);
+  // Sorting unpacked bodies spills large drafts to temporary files. Only sort the projected rows.
+  assert.match(draftQuery, /OFFSET 0[^]*ORDER BY created_at NULLS LAST, id/);
+  assert.equal(draftQuery.match(/ORDER BY/g).length, 1);
   assert.match(draftQuery, /data #> '\{quality,status\}'/);
   assert.match(draftQuery, /'qualityProfile', data->'qualityProfile'/);
   assert.match(draftQuery, /'lifecycleStatus', data->'lifecycleStatus'/);

@@ -268,7 +268,7 @@ test("status job hydration requests only relevant person entries", async () => {
 
   assert.deepEqual(calls, [{
     personIds: ["person_1"],
-    companyNames: ["Lycia Therapeutics"],
+    companyNames: [],
     limit: 10
   }]);
   assert.equal(status.activeJobs[0].payload.personName, "Aetna Wun Trombley");
@@ -284,4 +284,22 @@ test("person status lookup deduplicates bounded identifiers", () => {
     companyNames: ["Acme", "Beta"],
     limit: 12
   });
+});
+
+test("job polling searches company relations only for unresolved people", async () => {
+  const calls = [];
+  const activeJobs = [["ada", "Alpha"], ["missing", "Beta"], ["", "Gamma"]].map(([personId, companyName]) => ({
+    type: "person-enrichment", payload: { personId, companyName }
+  }));
+  const status = await hydratePersonJobStatusNames({ activeJobs }, async lookup => {
+    calls.push(lookup);
+    return lookup.personIds.length
+      ? [{ id: "ada", type: "人物", title: "Ada" }]
+      : [{ id: "bea", type: "人物", title: "Bea", personProfile: { currentCompanies: ["Beta"] } }];
+  });
+  assert.deepEqual(calls, [
+    { personIds: ["ada", "missing"], companyNames: [], limit: 12 },
+    { personIds: [], companyNames: ["Beta", "Gamma"], limit: 12 }
+  ]);
+  assert.deepEqual(status.activeJobs.map(job => job.payload.personName), ["Ada", "Bea", undefined]);
 });

@@ -178,6 +178,14 @@ function createPostgresEntryReadStore({
     const companies = uniqueStrings(companyNames).map((name) => name.toLowerCase());
     if (!ids.length && !companies.length) return [];
     const safeLimit = Math.max(1, Math.min(100, Number(limit) || 50));
+    if (!companies.length) {
+      const result = await query(`
+        SELECT data FROM wiki_entries
+        WHERE entry_type = '人物' AND id = ANY($1::text[])
+        ORDER BY updated_at DESC NULLS LAST, id LIMIT $2
+      `, [ids, safeLimit]);
+      return (result?.rows || []).map(row => row.data).filter(Boolean);
+    }
     const result = await query(`
       SELECT data
       FROM wiki_entries

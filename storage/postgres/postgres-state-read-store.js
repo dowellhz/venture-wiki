@@ -176,7 +176,6 @@ function createPostgresStateReadStore({
           SELECT id, created_at, data #> '{}' AS data
           FROM wiki_drafts
           WHERE (data->>'lifecycleStatus') IS DISTINCT FROM '已归档'
-          ORDER BY created_at NULLS LAST, id
           OFFSET 0
         ) AS unpacked_drafts
         WHERE COALESCE(data #>> '{researchPlan,supersession,status}', '') <> 'superseded'

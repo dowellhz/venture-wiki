@@ -282,3 +282,15 @@ test("exact preview uses a bounded index key, rechecks the full title and separa
     { entries: [{ id: "a" }], companies: [{ id: "b" }] });
   assert.equal(calls, 1);
 });
+
+test("person status ID lookup avoids iterating company profile arrays", async () => {
+  const store = createPostgresEntryReadStore({
+    query: async (sql, params) => {
+      assert.deepEqual(params, [["p1"], 50]);
+      assert.match(sql, /entry_type = '人物' AND id = ANY/);
+      assert.doesNotMatch(sql, /jsonb_array_elements/);
+      return { rows: [{ data: { id: "p1" } }] };
+    }
+  });
+  assert.deepEqual(await store.readPersonStatusEntries({ personIds: ["p1"] }), [{ id: "p1" }]);
+});
