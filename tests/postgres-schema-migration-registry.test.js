@@ -6,6 +6,7 @@ const {
   MIGRATION_SOURCES,
   loadPostgresSchemaMigrations
 } = require("../storage/postgres/migrations/postgres-schema-migration-registry.js");
+const { DECEMBER_2026 } = require("../storage/postgres/migrations/postgres-schema-migration-sources-202612.js");
 const { parseArgs } = require("../scripts/postgres-schema-migrate.js");
 
 test("frozen PostgreSQL baseline sources match their registered checksums", async () => {
@@ -222,4 +223,15 @@ test("search projection migration backfills both corpora and synchronizes all mu
   assert.match(migration.sql, /DELETE FROM wiki_search_documents/);
   assert.match(migration.sql, /FROM wiki_entries;/);
   assert.match(migration.sql, /FROM wiki_us_companies;/);
+});
+
+test("December migrations preserve the ordered frozen registry and both reader indexes", async () => {
+  const ids = MIGRATION_SOURCES.map(item => item.id);
+  assert.deepEqual(ids, [...new Set(ids)].sort());
+  assert.deepEqual(MIGRATION_SOURCES.filter(item => item.id.startsWith("202612")), DECEMBER_2026);
+  assert.ok(Object.isFrozen(DECEMBER_2026) && DECEMBER_2026.every(Object.isFrozen));
+  const reader = (await loadPostgresSchemaMigrations()).find(item => item.id === "202612250002_reader_lookup");
+  assert.match(reader.sql, /wiki_search_documents_exact_title_idx/);
+  assert.match(reader.sql, /wiki_drafts_reader_created_idx/);
+  assert.match(reader.sql, /wiki_drafts_lifecycle_stats/);
 });
