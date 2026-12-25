@@ -1,4 +1,4 @@
-const { projectCompanyEntryForPage } = require("../entry/entry-page-projection.js");
+const { projectCompanyEntryForPage } = require("../shared/entry-page-projection.js");
 const { Result } = require("../shared/result.js");
 const { createEntryPdfService } = require("../report/entry-pdf-service.js");
 const { selectFinalReportBody } = require("../shared/markdown-report-normalization-service.js");

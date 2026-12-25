@@ -2,10 +2,10 @@
   "generatedBy": "scripts/build-frontend-shell-bundle.mjs",
   "minified": true,
   "scriptCount": 286,
-  "sourceHash": "55ef05267c6b6df96bea438bfd83aab686944f36888b330e5794a6efd922cb38",
-  "sourceBytes": 2245997,
-  "outputBytes": 1612967,
-  "gzipBytes": 465854,
+  "sourceHash": "71c68f2b8a03facfa671db8b58bb03df566f1d4438c4e6d80887d3e445d470f7",
+  "sourceBytes": 2246266,
+  "outputBytes": 1613099,
+  "gzipBytes": 465842,
   "assets": {
     "styles": {
       "path": "styles.css",
@@ -14,8 +14,8 @@
     },
     "frontendShellBundle": {
       "path": "vendor/frontend-shell-bundle.js",
-      "hash": "dd3b08f13e1e6851f0f1fd92528d22530e02493bee68ed2aa240493e613a01d8",
-      "version": "dd3b08f13e1e"
+      "hash": "9ad5c574573e445c06d8683a5fa8ab8a0fd32fe1f7df03815f2d2235c639b09e",
+      "version": "9ad5c574573e"
     }
   },
   "lazyAssets": {
@@ -252,7 +252,7 @@
     "./frontend/ingest-action-submit-controller.js?v=1",
     "./frontend/ingest-action-controller.js?v=8",
     "./frontend/app-shell-support.js?v=2",
-    "./frontend/app-shell-controller.js?v=7",
+    "./frontend/app-shell-controller.js?v=8",
     "./frontend/app-route-controller.js?v=7",
     "./frontend/app-actions-controller.js?v=6",
     "./frontend/app-admin-page-controller.js?v=1",

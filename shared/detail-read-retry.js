@@ -1,6 +1,6 @@
 "use strict";
 
-const { withRetry } = require("../shared/retry.js");
+const { withRetry } = require("./retry.js");
 
 // Only retry a read that could not get a connection. Never replay a whole detail request.
 const readDetailPart = withRetry((read) => read(), {

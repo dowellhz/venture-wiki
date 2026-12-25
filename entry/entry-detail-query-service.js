@@ -1,6 +1,6 @@
 "use strict";
 
-const { readDetailPart } = require("./detail-read-retry.js");
+const { readDetailPart } = require("../shared/detail-read-retry.js");
 const { Result } = require("../shared/result.js");
 
 function createEntryDetailQueryService({

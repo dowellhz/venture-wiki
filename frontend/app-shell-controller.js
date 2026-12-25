@@ -3,6 +3,65 @@
   const pagination = typeof require === "function" ? require("../shared/directory-pagination.js") : global.WikiDirectoryPagination;
   const { COMPANY_DIRECTORY_PAGE_SIZE } = pagination;
   const { defaultShouldHydrateAuxiliaryForView, preserveLoadedEntryDetails } = support;
+  function createActiveViewRenderer(deps, { workspace, getCurrentView, renderEntryDetail, renderAdmin }) {
+    const {
+      renderDrafts = () => {},
+      renderSources = () => {},
+      renderQa = () => {},
+      renderPipeline = () => {},
+      renderFinancingRadar = () => {},
+      renderUsCompanyDirectory = () => {},
+      renderUsCompanyRadar = () => {}, renderLegalDocument = () => {},
+      renderSystemStatus = () => {},
+      ensureAuthUsersForCurrentView = () => {}
+    } = deps;
+    return function renderActiveView() {
+      const currentView = getCurrentView();
+      if (currentView === "wiki") {
+        renderEntryDetail({ deferForInteraction: true });
+        return;
+      }
+      if (workspace.waitForWorkspace()) return;
+      if (currentView === "review") {
+        renderDrafts();
+        return;
+      }
+      if (currentView === "sources") {
+        renderSources();
+        return;
+      }
+      if (currentView === "qa") {
+        renderQa();
+        return;
+      }
+      if (currentView === "pipeline") {
+        renderPipeline();
+        return;
+      }
+      if (currentView === "radar") {
+        renderFinancingRadar();
+        return;
+      }
+      if (currentView === "us") {
+        renderUsCompanyDirectory();
+        return;
+      }
+      if (currentView === "us-radar") {
+        renderUsCompanyRadar();
+        return;
+      }
+      if (currentView === "legal") return renderLegalDocument();
+      if (currentView === "status") {
+        renderSystemStatus();
+        return;
+      }
+      if (currentView === "admin" || currentView === "user" || currentView === "feishu") {
+        ensureAuthUsersForCurrentView();
+        renderAdmin();
+      }
+    };
+  }
+
   function create(deps = {}) {
     const {
       $ = () => null,
@@ -28,16 +87,7 @@
       renderWatchList = () => {},
       renderTokenUsage = () => {},
       renderEntryDetail = () => {},
-      renderDrafts = () => {},
-      renderSources = () => {},
-      renderQa = () => {},
-      renderPipeline = () => {},
-      renderFinancingRadar = () => {},
-      renderUsCompanyDirectory = () => {},
-      renderUsCompanyRadar = () => {}, renderLegalDocument = () => {},
-      renderSystemStatus = () => {},
       renderAdmin = () => {},
-      ensureAuthUsersForCurrentView = () => {},
       hydrateServerAuxiliaryState: externalHydrateServerAuxiliaryState = null,
       hydrateAuthUsers = async () => {},
       isCurrentUserAdmin = () => false,
@@ -85,6 +135,8 @@
         }
       }
     });
+
+    const renderActiveView = createActiveViewRenderer(deps, { workspace, getCurrentView, renderEntryDetail, renderAdmin });
 
     function render(options = {}) {
       if (!options.force && shouldDeferAppRender()) {
@@ -196,52 +248,6 @@
       adminViewModel.setTokenUsage(payload || null);
       renderTokenUsage();
       return payload;
-    }
-
-    function renderActiveView() {
-      const currentView = getCurrentView();
-      if (currentView === "wiki") {
-        renderEntryDetail({ deferForInteraction: true });
-        return;
-      }
-      if (workspace.waitForWorkspace()) return;
-      if (currentView === "review") {
-        renderDrafts();
-        return;
-      }
-      if (currentView === "sources") {
-        renderSources();
-        return;
-      }
-      if (currentView === "qa") {
-        renderQa();
-        return;
-      }
-      if (currentView === "pipeline") {
-        renderPipeline();
-        return;
-      }
-      if (currentView === "radar") {
-        renderFinancingRadar();
-        return;
-      }
-      if (currentView === "us") {
-        renderUsCompanyDirectory();
-        return;
-      }
-      if (currentView === "us-radar") {
-        renderUsCompanyRadar();
-        return;
-      }
-      if (currentView === "legal") return renderLegalDocument();
-      if (currentView === "status") {
-        renderSystemStatus();
-        return;
-      }
-      if (currentView === "admin" || currentView === "user" || currentView === "feishu") {
-        ensureAuthUsersForCurrentView();
-        renderAdmin();
-      }
     }
 
     function switchView(view, options = {}) {

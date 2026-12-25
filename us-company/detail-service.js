@@ -1,7 +1,7 @@
 "use strict";
 
-const { readDetailPart } = require("../entry/detail-read-retry.js");
-const { projectCompanyEntryForPage } = require("../entry/entry-page-projection.js");
+const { readDetailPart } = require("../shared/detail-read-retry.js");
+const { projectCompanyEntryForPage } = require("../shared/entry-page-projection.js");
 const { Result } = require("../shared/result.js");
 const {
   buildUsCompanyProfile,

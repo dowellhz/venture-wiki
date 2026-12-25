@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { projectCompanyEntryForPage } = require("../entry/entry-page-projection.js");
+const { projectCompanyEntryForPage } = require("../shared/entry-page-projection.js");
 
 test("company page keeps evidence and fallback excerpts without changing the full record", () => {
   const sources = [
