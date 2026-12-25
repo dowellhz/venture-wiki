@@ -266,6 +266,7 @@ function createPostgresWikiStoreApi({
     writeLintState: lint.writeLintState,
     writeLintConfig: lint.writeLintConfig,
     readLintStatus: lint.readLintStatus,
+    searchExactWikiTitles: entries.searchExactWikiTitles,
     searchEntriesByText: entries.searchEntriesByText,
     recordEntryVersion: versions.recordEntryVersion,
     recordEntryVersionAndUpdatePointer: versions.recordEntryVersionAndUpdatePointer,

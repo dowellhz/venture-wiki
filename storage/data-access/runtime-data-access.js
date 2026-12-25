@@ -106,7 +106,7 @@ const SERVER_RUNTIME = Array.from(new Set([
   ...REPORT_REPAIR, ...JOB_CLEANUP, ...US_COMPANY_VERSION_RESTORE,
   "readClientState", "readClientStateCore", "readWikiDirectorySummary",
   "readWikiDirectoryCompanyRootPage", "readWikiDirectoryCompanyPage", "readWikiDirectoryPage",
-  "searchEntriesByText", "readEntriesByNames", "readCompanyEntryRefs", "readPersonStatusEntries",
+  "searchExactWikiTitles", "searchEntriesByText", "readEntriesByNames", "readCompanyEntryRefs", "readPersonStatusEntries",
   "readDraftById", "readDraftApprovalState", "readDraftApprovalContext",
   "readLatestCompanyDraftByTitle", "readDraftArchivalCandidates", "archiveDraftRecord",
   "writeDraftRecord", "rejectDraftRecord", "commitBlockedDraftQualityDecision",

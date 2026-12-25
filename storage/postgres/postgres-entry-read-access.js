@@ -19,6 +19,25 @@ function createPostgresEntryReadStore({
   });
   const searchEntriesByText = createEntryTextSearch({ query });
 
+  async function searchExactWikiTitles(searchQuery, { limit = 8 } = {}) {
+    const title = String(searchQuery || "").trim();
+    if (title.length < 2) return { entries: [], companies: [] };
+    const result = await query(`
+      SELECT resource_type, data
+      FROM wiki_search_documents
+      WHERE resource_type IN ('entry', 'us_company')
+        AND left(lower(title), 160) = left(lower($1::text), 160)
+        AND lower(title) = lower($1::text)
+      ORDER BY updated_at DESC NULLS LAST, resource_type, resource_id
+      LIMIT $2
+    `, [title, Math.max(1, Math.min(20, Number.parseInt(limit, 10) || 8))]);
+    const rows = result?.rows || [];
+    return {
+      entries: rows.filter(row => row.resource_type === "entry").map(row => row.data).filter(Boolean),
+      companies: rows.filter(row => row.resource_type === "us_company").map(row => row.data).filter(Boolean)
+    };
+  }
+
   async function readEntryById(entryId) {
     const id = String(entryId || "").trim();
     if (!id) return null;
@@ -229,6 +248,7 @@ function createPostgresEntryReadStore({
     readCompanySimilarityCorpusVersion,
     readPersonStatusEntries,
     readCompanyEntryRefs,
+    searchExactWikiTitles,
     searchEntriesByText
   };
 }

@@ -9,8 +9,9 @@ function createPostgresUsCompanyVersionStore({ query, now = () => new Date() } =
     if (!id) return [];
     const limit = Math.max(1, Math.min(100, Number(options.limit || 20)));
     const offset = Math.max(0, Number(options.offset || 0));
+    const content = options.metadataOnly === true ? "" : "snapshot, diff, ";
     const result = await query(`
-      SELECT id, company_id, version_no, snapshot, diff, reason, actor, source, created_at
+      SELECT id, company_id, version_no, ${content}reason, actor, source, created_at
       FROM wiki_us_company_versions
       WHERE company_id = $1
       ORDER BY version_no DESC NULLS LAST, created_at DESC NULLS LAST, id DESC

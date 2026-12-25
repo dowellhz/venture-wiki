@@ -88,7 +88,8 @@ test("background job starter records result failures, thrown failures and cancel
   assert.deepEqual(fixture.audited.map(({ type }) => type).sort(), ["job.cancelled", "job.failed", "job.failed"]);
 });
 
-test("background job starter retries terminal persistence without rerunning the task", async () => {
+test("background job starter retries terminal persistence without rerunning the task", { timeout: 5000 }, async () => {
+  const terminal = Promise.withResolvers();
   const fixture = createFixture();
   let persistenceAttempts = 0;
   let taskRuns = 0;
@@ -96,6 +97,7 @@ test("background job starter retries terminal persistence without rerunning the 
     if (!["completed", "failed", "cancelled"].includes(patch.status)) return;
     persistenceAttempts += 1;
     if (persistenceAttempts < 3) throw new Error("temporary postgres failure");
+    terminal.resolve();
   };
   const start = createBackgroundJobStarter(fixture.deps);
 
@@ -104,7 +106,8 @@ test("background job starter retries terminal persistence without rerunning the 
     return { ok: true, status: "draft", draftId: "draft_1" };
   });
 
-  await new Promise((resolve) => setTimeout(resolve, 240));
+  await terminal.promise;
+  await flush();
   assert.equal(taskRuns, 1);
   assert.equal(persistenceAttempts, 3);
   assert.equal(fixture.completedJobs.get("terminal-retry").status, "completed");

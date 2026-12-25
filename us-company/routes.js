@@ -134,8 +134,10 @@ function createUsCompanyRoutes({
     if (url.pathname === "/api/us-company/radar/draft") return pipelineDraftView.handle(res, url);
     if (isDetailPath(url.pathname)) {
       logApi(req.method, url.pathname);
-      const result = await usCompanyDetailService.readDetail(url.searchParams.get("id") || url.searchParams.get("companyId"));
-      const payload = url.searchParams.get("view") === "page" ? projectUsCompanyDetailForPage(result) : result;
+      const page = url.searchParams.get("view") === "page";
+      const companyId = url.searchParams.get("id") || url.searchParams.get("companyId");
+      const result = await usCompanyDetailService.readDetail(companyId, { page });
+      const payload = page ? projectUsCompanyDetailForPage(result) : result;
       await json(res, payload, resolveResultHttpStatus(result), {}, req.headers);
       return true;
     }
@@ -258,17 +260,18 @@ function createUsCompanyRoutes({
     return true;
   }
 
-  function directoryQuery(url) {
-    return {
-      page: url.searchParams.get("page"),
-      pageSize: url.searchParams.get("pageSize") || url.searchParams.get("limit"),
-      q: url.searchParams.get("q"),
-      filter: url.searchParams.get("filter"),
-      sort: url.searchParams.get("sort"),
-      category: url.searchParams.get("category")
-    };
-  }
   return { handle, usCompanyRadarAdminService, usCompanyDetailService, usCompanyDirectoryService };
+}
+
+function directoryQuery(url) {
+  return {
+    page: url.searchParams.get("page"),
+    pageSize: url.searchParams.get("pageSize") || url.searchParams.get("limit"),
+    q: url.searchParams.get("q"),
+    filter: url.searchParams.get("filter"),
+    sort: url.searchParams.get("sort"),
+    category: url.searchParams.get("category")
+  };
 }
 
 function createUsCompanyVersionReaders({ store, detailService }) {

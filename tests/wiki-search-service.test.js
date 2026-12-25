@@ -202,3 +202,46 @@ test("a rejected parallel embedding keeps text results and a cancelled preview s
   }
   assert.deepEqual(events, ["wiki.search.vector.failure", "wiki.search.text"]);
 });
+
+test("interactive exact titles show both directories before the slower search and preserve final ranking", async () => {
+  const order = [];
+  const entries = [{ id: "cn", title: "Orbit.example", type: "公司" }];
+  const companies = [{ id: "us", title: "Orbit.example" }];
+  const service = createWikiSearchService({
+    postgresWikiStore: {
+      searchExactWikiTitles: async () => { order.push("titles"); return { entries, companies }; },
+      searchEntriesByText: async () => { order.push("text"); return entries; },
+      searchUsCompanyRecords: async () => companies
+    }
+  });
+  const payload = { query: "orbit.example", limit: 8 };
+  const first = await service.searchWikiEntries(payload, {
+    onTextResults: rows => {
+      order.push("preview");
+      assert.deepEqual(rows.map(item => item.entryId || item.usCompanyId), ["cn", "us"]);
+    }
+  });
+  assert.deepEqual(order, ["titles", "preview", "text"]);
+  const second = await service.searchWikiEntries(payload);
+  assert.deepEqual(order, ["titles", "preview", "text", "text"]);
+  assert.deepEqual(first.results, second.results);
+});
+
+test("exact title failures and misses do not suppress regular text results", async () => {
+  for (const failure of [false, true]) {
+    const audit = [];
+    const service = createWikiSearchService({
+      appendAuditEvent: async kind => audit.push(kind),
+      postgresWikiStore: {
+        searchExactWikiTitles: async () => {
+          if (failure) throw new Error("offline");
+          return { entries: [], companies: [] };
+        },
+        searchEntriesByText: async () => [{ id: "id", title: "Orbit design", type: "公司" }]
+      }
+    });
+    const r = await service.searchWikiEntries({ query: "orbit" }, { onTextResults: () => assert.fail() });
+    assert.equal(r.results[0].entryId, "id");
+    assert.equal(audit.includes("wiki.search.title.failure"), failure);
+  }
+});

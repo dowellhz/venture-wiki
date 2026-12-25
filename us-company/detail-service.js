@@ -21,14 +21,14 @@ function createUsCompanyDetailService({
   sourceProcessingService = null,
   fundingDriftService = createFundingProjectionDriftService()
 } = {}) {
-  async function readDetail(companyId = "") {
+  async function readDetail(companyId = "", { page = false } = {}) {
     const id = String(companyId || "").trim();
     if (!id) return Result.fail("company id required", { status: 400 });
     if (!usCompanyStore?.readUsCompanyById) return Result.fail("US company store required", { status: 503 });
     const company = await readDetailPart(() => usCompanyStore.readUsCompanyById(id));
     if (!company) return Result.fail("US company not found", { status: 404 });
     const [{ fundingBundle, versions, sourceProcessing, referenceCode }, sources] = await Promise.all([
-      readCompanyMetadata(company),
+      readCompanyMetadata(company, page),
       readDetailPart(() => usCompanyStore.readUsCompanySources?.(company.id) ?? [])
     ]);
     const companyWithFunding = fundingBundle ? {
@@ -51,11 +51,11 @@ function createUsCompanyDetailService({
     };
   }
 
-  async function readCompanyMetadata(company) {
+  async function readCompanyMetadata(company, page) {
     // Funding already issues three concurrent reads. Leave one default pool slot for sources.
     const fundingBundle = await readDetailPart(() => usCompanyStore.readUsCompanyFundingBundle?.(company.id) ?? null);
     const [versions, sourceProcessing, referenceCode] = await Promise.all([
-      readDetailPart(() => usCompanyStore.readUsCompanyVersions?.(company.id, { limit: 20 }) ?? []),
+      readDetailPart(() => usCompanyStore.readUsCompanyVersions?.(company.id, { limit: 20, metadataOnly: page }) ?? []),
       sourceProcessingService?.listAttempts?.({ ownerType: "us_company", ownerId: company.id }) ?? Result.ok({ attempts: [] }),
       buildReferenceCode(usCompanyStore, company)
     ]);

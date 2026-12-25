@@ -322,6 +322,7 @@ test("US company detail never falls back to reading the corpus if reference look
 
 test("US detail page projects only its response, preserving core sections, evidence and the full API", async () => {
   const results = [];
+  const versionOptions = [];
   const company = {
     id: "us_example", title: "Example", type: "US公司",
     enrichmentModelExecution: { steps: ["debug"] },
@@ -334,7 +335,10 @@ test("US detail page projects only its response, preserving core sections, evide
       readUsCompanyById: async id => id === company.id ? company : null,
       readUsCompanyReferenceCode: async () => "US007",
       readUsCompanySources: async () => [{ id: "s1", title: "Source", url: "https://example.org" }],
-      readUsCompanyVersions: async () => [{ id: "v1", snapshot: { body: "past" }, diff: ["diff"] }]
+      readUsCompanyVersions: async (_id, options) => {
+        versionOptions.push(options);
+        return [{ id: "v1", reason: "published", snapshot: { body: "past" }, diff: ["diff"] }];
+      }
     }
   });
   const headers = { "accept-encoding": "gzip" };
@@ -350,7 +354,8 @@ test("US detail page projects only its response, preserving core sections, evide
   assert.deepEqual(page.payload.entry.sections, full.payload.entry.sections);
   assert.deepEqual(page.payload.entry.fieldEvidence, full.payload.entry.fieldEvidence);
   assert.deepEqual(page.payload.sources, full.payload.sources);
-  assert.deepEqual(page.payload.versions, [{ id: "v1" }]);
+  assert.deepEqual(versionOptions, [{ limit: 20, metadataOnly: true }, { limit: 20, metadataOnly: false }]);
+  assert.deepEqual(page.payload.versions, [{ id: "v1", reason: "published" }]);
   assert.equal(full.payload.versions[0].snapshot.body, "past");
   assert.deepEqual(full.payload.entry.enrichmentModelExecution, company.enrichmentModelExecution);
   assert.deepEqual(full.payload.entry.translationProvenance, company.translationProvenance);

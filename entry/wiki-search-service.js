@@ -31,6 +31,11 @@ function createWikiSearchService({
     // rejection immediately, even if the text lookup fails before we join it.
     const embedding = useVector && context.onTextResults && postgresWikiStore?.searchEntriesByText
       ? embed().then(Result.ok, Result.fail) : null;
+    // The indexed title lookup can return a clickable result before either text scan.
+    const preview = context.onTextResults && postgresWikiStore?.searchExactWikiTitles
+      ? await measure("titles", () => readTitlePreview(query, limit)) : [];
+    if (context.isCancelled?.()) return Result.fail("Search cancelled");
+    if (preview.length) context.onTextResults(preview);
     const [textState, usResults] = await Promise.all([
       measure("entries", () => readTextSearchState(query, limit)),
       measure("overseas", () => readUsCompanySearchResults(query, limit))
@@ -44,7 +49,7 @@ function createWikiSearchService({
       { method: "us-text", items: usResults }
     ];
     if (useVector) {
-      if (context.onTextResults && (textResults.length || usResults.length)) {
+      if (!preview.length && context.onTextResults && (textResults.length || usResults.length)) {
         context.onTextResults(fuseWikiSearchRankings(textRankings, { query, limit }));
       }
       try {
@@ -112,6 +117,19 @@ function createWikiSearchService({
       channels: activeSearchChannels(textRankings)
     });
     return Result.ok({ query, mode: "text", results });
+  }
+
+  async function readTitlePreview(query, limit) {
+    try {
+      const { entries, companies } = await postgresWikiStore.searchExactWikiTitles(query, { limit });
+      return fuseWikiSearchRankings([
+        { method: "text", items: fallbackEntrySearch({ entries }, query, limit) },
+        { method: "us-text", items: fallbackUsCompanySearch(companies, query, limit) }
+      ], { query, limit });
+    } catch (error) {
+      await audit.record("wiki.search.title.failure", { actor: "左侧搜索", code: error.code || error.name });
+      return [];
+    }
   }
 
   async function readTextSearchState(query, limit) {

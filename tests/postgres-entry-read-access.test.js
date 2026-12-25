@@ -263,3 +263,22 @@ test("vector search resolves names and aliases from the search projection only",
   } });
   assert.deepEqual(await store.readEntriesByNames(["Acme", "Acme"], { projection: "search" }), [{ id: "a", title: "Acme" }]);
 });
+
+test("exact preview uses a bounded index key, rechecks the full title and separates both directories", async () => {
+  let calls = 0;
+  const store = createPostgresEntryReadStore({ query: async (sql, params) => {
+    calls++;
+    assert.match(sql, /left\(lower\(title\), 160\)/);
+    assert.match(sql, /lower\(title\) = lower\(\$1::text\)/);
+    assert.doesNotMatch(sql, /ilike|search_text/i);
+    assert.deepEqual(params, ["100%_Match", 20]);
+    return { rows: [
+      { resource_type: "entry", data: { id: "a" } },
+      { resource_type: "us_company", data: { id: "b" } }
+    ] };
+  } });
+  assert.deepEqual(await store.searchExactWikiTitles(" "), { entries: [], companies: [] });
+  assert.deepEqual(await store.searchExactWikiTitles(" 100%_Match ", { limit: 30 }),
+    { entries: [{ id: "a" }], companies: [{ id: "b" }] });
+  assert.equal(calls, 1);
+});

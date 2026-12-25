@@ -46,7 +46,7 @@ test("postgres state reader exposes dedicated US company refs separately from cl
   assert.equal(queries.some((sql) => /SELECT[^]*entry\.data[^]*FROM wiki_entries/i.test(sql)), false);
   assert.equal(queries.find((sql) => sql.includes("FROM wiki_us_companies")).includes(", data"), false);
   const draftQuery = queries.find((sql) => sql.includes("FROM wiki_drafts"));
-  assert.match(draftQuery, /data #> '\{\}' AS data\s+FROM wiki_drafts\s+OFFSET 0/);
+  assert.match(draftQuery, /data #> '\{\}' AS data\s+FROM wiki_drafts\s+WHERE [(]data->>'lifecycleStatus'[)] IS DISTINCT FROM '已归档'\s+ORDER BY created_at NULLS LAST, id\s+OFFSET 0/);
   assert.match(draftQuery, /ORDER BY created_at NULLS LAST, id/);
   assert.match(draftQuery, /data #> '\{quality,status\}'/);
   assert.match(draftQuery, /'qualityProfile', data->'qualityProfile'/);
@@ -136,6 +136,9 @@ test("postgres client state hides superseded drafts while full state retains the
   assert.doesNotMatch(draftQueries[0], /supersession/u);
   assert.match(draftQueries[1], /researchPlan,supersession,status/u);
   assert.match(draftQueries[2], /researchPlan,supersession,status/u);
+  assert.match(draftQueries[2], /WHERE [(]data->>'lifecycleStatus'[)] IS DISTINCT FROM '已归档'/u);
+  assert.doesNotMatch(draftQueries[0], /IS DISTINCT FROM '已归档'/u);
+  assert.doesNotMatch(draftQueries[1], /IS DISTINCT FROM '已归档'/u);
 });
 
 test("postgres full-state compatibility export reads auth from its dedicated owner", async () => {

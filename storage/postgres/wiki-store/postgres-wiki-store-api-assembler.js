@@ -41,6 +41,7 @@ function assemblePostgresWikiStoreApi(d) {
       readCompanySimilarityCorpusVersion: d.entryReadStore.readCompanySimilarityCorpusVersion,
       readPersonStatusEntries: d.entryReadStore.readPersonStatusEntries,
       readCompanyEntryRefs: d.readCompanyEntryRefs,
+      searchExactWikiTitles: d.entryReadStore.searchExactWikiTitles,
       searchEntriesByText: d.searchEntriesByText
     },
     sources: { writeSourceVectorIndexState: d.writeSourceVectorIndexState, readSourcesByIds: d.readSourcesByIds, readSourceById: d.readSourceById, writeSourceRecord: d.writeSourceRecord, countEntriesBySourceId: d.countEntriesBySourceId, readSourceIdsLinkedToEntriesOrDrafts: d.readSourceIdsLinkedToEntriesOrDrafts },
