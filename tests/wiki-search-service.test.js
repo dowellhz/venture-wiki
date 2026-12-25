@@ -47,8 +47,16 @@ test("wiki vector search hydrates entries sources deduplicates rows and records 
     appendAuditEvent: async (type, detail) => audits.push({ type, detail }),
     postgresWikiStore: {
       searchEntriesByText: async () => [],
-      readEntriesByNames: async () => [{ id: "e1", title: "Acme", type: "公司", aliases: ["Acme AI"], summary: "entry" }],
-      readSourcesByIds: async () => [{ id: "s2", title: "Source two" }]
+      readEntriesByNames: async (names, options) => {
+        assert.deepEqual(names, ["Acme", "Acme AI"]);
+        assert.deepEqual(options, { projection: "search" });
+        return [{ id: "e1", title: "Acme", type: "公司", aliases: ["Acme AI"], summary: "entry" }];
+      },
+      readSourcesByIds: async (ids, options) => {
+        assert.deepEqual(ids, ["s2"]);
+        assert.deepEqual(options, { projection: "title" });
+        return [{ id: "s2", title: "Source two" }];
+      }
     },
     embeddingService: { embedTexts: () => assert.fail("use captured identity"),
       embedTextsWithIdentity: async () => ({ vectors: [[0.1, 0.2]],
@@ -165,4 +173,32 @@ test("wiki search uses bounded US search instead of hydrating the entire oversea
   const result = await service.searchWikiEntries({ query: "Quantum AI", limit: 5 });
   assert.deepEqual(calls, [{ query: "Quantum AI", options: { limit: 5 } }]);
   assert.equal(result.results[0].usCompanyId, "us-test");
+});
+
+test("a rejected parallel embedding keeps text results and a cancelled preview skips vector search", async () => {
+  const events = [];
+  for (const cancel of [false, true]) {
+    let cancelled = false;
+    const service = createWikiSearchService({
+      appendAuditEvent: async type => events.push(type),
+      postgresWikiStore: {
+        searchEntriesByText: async () => [{ id: "cn", title: "Acme", type: "公司" }]
+      },
+      embeddingService: { embedTexts: async () => {
+        if (!cancel) throw new Error("unavailable");
+        return [[1]];
+      } },
+      vectorStore: { isEnabled: () => true, search: async () => assert.fail("no vector request expected") }
+    });
+    const result = await service.searchWikiEntries({ query: "Acme" }, {
+      onTextResults: rows => { assert.equal(rows[0].entryId, "cn"); cancelled = cancel; },
+      isCancelled: () => cancelled
+    });
+    if (cancel) assert.equal(result.ok, false);
+    else {
+      assert.equal(result.mode, "text");
+      assert.equal(result.results[0].entryId, "cn");
+    }
+  }
+  assert.deepEqual(events, ["wiki.search.vector.failure", "wiki.search.text"]);
 });

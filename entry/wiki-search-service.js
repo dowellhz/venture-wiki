@@ -13,13 +13,27 @@ function createWikiSearchService({
   embeddingService
 } = {}) {
   const audit = createAuditRecorder(appendAuditEvent);
-  async function searchWikiEntries(payload = {}) {
+  async function searchWikiEntries(payload = {}, context = {}) {
     const query = String(payload.query || "").trim();
     const limit = Math.min(20, Math.max(1, Number(payload.limit || 8)));
     if (query.length < 2) return Result.ok({ query, mode: "empty", results: [] });
+    const measure = async (stage, task) => {
+      const start = performance.now();
+      try {
+        return await task();
+      } finally {
+        context.onTiming?.(stage, Math.round(performance.now() - start));
+      }
+    };
+    const useVector = vectorStore?.isEnabled?.() && embeddingService?.embedTexts;
+    const embed = () => measure("embedding", () => embedWithIdentity(embeddingService, [query]));
+    // For interactive searches overlap the remote call with text retrieval. Handle
+    // rejection immediately, even if the text lookup fails before we join it.
+    const embedding = useVector && context.onTextResults && postgresWikiStore?.searchEntriesByText
+      ? embed().then(Result.ok, Result.fail) : null;
     const [textState, usResults] = await Promise.all([
-      readTextSearchState(query, limit),
-      readUsCompanySearchResults(query, limit)
+      measure("entries", () => readTextSearchState(query, limit)),
+      measure("overseas", () => readUsCompanySearchResults(query, limit))
     ]);
     if (!textState.ok && !usResults.length) {
       return Result.fail(textState.error, { query, mode: "unavailable", results: [] });
@@ -29,12 +43,22 @@ function createWikiSearchService({
       { method: "text", items: textResults },
       { method: "us-text", items: usResults }
     ];
-    if (vectorStore?.isEnabled?.() && embeddingService?.embedTexts) {
+    if (useVector) {
+      if (context.onTextResults && (textResults.length || usResults.length)) {
+        context.onTextResults(fuseWikiSearchRankings(textRankings, { query, limit }));
+      }
       try {
-        const generated = await embedWithIdentity(embeddingService, [query]);
+        const prepared = embedding ? await embedding : null;
+        if (prepared?.ok === false) throw new Error(prepared.error);
+        if (context.isCancelled?.()) return Result.fail("Search cancelled");
+        const generated = prepared ? prepared.getValue() : await embed();
         const [queryEmbedding] = generated.vectors;
-        const rows = await vectorStore.search({ companyName: "", sourceIds: [], queryEmbedding, embeddingModel: embeddingIdentityKey(generated.identity), limit: Math.max(limit * 4, 16) });
-        const state = await readVectorSearchState(rows || []);
+        const rows = await measure("vector", () => vectorStore.search({
+          companyName: "", sourceIds: [], queryEmbedding,
+          embeddingModel: embeddingIdentityKey(generated.identity), limit: Math.max(limit * 4, 16)
+        }));
+        if (context.isCancelled?.()) return Result.fail("Search cancelled");
+        const state = await measure("hydrate", () => readVectorSearchState(rows || []));
         const byKey = new Map();
         for (const row of rows || []) {
           const entry = findEntryForVectorRow(row, state);
@@ -116,13 +140,13 @@ function createWikiSearchService({
     const safeRows = Array.isArray(rows) ? rows : [];
     if (!safeRows.length) return { entries: [], sources: [] };
     const companyNames = Array.from(new Set(safeRows.map((row) => String(row.company_name || "").trim()).filter(Boolean)));
-    const sourceIds = Array.from(new Set(safeRows.map((row) => String(row.source_id || "").trim()).filter(Boolean)));
+    const sourceIds = Array.from(new Set(safeRows.filter((row) => !row.metadata?.sourceTitle).map((row) => String(row.source_id || "").trim()).filter(Boolean)));
     const canReadEntries = Boolean(postgresWikiStore?.readEntriesByNames);
     const canReadSources = Boolean(postgresWikiStore?.readSourcesByIds);
     if (canReadEntries || canReadSources) {
       const [entries, sources] = await Promise.all([
-        canReadEntries && companyNames.length ? postgresWikiStore.readEntriesByNames(companyNames) : [],
-        canReadSources && sourceIds.length ? postgresWikiStore.readSourcesByIds(sourceIds) : []
+        canReadEntries && companyNames.length ? postgresWikiStore.readEntriesByNames(companyNames, { projection: "search" }) : [],
+        canReadSources && sourceIds.length ? postgresWikiStore.readSourcesByIds(sourceIds, { projection: "title" }) : []
       ]);
       return { entries, sources };
     }

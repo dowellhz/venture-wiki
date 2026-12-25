@@ -98,6 +98,7 @@ const SERVER_RUNTIME = Array.from(new Set([
   ...LIFECYCLE, ...AUDIT, ...JOBS, ...CHECKPOINTS,
   // These bounded readers prevent interactive requests from falling back to full records or audit logs.
   "readUsCompanyDirectoryPage", "readUsCompanyDirectoryRecords", "searchUsCompanyRecords",
+  "readUsCompanyReferenceCode", "listUsCompanyVersions", "listEntryVersions", "getEntryVersion",
   "readTokenUsageGrandTotals", "readTokenUsagePeriodAggregates", "readTokenUsagePeriodCoverage",
   ...AUDIT_QUERY.filter((method) => method !== "readState"),
   ...FUNDING_REPAIR, ...CONTENT_RELATION_CANARY, ...RECOMMENDATION_CANARY,

@@ -78,8 +78,8 @@
       `;
     }
 
-    function loadingShell(entry) {
-      return `<section class="entry-relation-section" id="entry-relations" data-entry-id="${escapeHtml(entry?.id || "")}" aria-busy="true" hidden></section>`;
+    function loadingShell(entry, id = "entry-relations") {
+      return `<section class="entry-relation-section" id="${id}" data-entry-id="${escapeHtml(entry?.id || "")}" aria-busy="true" hidden></section>`;
     }
 
     function renderRecommendations(entry, {
@@ -91,7 +91,10 @@
       if (!entry?.id) return "";
       if (status === "error") return shell(entry, `推荐阅读加载失败：${error?.message || "未知错误"}`, "error")
         .replaceAll("entry-relations", "entry-recommendations");
-      if (status === "loading" || status === "idle" || !group?.items?.length) return "";
+      if (status === "loading" || status === "idle") {
+        return entry.type === "公司" ? loadingShell(entry, "entry-recommendations") : "";
+      }
+      if (!group?.items?.length) return "";
       return `
         <section class="wiki-section entry-relation-section" id="entry-recommendations" data-entry-id="${escapeHtml(entry.id)}">
           <div class="section-title-row">

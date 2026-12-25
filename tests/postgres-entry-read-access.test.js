@@ -251,3 +251,15 @@ test("entry alias hydration selects IDs from search projections before reading f
   assert.match(calls[0].sql, /FROM wiki_search_documents/);
   assert.match(calls[0].sql, /JOIN wiki_entries entry ON entry.id = matches.resource_id/);
 });
+
+test("vector search resolves names and aliases from the search projection only", async () => {
+  const store = createPostgresEntryReadStore({ query: async (sql, params) => {
+    assert.match(sql, /SELECT data FROM matches/);
+    assert.match(sql, /wiki_search_documents/);
+    assert.match(sql, /aliases/);
+    assert.doesNotMatch(sql, /wiki_entries/);
+    assert.deepEqual(params, [["Acme"]]);
+    return { rows: [{ data: { id: "a", title: "Acme" } }] };
+  } });
+  assert.deepEqual(await store.readEntriesByNames(["Acme", "Acme"], { projection: "search" }), [{ id: "a", title: "Acme" }]);
+});

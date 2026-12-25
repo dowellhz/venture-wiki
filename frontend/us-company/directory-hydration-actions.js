@@ -11,18 +11,20 @@
     renderUsCompanyDirectoryPreservingDetailScroll = () => {}
   } = {}) {
     async function hydrateIfNeeded(renderState = usCompanyRadarViewModel?.getRenderState?.() || {}) {
-      if (!apiBase || !apiClient) return;
+      if (!apiBase || !apiClient || renderState.selectedCompanyId) return;
       const request = buildDirectoryRequest(renderState);
       if (!usCompanyRadarViewModel?.shouldHydrateDirectory?.({
         currentView: getCurrentView(),
         apiBase,
         resourceKey: request.key
       })) return;
-      usCompanyRadarViewModel.beginDirectoryHydration?.(request.key);
+      const signal = usCompanyRadarViewModel.beginDirectoryHydration?.(request.key);
       try {
-        const payload = await apiClient.requestJson(request.path);
+        const payload = await apiClient.requestJson(request.path, { signal });
+        if (signal?.aborted) return;
         usCompanyRadarViewModel.applyHydratedDirectory?.(payload, request.key);
       } catch (error) {
+        if (signal?.aborted) return;
         usCompanyRadarViewModel.failDirectoryHydration?.(error, request.key);
       }
       if (getCurrentView() === "us") renderUsCompanyDirectoryPreservingDetailScroll();

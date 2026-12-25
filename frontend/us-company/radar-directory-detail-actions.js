@@ -15,22 +15,38 @@
     confirmUser = (message) => windowRef.confirm?.(message),
     alertUser = (message) => windowRef.alert?.(message)
   } = {}) {
-    async function refreshSelectedUsCompanyDetail() {
-      const currentState = usCompanyRadarViewModel.getRenderState();
-      const id = String(currentState.selectedCompanyId || "").trim();
-      if (!id || currentState.selectedCompanyLoading || !currentState.selectedCompanyDetail?.company) return false;
+    async function readSelectedDetail(id, { refresh = false, sync = false } = {}) {
+      const signal = usCompanyRadarViewModel.beginDetailRead?.();
+      const current = () => {
+        const selected = usCompanyRadarViewModel.getRenderState().selectedCompanyId;
+        return !signal?.aborted && (selected === undefined || selected === id);
+      };
       try {
-        const payload = await apiClient.requestJson(`/api/us-company/detail?id=${encodeURIComponent(id)}`);
+        const payload = await apiClient.requestJson(
+          `/api/us-company/detail?id=${encodeURIComponent(id)}&view=page`, { signal }
+        );
+        if (!current()) return false;
         if (!payload?.ok) throw new Error(payload?.error || "US 公司详情加载失败");
-        const latestState = usCompanyRadarViewModel.getRenderState();
-        if (latestState.selectedCompanyId && latestState.selectedCompanyId !== id) return false;
         mergeUsCompanyDetailPayload(payload);
-        usCompanyRadarViewModel.applyCompanyDetail?.(payload);
+        usCompanyRadarViewModel.applyCompanyDetail(payload);
+        if (sync) syncUrlState();
+        if (!refresh) renderUsCompanyDirectory();
         return true;
       } catch (error) {
-        usCompanyRadarViewModel.failCompanyDetail?.(error);
+        if (!current()) return false;
+        if (!refresh) {
+          usCompanyRadarViewModel.failCompanyDetail(error);
+          renderUsCompanyDirectory();
+        } else usCompanyRadarViewModel.failAction?.(error);
         return false;
       }
+    }
+
+    async function refreshSelectedUsCompanyDetail() {
+      const state = usCompanyRadarViewModel.getRenderState();
+      const id = String(state.selectedCompanyId || "").trim();
+      if (!id || state.selectedCompanyLoading || !state.selectedCompanyDetail?.company) return false;
+      return readSelectedDetail(id, { refresh: true });
     }
 
     function renderUsCompanyDirectoryPreservingDetailScroll() {
@@ -64,21 +80,18 @@
         if (options.syncUrl !== false) syncUrlState();
         return;
       }
-      usCompanyRadarViewModel.beginCompanyDetail(id, { loadingCompanyTitle: options.loadingCompanyTitle || "" });
+      const state = usCompanyRadarViewModel.beginCompanyDetail(id, {
+        loadingCompanyTitle: options.loadingCompanyTitle || "",
+        ...(options.force ? { force: true } : {})
+      });
       if (options.syncUrl !== false) syncUrlState();
-      renderUsCompanyDirectory();
-      try {
-        const payload = await apiClient.requestJson(`/api/us-company/detail?id=${encodeURIComponent(id)}`);
-        if (!payload?.ok) throw new Error(payload?.error || "US 公司详情加载失败");
-        const latestState = usCompanyRadarViewModel.getRenderState();
-        if (latestState.selectedCompanyId && latestState.selectedCompanyId !== id) return;
-        mergeUsCompanyDetailPayload(payload);
-        usCompanyRadarViewModel.applyCompanyDetail(payload);
-        if (options.syncUrl !== false) syncUrlState();
-      } catch (error) {
-        usCompanyRadarViewModel.failCompanyDetail(error);
+      if (state?.selectedCompanyDetail?.company) {
+        mergeUsCompanyDetailPayload(state.selectedCompanyDetail);
+        renderUsCompanyDirectory();
+        return;
       }
       renderUsCompanyDirectory();
+      await readSelectedDetail(id, { sync: options.syncUrl !== false });
     }
 
     function closeUsCompanyDetail(options = {}) {
@@ -101,8 +114,10 @@
         const payload = await apiClient.postJson("/api/us-company/delete", { companyId: id, actor: "当前用户" });
         if (!payload?.ok) throw new Error(payload?.error || "删除失败");
         usCompanyRadarViewModel.applyActionStatus(payload, payload.message || "已删除 US 公司");
-        usCompanyRadarViewModel.clearCompanyDetail();
-        syncUrlState();
+        if (usCompanyRadarViewModel.getRenderState().selectedCompanyId === id) {
+          usCompanyRadarViewModel.clearCompanyDetail();
+          syncUrlState();
+        }
         await hydrateAuditEvents();
       } catch (error) {
         usCompanyRadarViewModel.failAction(error);
@@ -129,10 +144,10 @@
         });
         if (!payload?.ok) throw new Error(payload?.error || "补充来源失败");
         usCompanyRadarViewModel.applyActionStatus(payload, payload.message || "来源处理完成");
-        if (payload.detail?.company) {
+        if (payload.detail?.company && usCompanyRadarViewModel.getRenderState().selectedCompanyId === id) {
           mergeUsCompanyDetailPayload(payload.detail);
           usCompanyRadarViewModel.applyCompanyDetail?.(payload.detail);
-        } else {
+        } else if (!payload.detail?.company) {
           alertUser(payload.message || "没有可写入的来源");
         }
         await hydrateAuditEvents();

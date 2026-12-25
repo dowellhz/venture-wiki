@@ -12,6 +12,7 @@
       getSelectedUsCompanyId = () => "",
       renderEntryDetail = () => {},
       documentRef = global.document,
+      appendSimilarityReferences = global.WikiEntrySourceSimilarityReferenceDecorator?.appendSimilarityReferences,
       logger = global.console,
       viewModel = global.WikiEntryRelationViewModel?.create?.(),
       view = global.WikiEntryRelationView?.create?.({
@@ -108,7 +109,10 @@
         resources.reject(key, error, { requestId: request.requestId, source: "content-relations" });
         logger?.warn?.("内容关系加载失败", error);
       }
-      replaceRenderedRelations(options.entry);
+      const entry = options.entry;
+      if (isWikiCompany(entry) && !isCurrentEntry(id)) return;
+      const replaced = replaceSection(entry, "#entry-relations", () => renderRelations(entry, resources.get(key).status));
+      if (replaced && isWikiCompany(entry)) return;
       if (isCurrentEntry(id)) renderEntryDetail();
     }
 
@@ -133,7 +137,12 @@
         resources.reject(key, error, { requestId: request.requestId, source: "company-similarity" });
         logger?.warn?.("相似公司加载失败", error);
       }
-      if (isCurrentEntry(id)) renderEntryDetail();
+      if (!isCurrentEntry(id)) return;
+      if (isWikiCompany(entry) && replaceSection(entry, "#similar-companies", renderSimilarCompanies)) {
+        appendSimilarityReferences?.(entry, { documentRef, getSimilarityReferences, escapeHtml: deps.escapeHtml });
+        return;
+      }
+      renderEntryDetail();
     }
 
     async function hydrateRecommendations(entry = {}, options = {}) {
@@ -154,7 +163,9 @@
         resources.reject(key, error, { requestId: request.requestId, source: "content-recommendations" });
         logger?.warn?.("推荐阅读加载失败", error);
       }
-      if (isCurrentEntry(id)) renderEntryDetail();
+      if (!isCurrentEntry(id)) return;
+      if (isWikiCompany(entry) && replaceSection(entry, "#entry-recommendations", renderRecommendations)) return;
+      renderEntryDetail();
     }
 
     function refresh(entry = {}) {
@@ -175,13 +186,17 @@
       return false;
     }
 
-    function replaceRenderedRelations(entry = {}) {
+    function replaceSection(entry, selector, renderSection) {
       const id = String(entry?.id || "").trim();
-      const section = documentRef?.querySelector?.("#entry-relations");
+      const section = documentRef?.querySelector?.(selector);
       if (!id || !section || String(section.dataset?.entryId || "") !== id) return false;
-      const resource = resources.get(resourceKey(entry));
-      section.outerHTML = renderRelations(entry, resource.status);
+      section.outerHTML = renderSection(entry);
       return true;
+    }
+
+    function getSimilarityReferences(entry = {}) {
+      const data = resources.get(similarityResourceKey(entry)).data;
+      return Array.isArray(data?.references) ? data.references : [];
     }
 
     return {
@@ -190,10 +205,7 @@
       hydrateSimilarity,
       refresh,
       renderEntryRelations,
-      getSimilarityReferences: (entry = {}) => {
-        const data = resources.get(similarityResourceKey(entry)).data;
-        return Array.isArray(data?.references) ? data.references : [];
-      },
+      getSimilarityReferences,
       getResource: (entryId, refType = "wiki_entry") => resources.get(`${refType}:${entryId}`)
     };
   }
@@ -206,6 +218,10 @@
 
   function supportsCompanySimilarity(entry = {}) {
     return entry.type === "公司" || entry.type === "US公司";
+  }
+
+  function isWikiCompany(entry) {
+    return entry?.type === "公司" && relationRefType(entry) === "wiki_entry";
   }
 
   function resourceKey(entry = {}) {

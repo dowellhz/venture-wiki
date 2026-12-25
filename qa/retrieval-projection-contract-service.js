@@ -89,7 +89,7 @@ function createRetrievalProjectionContractRuntime({ context = {}, capability = {
     deleteUnreferencedSources: (message = {}) => invoke(
       searchIndex, "deleteSourcesIfUnreferenced", [message.sourceIds]
     ),
-    searchWiki: (message) => invoke(wikiSearch, "searchWikiEntries", [message]),
+    searchWiki: (message, context) => invoke(wikiSearch, "searchWikiEntries", context ? [message, context] : [message]),
     findSimilarity: (message = {}) => invoke(
       selectSimilarity(message.refType, companySimilarity, usCompanySimilarity),
       "findSimilarCompanies",

@@ -40,23 +40,25 @@ function createCompanyEvidenceService({
     if (entry?.type !== "公司") return [];
     const sourceTexts = normalizeSourceTexts(sources);
     const fields = collectCompanyFields(entry).slice(0, maxFields);
-    return fields.map((field) => {
-      const evidence = rankEvidenceByTrust(
-        findFieldEvidence(field, sourceTexts)
-      ).slice(0, maxSourcesPerField);
-      const conflicts = detectFieldConflicts(field, evidence);
-      const status = classifyEvidenceStatus(field, evidence, conflicts);
-      return {
-        fieldKey: field.key,
-        fieldLabel: field.label,
-        valuePreview: previewText(field.value, 180),
-        status,
-        confidence: evidenceConfidence(status, evidence, conflicts),
-        reasons: evidenceReasons(status, evidence, conflicts),
-        sources: evidence,
-        conflicts
-      };
-    });
+    return fields.map((field) => evaluateField(field, sourceTexts));
+  }
+
+  function evaluateField(field, sourceTexts) {
+    const evidence = rankEvidenceByTrust(
+      findFieldEvidence(field, sourceTexts)
+    ).slice(0, maxSourcesPerField);
+    const conflicts = detectFieldConflicts(field, evidence);
+    const status = classifyEvidenceStatus(field, evidence, conflicts);
+    return {
+      fieldKey: field.key,
+      fieldLabel: field.label,
+      valuePreview: previewText(field.value, 180),
+      status,
+      confidence: evidenceConfidence(status, evidence, conflicts),
+      reasons: evidenceReasons(status, evidence, conflicts),
+      sources: evidence,
+      conflicts
+    };
   }
 
   function summarizeFieldEvidence(fieldEvidence = []) {
@@ -75,7 +77,9 @@ function createCompanyEvidenceService({
     const existing = Array.isArray(entry.fieldEvidence) ? entry.fieldEvidence : [];
     const index = existing.findIndex((item) => item?.fieldLabel === "公司名称" && item.status === "weak");
     if (entry?.type !== "公司" || index < 0) return existing;
-    const refreshed = buildFieldEvidence(entry, sources).find((item) => item.fieldLabel === "公司名称");
+    const nameField = collectCompanyFields(entry).slice(0, maxFields).find((field) => field.label === "公司名称");
+    if (!nameField) return existing;
+    const refreshed = evaluateField(nameField, normalizeSourceTexts(sources));
     if (!refreshed?.sources?.length) return existing;
     return existing.map((item, itemIndex) => itemIndex === index ? refreshed : item);
   }

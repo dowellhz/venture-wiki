@@ -1,3 +1,4 @@
+const { projectCompanyEntryForPage } = require("../entry/entry-page-projection.js");
 const { Result } = require("../shared/result.js");
 const { createEntryPdfService } = require("../report/entry-pdf-service.js");
 const { selectFinalReportBody } = require("../shared/markdown-report-normalization-service.js");
@@ -48,9 +49,13 @@ function createEntryReadRoutes({
     return true;
   }
 
-  async function handleEntryDetail(_req, res, url) {
+  async function handleEntryDetail(req, res, url) {
     const result = await readEntryDetailPayload(url.searchParams.get("entryId"));
-    await writeJsonResult({ json, res, result });
+    const compressionHeaders = result.entry?.type === "公司" ? req.headers : undefined;
+    const response = result.ok && result.entry?.type === "公司" && url.searchParams.get("view") === "page"
+      ? { ...result, entry: projectCompanyEntryForPage(result.entry) }
+      : result;
+    await json(res, response, resolveResultHttpStatus(result), {}, compressionHeaders);
     return true;
   }
 
@@ -169,15 +174,7 @@ function createEntryReadRoutes({
     if (isPostgresEntryStoreEnabled(postgresWikiStore)) {
       const entry = await postgresWikiStore.readEntryById(id);
       if (!entry) return Result.fail("Entry not found", { status: 404 });
-      const sources = await postgresWikiStore.readSourcesByIds(entry.sourceIds || []);
-      const sourceProcessing = await sourceProcessingService.listAttempts({ ownerType: "entry", ownerId: id });
-      const qualityDecision = await readQualityDecision("entry", id);
-      return Result.ok({
-        entry: refreshCompanyNameEvidence(entry, sources),
-        sources,
-        sourceProcessingAttempts: attachEvidenceFieldMappings(sourceProcessing.attempts, entry.fieldEvidence),
-        qualityDecision
-      });
+      return assembleEntryDetail(id, entry, postgresWikiStore.readSourcesByIds(entry.sourceIds || []));
     }
     if (typeof readEntryPdfBundle === "function") {
       const bundle = await readEntryPdfBundle(id);
@@ -186,16 +183,23 @@ function createEntryReadRoutes({
       const sources = Array.isArray(bundle.state?.sources)
         ? bundle.state.sources.filter((source) => !sourceIds.size || sourceIds.has(source.id))
         : [];
-      const sourceProcessing = await sourceProcessingService.listAttempts({ ownerType: "entry", ownerId: id });
-      const qualityDecision = await readQualityDecision("entry", id);
-      return Result.ok({
-        entry: refreshCompanyNameEvidence(bundle.entry, sources),
-        sources,
-        sourceProcessingAttempts: attachEvidenceFieldMappings(sourceProcessing.attempts, bundle.entry.fieldEvidence),
-        qualityDecision
-      });
+      return assembleEntryDetail(id, bundle.entry, sources);
     }
     return Result.fail("Entry repository not enabled", { status: 503 });
+  }
+
+  async function assembleEntryDetail(id, entry, sourcesOrPromise) {
+    const [sources, sourceProcessing, qualityDecision] = await Promise.all([
+      sourcesOrPromise,
+      sourceProcessingService.listAttempts({ ownerType: "entry", ownerId: id }),
+      readQualityDecision("entry", id)
+    ]);
+    return Result.ok({
+      entry: refreshCompanyNameEvidence(entry, sources),
+      sources,
+      sourceProcessingAttempts: attachEvidenceFieldMappings(sourceProcessing.attempts, entry.fieldEvidence),
+      qualityDecision
+    });
   }
 
   async function readQualityDecision(subjectType, subjectId) {

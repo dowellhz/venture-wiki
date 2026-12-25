@@ -90,7 +90,7 @@
       }
       usCompanyRadarViewModel.beginHydration();
       try {
-        usCompanyRadarViewModel.applyHydratedStatus(await apiClient.requestJson("/api/us-company/radar/status"));
+        usCompanyRadarViewModel.applyHydratedStatus(await apiClient.requestJson("/api/us-company/radar/status?view=page"));
         if (getCurrentView() === "us") await refreshSelectedUsCompanyDetail();
       } catch (error) {
         usCompanyRadarViewModel.failHydration(error);
@@ -193,7 +193,7 @@
 
     async function refreshUsCompanyRadarStatusAfterAction() {
       if (!apiBase || !apiClient) return;
-      const payload = await apiClient.requestJson("/api/us-company/radar/status");
+      const payload = await apiClient.requestJson("/api/us-company/radar/status?view=page");
       usCompanyRadarViewModel.applyHydratedStatus(payload);
       if (getCurrentView() === "us") await refreshSelectedUsCompanyDetail();
     }
@@ -274,8 +274,11 @@
       setUsCompanyDirectoryFilter: applyAndRender((filter = "all") => usCompanyRadarViewModel.setDirectoryFilter(filter)),
       setUsCompanyDirectoryLayout: applyAndRender((layout = "cards") => usCompanyRadarViewModel.setDirectoryLayout(layout)),
       setUsCompanyDirectoryCategory: applyAndRender((category = "") => {
+        const current = usCompanyRadarViewModel.getRenderState?.();
         usCompanyRadarViewModel.clearCompanyDetail?.();
-        usCompanyRadarViewModel.setDirectoryCategory(category);
+        if (!current?.selectedCompanyId || current.directoryCategory !== category) {
+          usCompanyRadarViewModel.setDirectoryCategory(category);
+        }
       }),
       setUsCompanyDirectoryPage: applyAndRender((page = 1) => usCompanyRadarViewModel.setDirectoryPage(page)),
       setUsCompanyDirectorySearch: applyAndRender((query = "") => usCompanyRadarViewModel.setDirectorySearch(query)),

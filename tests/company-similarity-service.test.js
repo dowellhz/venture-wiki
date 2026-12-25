@@ -139,7 +139,8 @@ test("company similarity service caches by corpus version and exposes cache stat
   const service = createCompanySimilarityService({
     postgresWikiStore: {
       readCompanySimilarityCorpusVersion: async () => version,
-      readCompanySimilarityEntries: async () => {
+      readCompanySimilarityEntries: async (options) => {
+        assert.deepEqual(options, { similarityOnly: true });
         corpusReads += 1;
         return entries;
       }

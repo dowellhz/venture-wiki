@@ -298,10 +298,10 @@ async function readUsCompanyRadarStatusState(deps, options = {}) {
       return { usCompanyRadar: { candidates: result.rows } };
     }
     const runLimit = normalizePositiveInt(options.runLimit, 20, 100);
-    const [configResult, candidatesResult, runsResult, latestRunResult, metrics, workflowGroups] = await Promise.all([
+    const [configResult, candidatesResult, runsResult, metrics, workflowGroups] = await Promise.all([
       query("SELECT value FROM wiki_us_company_config WHERE key = 'radar' LIMIT 1"),
       query(`
-        SELECT data
+        SELECT ${options.pageView ? "data - 'enrichmentModelExecution'" : "data"} AS data
         FROM wiki_us_company_radar_candidates
         ORDER BY sort_order, updated_at DESC NULLS LAST, company_name, id
         LIMIT $1
@@ -312,12 +312,6 @@ async function readUsCompanyRadarStatusState(deps, options = {}) {
         ORDER BY sort_order, started_at DESC NULLS LAST, id
         LIMIT $1
       `, [runLimit]),
-      query(`
-        SELECT data
-        FROM wiki_us_company_radar_runs
-        ORDER BY sort_order, started_at DESC NULLS LAST, id
-        LIMIT 1
-      `),
       readUsCompanyRadarStatusMetrics(deps), readUsCompanyWorkflowGroups(query)
     ]);
     const radar = configResult?.rows?.[0]?.value || {};
@@ -329,7 +323,7 @@ async function readUsCompanyRadarStatusState(deps, options = {}) {
         candidates: (candidatesResult?.rows || []).map((row) => row.data).filter(Boolean),
         runs: (runsResult?.rows || []).map((row) => row.data).filter(Boolean)
       },
-      latestRun: latestRunResult?.rows?.[0]?.data || null,
+      latestRun: runsResult?.rows?.[0]?.data || null,
       usCompanyRadarMetrics: metrics,
       workflowGroups,
       usCompanyRadarPage: {

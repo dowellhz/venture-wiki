@@ -47,7 +47,11 @@ function createUsCompanyAdminDirectoryService({
       return { ok: true, candidates };
     }
     const runLimit = normalizeLimit(options.runLimit, 20, 100);
-    const statusState = await readPrecomputedStatusState({ candidateLimit: limit, runLimit: Math.max(20, runLimit) });
+    const statusState = await readPrecomputedStatusState({
+      candidateLimit: limit,
+      runLimit: Math.max(20, runLimit),
+      ...(options.pageView ? { pageView: true } : {})
+    });
     const radar = statusState?.radar || await reconcileIngestJobs(await resetStaleRunningCandidates(await readRadarState()));
     const candidates = Array.isArray(radar.candidates) ? radar.candidates : [];
     const runs = Array.isArray(radar.runs) ? radar.runs : [];

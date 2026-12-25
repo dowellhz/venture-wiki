@@ -80,3 +80,31 @@ test("wiki directory client sends industry content type", async () => {
   assert.match(requestedUrl, /graphKey=latent\+world\+action\+model/);
   assert.match(requestedUrl, /contentType=paper_analysis/);
 });
+
+test("directory reads coalesce by query and session, discard old results and allow retry", async () => {
+  let user = {};
+  const reads = [];
+  const client = create({
+    apiBase: "http://localhost", getSession: () => user,
+    apiClient: { requestJson() {
+      const read = Promise.withResolvers();
+      reads.push(read);
+      return read.promise;
+    } }
+  });
+  const fetch = (page = 1) => client.fetchEntries({ type: "人物", page });
+  const first = fetch(), duplicate = fetch(), other = fetch(2);
+  assert.equal(reads.length, 2);
+  user = {};
+  const next = fetch();
+  reads[0].resolve({ ok: true, page: { id: 1 } });
+  reads[1].resolve({ ok: true, page: { id: 2 } });
+  assert.deepEqual(await Promise.all([first, duplicate, other]), [null, null, null]);
+  const same = fetch();
+  assert.equal(reads.length, 3);
+  reads[2].reject(new Error("offline"));
+  await Promise.all([assert.rejects(next, /offline/), assert.rejects(same, /offline/)]);
+  const retry = fetch();
+  reads[3].resolve({ ok: true, page: { id: 3 } });
+  assert.deepEqual(await retry, { id: 3 });
+});

@@ -9,6 +9,7 @@
     let hydrating = false;
     let resourceKey = "";
     let pendingResourceKey = "";
+    let controller = null;
 
     function shouldHydrate({ currentView = "", apiBase = "", resourceKey: nextKey = "" } = {}) {
       const key = String(nextKey || "").trim();
@@ -23,9 +24,12 @@
 
     function begin(nextKey = "") {
       const key = String(nextKey || "").trim();
+      cancelPending();
+      controller = new AbortController();
       pendingResourceKey = key;
       resources?.begin?.(directoryKey(key), { page: getStatus(), source: "us-company-directory" });
       hydrating = true;
+      return controller.signal;
     }
 
     function apply(payload, nextKey = "") {
@@ -43,6 +47,7 @@
       };
       setStatus(nextStatus);
       resourceKey = key;
+      controller = null;
       pendingResourceKey = "";
       resources?.resolve?.(directoryKey(key), nextStatus, {
         requestId: resources?.get?.(directoryKey(key))?.requestId,
@@ -55,6 +60,7 @@
     function fail(error, nextKey = "") {
       const key = String(nextKey || "").trim();
       pendingResourceKey = "";
+      controller = null;
       resources?.reject?.(directoryKey(key), error, {
         requestId: resources?.get?.(directoryKey(key))?.requestId,
         source: "us-company-directory"
@@ -62,7 +68,16 @@
       hydrating = false;
     }
 
+    function cancelPending() {
+      controller?.abort();
+      controller = null;
+      if (pendingResourceKey) resources?.reset?.(directoryKey(pendingResourceKey));
+      pendingResourceKey = "";
+      hydrating = false;
+    }
+
     function invalidate() {
+      cancelPending();
       resourceKey = "";
     }
 

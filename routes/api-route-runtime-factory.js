@@ -145,9 +145,17 @@ function createApiRouteRuntime(deps = {}, helpers = {}) {
       directoryPages: await buildCoreDirectoryPages(state)
     });
   };
-  const readInitialBootstrapState = async () => {
+  const readInitialBootstrapState = async ({ scope } = {}) => {
     if (!postgresWikiStore?.readWikiDirectorySummary || !postgresWikiStore?.readWikiDirectoryCompanyRootPage) {
       return readBootstrapState();
+    }
+    // The reader requests the rest of the workspace separately, after its first paint.
+    if (scope === "directory" || scope === "reader") {
+      return {
+        ...buildCoreClientStateViewModel({}),
+        directoryPages: scope === "directory" ? await buildCoreDirectoryPages() : {},
+        __workspacePending: true
+      };
     }
     const [state, summary, companyRoot] = await Promise.all([
       readClientStateCore(),

@@ -58,9 +58,23 @@ async function serveStatic({ requestPath, res, rootDir, mimeTypes, headOnly = fa
   }
 }
 
-function json(res, payload, status = 200, headers = {}) {
-  res.writeHead(status, { ...noStoreHeaders(), ...headers, "Content-Type": "application/json; charset=utf-8" });
-  res.end(JSON.stringify(payload));
+// Callers opting into compression must await the response before releasing request capacity.
+function json(res, payload, status = 200, headers = {}, requestHeaders) {
+  const responseHeaders = { ...noStoreHeaders(), ...headers, "Content-Type": "application/json; charset=utf-8" };
+  const body = JSON.stringify(payload);
+  if (requestHeaders && Buffer.byteLength(body) >= 4096) {
+    responseHeaders.Vary = appendVaryHeader(responseHeaders.Vary, "Accept-Encoding");
+    if (acceptsGzip(requestHeaders)) return sendGzipJson(res, status, responseHeaders, body);
+  }
+  res.writeHead(status, responseHeaders);
+  res.end(body);
+  return true;
+}
+
+async function sendGzipJson(res, status, headers, body) {
+  const compressed = await gzipAsync(body, { level: zlib.constants.Z_BEST_SPEED });
+  res.writeHead(status, { ...headers, "Content-Encoding": "gzip", "Content-Length": compressed.length });
+  res.end(compressed);
   return true;
 }
 
@@ -107,7 +121,15 @@ async function prepareStaticBody({ body, ext, headers, requestHeaders }) {
 function shouldGzipStaticBody({ body, ext, requestHeaders }) {
   if (!COMPRESSIBLE_STATIC_EXTENSIONS.has(ext)) return false;
   if (!body || body.length < 1024) return false;
-  return /\bgzip\b/.test(String(requestHeaders["accept-encoding"] || requestHeaders["Accept-Encoding"] || ""));
+  return acceptsGzip(requestHeaders);
+}
+
+function acceptsGzip(requestHeaders) {
+  const value = requestHeaders["accept-encoding"] || requestHeaders["Accept-Encoding"] || "";
+  return String(value).split(",").some((item) => {
+    const match = /^gzip(?:\s*;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i.exec(item.trim());
+    return match && (match[1] === undefined || Number(match[1]) > 0);
+  });
 }
 
 function appendVaryHeader(current, value) {

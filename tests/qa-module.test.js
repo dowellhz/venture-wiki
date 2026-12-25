@@ -2,6 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
+const { createRetrievalProjectionContractAdapters } = require("../server/server-retrieval-projection-contract-adapter.js");
 const { composeApplicationModules } = require("../core/application-composition.js");
 const {
   RETRIEVAL_QA_MODULE_CAPABILITIES,
@@ -208,4 +209,26 @@ test("retrieval QA module owns Legal Workspace contracts and preserves execution
     ["add-file", "collection_1", { filename: "contract.pdf" }, context],
     ["locator", "file_1", "2", context]
   ]);
+});
+
+test("search passes request-specific preview callbacks through the application contract", async () => {
+  const capability = RETRIEVAL_QA_MODULE_CAPABILITIES;
+  const catalog = await composeApplicationModules({
+    capabilities: {
+      [capability.ENGINE]: { answerQuestion: async () => ({ ok: true }) },
+      [capability.WIKI_SEARCH]: {
+        searchWikiEntries: async (message, context) => {
+          assert.deepEqual(message, { query: "Acme" });
+          context.onTextResults(["Acme"]);
+          return { ok: true };
+        }
+      }
+    },
+    modules: [createRetrievalQaModule()]
+  });
+  const { wikiSearchService } = createRetrievalProjectionContractAdapters({ applicationModuleCatalog: catalog });
+  const rows = [];
+  await wikiSearchService.searchWikiEntries({ query: "Acme" }, { onTextResults: names => rows.push(...names) });
+  assert.deepEqual(rows, ["Acme"]);
+  await catalog.dispose();
 });

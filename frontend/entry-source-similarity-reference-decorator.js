@@ -19,6 +19,7 @@
   }
 
   function appendSimilarityReferences(entry, {
+    documentRef = global.document,
     getSimilarityReferences = () => [],
     escapeHtml = (value) => String(value || ""),
     shortSourceTitle = (value) => String(value || "")
@@ -26,9 +27,10 @@
     const values = getSimilarityReferences(entry);
     const references = (Array.isArray(values) ? values : [])
       .filter((item) => /^https?:\/\//i.test(String(item?.url || "")));
-    const trace = global.document?.querySelector?.("#entryTrace .entry-trace-section");
-    if (!trace || !references.length) return false;
+    const trace = documentRef?.querySelector?.("#entryTrace .entry-trace-section");
+    if (!trace) return false;
     trace.querySelector?.(".similarity-reference-list")?.remove?.();
+    if (!references.length) return false;
     trace.insertAdjacentHTML("beforeend", renderSimilarityReferences(references, {
       escapeHtml,
       shortSourceTitle

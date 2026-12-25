@@ -11,9 +11,14 @@ function createPostgresSourceStore({
   const baseStore = new BasePostgresStore({ query, tableName: "wiki_sources_core" });
 
   async function readSourcesByIds(sourceIds = [], options = {}) {
-    if (options.includeRevision !== true) return baseStore.readJsonByIds(sourceIds);
+    const titlesOnly = options.projection === "title" && options.includeRevision !== true;
+    if (!titlesOnly && options.includeRevision !== true) return baseStore.readJsonByIds(sourceIds);
     const ids = [...new Set((sourceIds || []).map((value) => String(value || "").trim()).filter(Boolean))];
     if (!ids.length) return [];
+    if (titlesOnly) {
+      const result = await query("SELECT id, title FROM wiki_sources_core WHERE id = ANY($1::text[])", [ids]);
+      return result.rows || [];
+    }
     const result = await query("SELECT data, content_hash FROM wiki_sources_core WHERE id = ANY($1::text[])", [ids]);
     return (result.rows || []).map((row) => hydrateSource(row, options)).filter(Boolean);
   }

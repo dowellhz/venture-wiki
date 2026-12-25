@@ -3,6 +3,7 @@ const { createServiceContainer } = require("../shared/service-container.js");
 const { createAuditRecorder } = require("../shared/service-decorators.js");
 const { createLogger } = require("../shared/logger.js");
 const {
+  ensureRuntimeEnvDefault,
   getDraftReviewRetentionConfig,
   getMaterialArchiveLimits,
   getRuntimeEnvValue,
@@ -15,7 +16,7 @@ const { FEATURE_FLAGS } = require("../shared/feature-flags.js");
 const { createServerPaths, mimeTypes } = require("./server-paths.js");
 const { id, now } = require("./server-utils.js");
 const { createServerTextNormalizer } = require("./server-text-normalizer.js");
-const { createServerRuntimeConfig } = require("./server-runtime-config.js");
+const { configureApiPoolDefaults, createServerRuntimeConfig } = require("./server-runtime-config.js");
 const { registerCoreContainerServices } = require("./server-core-container.js");
 const { registerCrawlerAndStorageServices } = require("./server-crawler-storage-services.js");
 const { createServerStateAccess } = require("./server-state-readers.js");
@@ -49,6 +50,7 @@ async function createServerBootstrapRuntime({
 } = {}) {
   const paths = createServerPaths(rootDir, env);
   await loadEnvFile(paths.envFile);
+  configureApiPoolDefaults({ env, ensureDefault: ensureRuntimeEnvDefault });
 
   const serverLogger = createLogger({ name: "server" });
   const jobLogger = createLogger({ name: "jobs" });

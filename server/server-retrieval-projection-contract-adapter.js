@@ -7,10 +7,11 @@ function createRetrievalProjectionContractAdapters({
   if (typeof applicationModuleCatalog?.executeContract !== "function") {
     throw new Error("Retrieval projection application module catalog is required");
   }
-  const execute = (kind, name, message = {}) => applicationModuleCatalog.executeContract({
+  const execute = (kind, name, message = {}, context) => applicationModuleCatalog.executeContract({
     kind,
     name,
     version: 1,
+    ...(context ? { context } : {}),
     message
   });
   const contentRelationService = Object.freeze({
@@ -90,7 +91,7 @@ function createRetrievalProjectionContractAdapters({
       )
     }),
     wikiSearchService: Object.freeze({
-      searchWikiEntries: (message) => execute("query", "retrieval.wiki.search", message)
+      searchWikiEntries: (message, context) => execute("query", "retrieval.wiki.search", message, context)
     }),
     companySimilarityService: createSimilarityAdapter(execute, "wiki_entry"),
     usCompanySimilarityService: createSimilarityAdapter(execute, "us_company")

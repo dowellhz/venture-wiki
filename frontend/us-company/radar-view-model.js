@@ -1,4 +1,7 @@
 (function initWikiUsCompanyRadarViewModel(global) {
+  const detailStateApi = typeof require === "function"
+    ? require("./company-detail-state.js")
+    : global.WikiUsCompanyDetailState;
   const pageResourceStoreApi = typeof require === "function"
     ? require("../page-resource-store.js")
     : global.WikiPageResourceStore;
@@ -45,10 +48,7 @@
     let radarFilter = "active";
     let directorySearch = "";
     let radarSearch = "";
-    let selectedCompanyId = "";
-    let selectedCompanyDetail = null;
-    let selectedCompanyLoading = false, selectedCompanyLoadingTitle = "";
-    let selectedCompanyError = "";
+    const detail = detailStateApi.create({ resources, companyDetailKey, getRenderState, getState, now: deps.now });
     const buildFallbackStatus = () => buildFallbackStatusFromState?.(getState) || {};
     const directoryResources = createUsCompanyDirectoryResourceState?.({
       resources,
@@ -62,10 +62,10 @@
       pageResourceStatus: PAGE_RESOURCE_STATUS,
       getHydrating: () => hydrating,
       getStatus: () => status,
-      getSelectedCompanyId: () => selectedCompanyId,
-      getSelectedCompanyLoading: () => selectedCompanyLoading,
-      getSelectedCompanyDetail: () => selectedCompanyDetail,
-      getSelectedCompanyError: () => selectedCompanyError
+      getSelectedCompanyId: () => detail.snapshot().selectedCompanyId,
+      getSelectedCompanyLoading: () => detail.snapshot().selectedCompanyLoading,
+      getSelectedCompanyDetail: () => detail.snapshot().selectedCompanyDetail,
+      getSelectedCompanyError: () => detail.snapshot().selectedCompanyError
     });
     const directoryResourceAccess = resourceAccessApi.createDirectoryResourceAccess({
       directoryResources,
@@ -87,11 +87,7 @@
         radarFilter,
         directorySearch,
         radarSearch,
-        selectedCompanyId,
-        selectedCompanyDetail,
-        selectedCompanyLoading,
-        selectedCompanyLoadingTitle,
-        selectedCompanyError
+        ...detail.snapshot()
       };
     }
 
@@ -112,7 +108,10 @@
     function applyDirectoryActivity(candidates) {
       const { changed, completed } = compareDirectoryActivity(directoryActivity, status, candidates);
       directoryActivity = candidates;
-      if (completed) directoryResources?.invalidate?.();
+      if (completed) {
+        detail.invalidate();
+        directoryResources?.invalidate?.();
+      }
       return { changed, completed };
     }
 
@@ -142,6 +141,8 @@
     }
 
     function applyActionStatus(payload, message = "操作完成") {
+      detail.invalidate();
+      directoryResources.invalidate();
       status = payload && typeof payload === "object" ? payload : null;
       actionResult = { ok: true, message: status?.message || message, searchTest: status?.searchTest || null };
       return getRenderState();
@@ -186,60 +187,26 @@
     }
 
     function applyDirectoryRoute(route = {}) {
+      const previous = [directoryFilter, directoryLayout, directoryCategory, directorySearch, directoryPage];
       directoryFilter = normalizeDirectoryFilter(route.filter || "all");
       directoryLayout = normalizeDirectoryLayout(route.layout || "list");
       directoryCategory = String(route.category || "").trim().slice(0, 80);
       if (directoryCategory) directoryLayout = "list";
       directorySearch = normalizeSearch(route.search || route.q || "");
-      return setDirectoryPage(route.page);
-    }
-
-    function beginCompanyDetail(companyId = "", options = {}) {
-      selectedCompanyId = String(companyId || "").trim();
-      const cached = selectedCompanyId ? resources?.get?.(companyDetailKey(selectedCompanyId))?.page || null : null;
-      selectedCompanyDetail = cached;
-      selectedCompanyLoadingTitle = String(options.loadingCompanyTitle || "").trim();
-      selectedCompanyError = "";
-      selectedCompanyLoading = Boolean(selectedCompanyId);
-      if (selectedCompanyId) resources?.begin?.(companyDetailKey(selectedCompanyId), {
-        page: cached,
-        source: "us-company-detail"
-      });
+      directoryPage = Math.max(1, Number.parseInt(route.page, 10) || 1);
+      const current = [directoryFilter, directoryLayout, directoryCategory, directorySearch, directoryPage];
+      if (current.some((value, index) => value !== previous[index])) directoryResources?.invalidate?.();
       return getRenderState();
     }
 
-    function applyCompanyDetail(payload = null) {
-      selectedCompanyDetail = payload && typeof payload === "object" ? payload : null;
-      selectedCompanyLoading = false;
-      selectedCompanyLoadingTitle = "";
-      selectedCompanyError = "";
-      if (payload?.company?.id) selectedCompanyId = payload.company.id;
-      if (selectedCompanyId) resources?.resolve?.(companyDetailKey(selectedCompanyId), selectedCompanyDetail, {
-        requestId: resources?.get?.(companyDetailKey(selectedCompanyId))?.requestId,
-        source: "us-company-detail"
-      });
-      return getRenderState();
-    }
-
-    function failCompanyDetail(error) {
-      selectedCompanyLoading = false;
-      selectedCompanyLoadingTitle = "";
-      selectedCompanyError = error?.message || String(error || "US 公司详情加载失败");
-      if (selectedCompanyId) resources?.reject?.(companyDetailKey(selectedCompanyId), error, {
-        requestId: resources?.get?.(companyDetailKey(selectedCompanyId))?.requestId,
-        source: "us-company-detail"
-      });
-      return getRenderState();
-    }
-
-    function clearCompanyDetail() {
-      if (selectedCompanyId) resources?.reset?.(companyDetailKey(selectedCompanyId));
-      selectedCompanyId = "";
-      selectedCompanyDetail = null;
-      selectedCompanyLoading = false;
-      selectedCompanyLoadingTitle = "";
-      selectedCompanyError = "";
-      return getRenderState();
+    function resetSession() {
+      detail.invalidate();
+      detail.actions.clearCompanyDetail();
+      directoryStatus = null;
+      directoryActivity = null;
+      directoryResources.invalidate();
+      status = null;
+      actionResult = null;
     }
 
     function setRadarSearch(value = "") {
@@ -266,10 +233,8 @@
       setDirectoryPage,
       setDirectorySearch,
       applyDirectoryRoute,
-      beginCompanyDetail,
-      applyCompanyDetail,
-      failCompanyDetail,
-      clearCompanyDetail,
+      ...detail.actions,
+      resetSession,
       setRadarFilter,
       setRadarSearch
     };

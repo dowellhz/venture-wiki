@@ -74,7 +74,7 @@ test("app shell route controller registry creates shell and route controllers", 
       restoreEntryQaFocus: () => {}
     },
     companyDirectoryPageController: { id: "company-page" },
-    wikiDirectoryViewModel: {},
+    wikiDirectoryViewModel: { id: "wiki-directory" },
     wikiDirectoryView: {
       renderTypeDirectory: () => "",
       renderWikiHomeDirectory: () => ""
@@ -146,6 +146,9 @@ test("app shell route controller registry creates shell and route controllers", 
     escapeHtml: (value) => String(value)
   });
 
+  const shell = calls.find(([name]) => name === "appShellController")[1];
+  assert.equal(shell.wikiDirectoryViewModel.id, "wiki-directory");
+  assert.equal(shell.usDirectory.getRenderState().selectedCompanyId, "");
   assert.ok(controllers.appShellController);
   assert.ok(controllers.appRouteController);
   assert.ok(controllers.entryDetailPageController);

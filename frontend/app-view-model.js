@@ -66,6 +66,7 @@
 
     function getMetrics() {
       const current = state();
+      if (current.__workspacePending) return { entries: "…", drafts: "…", sources: "…", versions: "…" };
       const counts = current.counts || {};
       const entries = Array.isArray(current.entries) ? current.entries : [];
       const drafts = Array.isArray(current.drafts) ? current.drafts : [];
@@ -82,7 +83,8 @@
       const current = state();
       const currentUi = ui();
       const active = !currentUi.currentView || currentUi.currentView === "wiki" ? (currentUi.wikiDirectoryType || currentUi.activeType || "") : "";
-      return TypeFilterState.getTypeFilters({ current, templates, active });
+      const filters = TypeFilterState.getTypeFilters({ current, templates, active });
+      return current.__workspacePending ? filters.map((filter) => ({ ...filter, count: "…" })) : filters;
     }
 
     function getWatchEntries() {

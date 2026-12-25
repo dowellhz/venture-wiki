@@ -1,8 +1,10 @@
 (function initWikiGlobalSearchView(global) {
   function renderGlobalSearchMain({ query = "", searchState = {}, escapeHtml }) {
     const safe = typeof escapeHtml === "function" ? escapeHtml : defaultEscapeHtml;
-    const modeLabel = searchModeLabel(searchState.mode);
-    if (searchState.pending || searchState.query !== query) {
+    const results = searchState.query === query ? searchState.results || [] : [];
+    const modeLabel = searchState.pending ? "全文匹配 · 正在补充向量结果"
+      : searchState.error ? "全文匹配 · 向量结果未加载" : searchModeLabel(searchState.mode);
+    if ((searchState.pending && !results.length) || searchState.query !== query) {
       return `
         <section class="wiki-search-panel vector-search-panel">
           <div class="panel-head wiki-search-head">
@@ -16,7 +18,7 @@
         </section>
       `;
     }
-    if (searchState.error && searchState.query === query) {
+    if (searchState.error && !results.length && searchState.query === query) {
       return `
         <section class="wiki-search-panel vector-search-panel">
           <div class="panel-head wiki-search-head">
@@ -30,7 +32,6 @@
         </section>
       `;
     }
-    const results = searchState.query === query ? searchState.results || [] : [];
     return `
       <section class="wiki-search-panel vector-search-panel">
         <div class="panel-head wiki-search-head">

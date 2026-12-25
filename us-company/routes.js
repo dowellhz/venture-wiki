@@ -2,7 +2,7 @@ const { createUsCompanyPipelineDraftViewService } = require("./pipeline-draft-vi
 const { Result } = require("../shared/result.js");
 const { createUsCompanyRadarService } = require("./radar-service.js");
 const { createUsCompanyAdminRuntimeServices } = require("./radar-runtime-services.js");
-const { createUsCompanyDetailService } = require("./detail-service.js");
+const { createUsCompanyDetailService, projectUsCompanyDetailForPage } = require("./detail-service.js");
 const { createUsCompanyDirectoryService } = require("./directory-service.js");
 const { createEntryPdfService } = require("../report/entry-pdf-service.js");
 const { buildUsCompanyVersionSnapshot, summarizeUsCompanyVersionDiff } = require("./funding/funding-version-service.js");
@@ -18,7 +18,7 @@ const { createSourceProcessingService } = require("../source-processing/source-p
 const {
   createCompanyProfileV2RuntimeOptions
 } = require("../shared-company/company-profile-mode-service.js");
-const { writeJsonResult } = require("../shared/result-http.js");
+const { writeJsonResult, resolveResultHttpStatus } = require("../shared/result-http.js");
 
 function createUsCompanyRoutes({
   json,
@@ -135,7 +135,8 @@ function createUsCompanyRoutes({
     if (isDetailPath(url.pathname)) {
       logApi(req.method, url.pathname);
       const result = await usCompanyDetailService.readDetail(url.searchParams.get("id") || url.searchParams.get("companyId"));
-      await writeJsonResult({ json, res, result });
+      const payload = url.searchParams.get("view") === "page" ? projectUsCompanyDetailForPage(result) : result;
+      await json(res, payload, resolveResultHttpStatus(result), {}, req.headers);
       return true;
     }
     if (isPdfPath(url.pathname)) return renderPdfRoute(req, res, url);
@@ -163,11 +164,12 @@ function createUsCompanyRoutes({
     if (isStatusPath(url.pathname)) {
       logApi(req.method, url.pathname);
       const result = await usCompanyRadarAdminService.getStatus({
+        ...(url.searchParams.get("view") === "page" ? { pageView: true } : {}),
         activityOnly: url.searchParams.get("scope") === "activity",
         candidateLimit: url.searchParams.get("candidateLimit") || url.searchParams.get("limit"),
         runLimit: url.searchParams.get("runLimit")
       });
-      await writeJsonResult({ json, res, result });
+      await json(res, result, resolveResultHttpStatus(result), {}, req.headers);
       return true;
     }
     if (isNativeDirectoryPath(url.pathname)) {

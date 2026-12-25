@@ -47,7 +47,7 @@
       buildEntrySourceRows,
       setEntrySourceTypeFilter,
       renderEntrySourceChips: (entry, options = {}) => entrySourceView.renderEntrySourceChips(entry, options),
-      sourceReferenceCode: (entry, source, ref) => entrySourceView.sourceReferenceCode(entry, source, ref),
+      sourceReferenceCode: (...args) => entrySourceView.sourceReferenceCode(...args),
       entryReferenceCode: (entry) => entrySourceView.entryReferenceCode(entry),
       entryDetailModelDeps,
       updatePendingEntrySourceUrls,

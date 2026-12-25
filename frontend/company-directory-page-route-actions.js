@@ -104,10 +104,9 @@
         typePageState: cachedState,
         route
       });
-      const state = await safeReadTypePageState(normalizedType, {
-        pageSize,
-        preferCache: false
-      });
+      const state = cachedState?.page && cachedState.source === "cache"
+        ? cachedState
+        : await safeReadTypePageState(normalizedType, { pageSize, preferCache: false });
       if (!companyDirectoryRouteService?.isCurrentRouteRequest?.(requestKey)) return false;
       companyDirectoryRouteService?.completeRouteRequest?.(requestKey, state);
       if (!targets) return helpers.renderDirectoryRoute({ typePageState: state });

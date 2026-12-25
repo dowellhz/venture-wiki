@@ -57,3 +57,18 @@ test("entry detail query composes draft sources and draft quality", async () => 
     decision: "blocked", subjectType: "draft", subjectId: "draft_1"
   });
 });
+
+test("entry detail retries only the source pool acquisition on temporary saturation", async () => {
+  let reads = 0, sources = 0;
+  const service = createEntryDetailQueryService({
+    readEntryById: async id => { reads++; return { id }; },
+    readSourcesByIds: async () => {
+      if (++sources === 1) throw Object.assign(new Error("pool"), { postgresFailure: "acquire_timeout" });
+      return [{ id: "s" }];
+    }
+  });
+  const result = await service.readDetail({ entryId: "a" });
+  assert.equal(reads, 1);
+  assert.equal(sources, 2);
+  assert.equal(result.sources[0].id, "s");
+});

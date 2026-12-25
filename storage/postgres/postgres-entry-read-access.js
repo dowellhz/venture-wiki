@@ -1,5 +1,6 @@
 "use strict";
 
+const { companyRankingSql } = require("./postgres-company-similarity-projection.js");
 const { hydrateEntryContent } = require("../../entry/entry-content-store.js");
 const { normalizeLegacyEntry } = require("../../entry/entry-legacy-normalizer.js");
 const { BasePostgresStore } = require("./base-postgres-template.js");
@@ -73,12 +74,13 @@ function createPostgresEntryReadStore({
     };
   }
 
-  async function readEntriesByNames(names = []) {
+  async function readEntriesByNames(names = [], options = {}) {
     const normalizedNames = Array.from(new Set((names || []).map((name) => String(name || "").trim()).filter(Boolean)));
     if (!normalizedNames.length) return [];
+    const searchOnly = options.projection === "search";
     const result = await query(`
       WITH matches AS MATERIALIZED (
-        SELECT resource_id
+        SELECT ${searchOnly ? "data" : "resource_id"}
         FROM wiki_search_documents
         WHERE resource_type = 'entry' AND (
           title = ANY($1::text[])
@@ -89,8 +91,9 @@ function createPostgresEntryReadStore({
           )
         )
       )
-      SELECT entry.data
-      FROM matches JOIN wiki_entries entry ON entry.id = matches.resource_id
+      ${searchOnly
+        ? "SELECT data FROM matches"
+        : "SELECT entry.data FROM matches JOIN wiki_entries entry ON entry.id = matches.resource_id"}
     `, [normalizedNames]);
     return (result?.rows || []).map((row) => row.data).filter(Boolean);
   }
@@ -114,8 +117,8 @@ function createPostgresEntryReadStore({
       : null).filter(Boolean);
   }
 
-  async function readCompanySimilarityEntries() {
-    const result = await query(`
+  async function readCompanySimilarityEntries({ similarityOnly = false } = {}) {
+    const result = await query(similarityOnly ? companyRankingSql : `
       SELECT entry.data,
              COALESCE(category.categories, '[]'::jsonb) AS directory_categories,
              COALESCE(category.category_text, '') AS directory_category_text

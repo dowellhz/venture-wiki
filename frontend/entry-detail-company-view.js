@@ -4,6 +4,7 @@
       escapeHtml = (value) => String(value || ""),
       formatRichText = (value) => String(value || ""),
       entryDetailViewModel = null,
+      entryReferenceCode = null,
       sourceReferenceCode = null,
       sourceRowAnchor = null
     } = deps;
@@ -14,6 +15,7 @@
       const fields = overview?.fields || [];
       const hasEvidence = fields.length;
       if (!hasEvidence) return "";
+      const entryCode = entryReferenceCode?.(entry);
       return `
         <details class="wiki-section company-evidence-section" id="entry-company-evidence">
           <summary class="company-evidence-toggle">
@@ -24,7 +26,7 @@
             ${renderCompanyEvidenceSummary(overview)}
             ${fields.length ? `
               <div class="company-evidence-grid">
-                ${fields.map((field) => renderCompanyEvidenceField(entry, field)).join("")}
+                ${fields.map((field) => renderCompanyEvidenceField(entry, field, entryCode)).join("")}
               </div>
             ` : ""}
           </div>
@@ -53,7 +55,7 @@
       `;
     }
 
-    function renderCompanyEvidenceField(entry, field = {}) {
+    function renderCompanyEvidenceField(entry, field = {}, entryCode) {
       const statusLabel = {
         verified: "多来源",
         single: "单来源",
@@ -71,23 +73,20 @@
           <p class="company-evidence-reason">${escapeHtml(field.reason || "")}</p>
           ${rows.length ? `
             <div class="company-evidence-sources">
-              ${rows.map((row) => renderEvidenceSourceLink(entry, row)).join("")}
+              ${rows.map((row) => renderEvidenceSourceLink(entry, row, entryCode)).join("")}
             </div>
           ` : `<em>暂无可匹配来源</em>`}
         </article>
       `;
     }
 
-    function renderEvidenceSourceLink(entry, row = {}) {
-      const code = sourceReferenceCodeForEvidence(entry, row);
+    function renderEvidenceSourceLink(entry, row = {}, entryCode) {
+      const code = typeof sourceReferenceCode === "function"
+        ? sourceReferenceCode(entry, row.source, row.ref, entryCode)
+        : row.ref?.sourceRef || row.source?.id || "";
       return code
         ? `<a href="#${escapeHtml(sourceRowAnchorForEvidence(code))}" title="来源 ${escapeHtml(code)}">${escapeHtml(code)}</a>`
         : "<span>未编号来源</span>";
-    }
-
-    function sourceReferenceCodeForEvidence(entry, row = {}) {
-      if (typeof sourceReferenceCode === "function") return sourceReferenceCode(entry, row.source, row.ref);
-      return row.ref?.sourceRef || row.source?.id || "";
     }
 
     function sourceRowAnchorForEvidence(code) {

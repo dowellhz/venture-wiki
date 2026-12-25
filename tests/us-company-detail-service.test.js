@@ -311,3 +311,79 @@ test("US company routes expose native detail endpoint", async () => {
   assert.equal(responses[0].entry.type, "公司");
   assert.equal(responses[0].sources.length, 1);
 });
+
+test("US company detail never falls back to reading the corpus if reference lookup is unavailable", async () => {
+  const service = createUsCompanyDetailService({ usCompanyStore: {
+    readUsCompanyById: async id => ({ id, title: "Example", referenceCode: "US099" }),
+    readUsCompanyRecords: () => assert.fail("unexpected corpus read")
+  } });
+  assert.equal((await service.readDetail("us_example")).entry.referenceCode, "US099");
+});
+
+test("US detail page projects only its response, preserving core sections, evidence and the full API", async () => {
+  const results = [];
+  const company = {
+    id: "us_example", title: "Example", type: "US公司",
+    enrichmentModelExecution: { steps: ["debug"] },
+    translationProvenance: { labels: ["debug"] },
+    sections: { 公司简介: "Example builds tools." }
+  };
+  const routes = createUsCompanyRoutes({
+    json: async (_, payload, status, _headers, requestHeaders) => results.push({ payload, status, requestHeaders }),
+    postgresWikiStore: {
+      readUsCompanyById: async id => id === company.id ? company : null,
+      readUsCompanyReferenceCode: async () => "US007",
+      readUsCompanySources: async () => [{ id: "s1", title: "Source", url: "https://example.org" }],
+      readUsCompanyVersions: async () => [{ id: "v1", snapshot: { body: "past" }, diff: ["diff"] }]
+    }
+  });
+  const headers = { "accept-encoding": "gzip" };
+  for (const query of ["id=us_example&view=page", "id=us_example", "id=missing&view=page"]) {
+    await routes.handle({ method: "GET", headers }, {}, new URL("http://local/api/us-company/detail?" + query));
+  }
+  const [page, full, missing] = results;
+  assert.equal(page.status, 200);
+  assert.equal(page.requestHeaders, headers);
+  assert.equal(missing.status, 404);
+  assert.equal(missing.payload.ok, false);
+  assert.equal(page.payload.company.referenceCode, "US007");
+  assert.deepEqual(page.payload.entry.sections, full.payload.entry.sections);
+  assert.deepEqual(page.payload.entry.fieldEvidence, full.payload.entry.fieldEvidence);
+  assert.deepEqual(page.payload.sources, full.payload.sources);
+  assert.deepEqual(page.payload.versions, [{ id: "v1" }]);
+  assert.equal(full.payload.versions[0].snapshot.body, "past");
+  assert.deepEqual(full.payload.entry.enrichmentModelExecution, company.enrichmentModelExecution);
+  assert.deepEqual(full.payload.entry.translationProvenance, company.translationProvenance);
+  assert.equal(full.payload.entry.sources.length, 1);
+  for (const field of ["enrichmentModelExecution", "translationProvenance", "companyProfile", "sources", "versions"]) {
+    assert.equal(field in page.payload.entry, false);
+    assert.equal(field in page.payload.company, false);
+  }
+});
+
+test("overseas details let funding queries release their connections and retry only a timed-out read", async () => {
+  const funding = Promise.withResolvers(), calls = [];
+  const service = createUsCompanyDetailService({
+    usCompanyStore: {
+      readUsCompanyById: async id => { calls.push("company"); return { id, title: "Example" }; },
+      readUsCompanyFundingBundle: () => { calls.push("funding"); return funding.promise; },
+      readUsCompanySources: async () => { calls.push("sources"); return [{ id: "s" }]; },
+      readUsCompanyVersions: async () => {
+        const first = !calls.includes("versions");
+        calls.push("versions");
+        if (first) throw Object.assign(new Error("pool"), { postgresFailure: "acquire_timeout" });
+        return [{ id: "v" }];
+      },
+      readUsCompanyReferenceCode: async () => { calls.push("code"); return "US123"; }
+    }
+  });
+  const result = service.readDetail("c");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls, ["company", "funding", "sources"]);
+  funding.resolve(null);
+  const detail = await result;
+  assert.equal(detail.entry.referenceCode, "US123");
+  assert.equal(detail.versions[0].id, "v");
+  assert.equal(detail.sources[0].id, "s");
+  assert.deepEqual(calls, ["company", "funding", "sources", "versions", "code", "versions"]);
+});

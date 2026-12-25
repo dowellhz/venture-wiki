@@ -1,6 +1,8 @@
 (function initWikiDirectoryClient(global) {
+  const { Cache } = typeof require === "function" ? require("../shared/cache-core.js") : global.WikiCacheCore;
   function create(deps = {}) {
-    const { apiBase = "", apiClient = null } = deps;
+    const { apiBase = "", apiClient = null, getSession = () => null } = deps;
+    const pending = new Cache({ name: "directory-requests", maxSize: 32 });
 
     async function fetchEntries(options = {}) {
       if (!apiBase || !apiClient?.requestJson) return null;
@@ -17,11 +19,26 @@
       appendParam(params, "graphLabel", options.graphLabel);
       appendParam(params, "contentType", options.contentType);
       const timeoutMs = Number.isFinite(Number(options.timeoutMs)) ? Number(options.timeoutMs) : 20000;
+      const path = "/api/wiki-directory/entries?" + params.toString();
+      const key = timeoutMs + ":" + path;
+      const session = getSession();
+      const existing = pending.get(key);
+      if (existing && existing.session === session) return existing.promise;
+      const promise = readPage(path, timeoutMs, session);
+      pending.set(key, { promise, session });
+      try {
+        return await promise;
+      } finally {
+        if (pending.get(key)?.promise === promise) pending.delete(key);
+      }
+    }
+
+    async function readPage(path, timeoutMs, session) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : 0;
       try {
-        const payload = await apiClient.requestJson(`/api/wiki-directory/entries?${params.toString()}`, controller ? { signal: controller.signal } : {});
-        return payload?.ok ? payload.page : null;
+        const payload = await apiClient.requestJson(path, controller ? { signal: controller.signal } : {});
+        return session === getSession() && payload?.ok ? payload.page : null;
       } finally {
         if (timer) clearTimeout(timer);
       }

@@ -80,7 +80,7 @@ test("US company detail open syncs route and merges payload", async () => {
     ["begin", "us_omen_ai", { loadingCompanyTitle: "Omen AI" }],
     ["sync"],
     ["render"],
-    ["request", "/api/us-company/detail?id=us_omen_ai"],
+    ["request", "/api/us-company/detail?id=us_omen_ai&view=page"],
     ["apply", "us_omen_ai"],
     ["sync"],
     ["render"]
@@ -156,4 +156,45 @@ test("US company detail submits source URLs and applies rebuilt detail", async (
   assert.equal(post[2].urlText, "https://acme.test/about");
   assert.equal(calls.some(([type]) => type === "merge"), true);
   assert.equal(calls.some(([type]) => type === "detail"), true);
+});
+
+test("back and rapid A-B-A navigation ignore superseded detail successes and failures", async () => {
+  const vm = require("../frontend/us-company/radar-view-model.js").create();
+  const reads = [], events = [];
+  const controller = create({
+    apiBase: "http://localhost", usCompanyRadarViewModel: vm, getCurrentView: () => "us",
+    apiClient: { requestJson(_url, { signal }) {
+      const read = Promise.withResolvers();
+      reads.push({ ...read, signal });
+      return read.promise;
+    } },
+    renderUsCompanyDirectory: () => events.push("paint"),
+    syncUrlState: () => events.push("url"),
+    mergeUsCompanyDetailPayload: (payload) => events.push(payload.company.name)
+  });
+  vm.setDirectoryPage(3);
+  const open = (id) => controller.openUsCompanyDetail(id);
+  const detail = (name) => ({ ok: true, company: { id: "A", name } });
+  const first = open("A");
+  controller.setUsCompanyDirectoryCategory("");
+  assert.equal(reads[0].signal.aborted, true);
+  events.length = 0;
+  reads[0].resolve(detail("stale"));
+  await first;
+  assert.deepEqual(events, []);
+  assert.equal(vm.getRenderState().selectedCompanyId, "");
+  assert.equal(vm.getRenderState().directoryPage, 3);
+  const a = open("A"), b = open("B"), last = open("A");
+  reads[3].resolve(detail("latest"));
+  await last;
+  events.length = 0;
+  reads[1].resolve(detail("old"));
+  reads[2].reject(new Error("obsolete"));
+  await Promise.all([a, b]);
+  assert.deepEqual(events, []);
+  assert.equal(vm.getRenderState().selectedCompanyDetail.company.name, "latest");
+  controller.closeUsCompanyDetail();
+  await open("A");
+  assert.equal(reads.length, 4);
+  assert.equal(vm.getRenderState().selectedCompanyLoading, false);
 });

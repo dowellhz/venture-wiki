@@ -37,6 +37,7 @@
       const isLoadingSources = sourceHydration === "loading" && sourceRows.length === 0;
       const sourceError = sourceHydration === "error" && sourceRows.length === 0;
       const readOnlyReport = isReadOnlyResearchReport(entry);
+      const entryCode = filteredRows.length ? entryReferenceCode(entry) : "";
       const sourceProcessingAttempts = entryDetailViewModel.getCachedEntryDetail?.(entry.id)?.sourceProcessingAttempts || [];
       $("#entryTrace").innerHTML = `
         <section class="panel entry-trace-section${readOnlyReport ? " research-report-trace" : ""}">
@@ -58,7 +59,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  ${filteredRows.map((row) => renderEntrySourceRow(entry, row, { readOnly: readOnlyReport })).join("")}
+                  ${filteredRows.map((row) => renderEntrySourceRow(entry, row, { readOnly: readOnlyReport, entryCode })).join("")}
                 </tbody>
               </table>
             </div>
@@ -99,7 +100,7 @@
       const displayTitle = shortSourceTitle(title || "来源");
       const summary = ref?.summary || source.summary || "";
       const showIgnoreWarning = shouldShowIgnoreSourceWarning(source, summary);
-      const code = sourceReferenceCode(entry, source, ref);
+      const code = sourceReferenceCode(entry, source, ref, options.entryCode);
       return `
         <tr id="${escapeHtml(sourceRowAnchor(code))}">
           <td class="source-index">${escapeHtml(code)}</td>
@@ -126,15 +127,17 @@
 
     function renderEntrySourceChips(entry, options = {}) {
       const rows = entryDetailViewModel.getEntrySourceRows(entry).filter((row) => row.ref);
+      if (!rows.length) return "";
+      const entryCode = entryReferenceCode(entry);
       const limit = Number.isFinite(Number(options.limit)) ? Math.max(1, Number(options.limit)) : 5;
-      const uniqueRows = dedupeEntrySourceRows(entry, rows).slice(0, limit);
+      const uniqueRows = dedupeEntrySourceRows(entry, rows, entryCode).slice(0, limit);
       if (!uniqueRows.length) return "";
       const hidden = Math.max(0, rows.length - uniqueRows.length);
       return `
         <div class="entry-inline-sources" aria-label="引用来源">
           <span>来源概览</span>
           ${uniqueRows.map((row) => {
-            const code = sourceReferenceCode(entry, row.source, row.ref);
+            const code = sourceReferenceCode(entry, row.source, row.ref, entryCode);
             return `<a href="#${escapeHtml(sourceRowAnchor(code))}" title="${escapeHtml(row.ref?.href || row.ref?.label || row.ref?.sourceTitle || row.source?.title || code)}">${escapeHtml(code)}</a>`;
           }).join("")}
           ${hidden ? `<em>等 ${hidden + uniqueRows.length} 个</em>` : ""}
@@ -142,16 +145,13 @@
       `;
     }
 
-    const dedupeEntrySourceRows = (entry, rows = []) => dedupeSourceRows(entry, rows, sourceReferenceCode);
+    function dedupeEntrySourceRows(entry, rows = [], entryCode = entryReferenceCode(entry)) {
+      return dedupeSourceRows(entry, rows, (item, source, ref) => sourceReferenceCode(item, source, ref, entryCode));
+    }
 
-    function sourceReferenceCode(entry, source, ref) {
-      if (isUsCompanyEntry(entry)) {
-        const entryCode = entryReferenceCode(entry);
-        const sourceNo = entrySourceOrdinal(entry, source);
-        return `${entryCode}-${sourceNo || 0}`;
-      }
-      const entryCode = entryReferenceCode(entry);
+    function sourceReferenceCode(entry, source, ref, entryCode = entryReferenceCode(entry)) {
       const sourceNo = entrySourceOrdinal(entry, source);
+      if (isUsCompanyEntry(entry)) return `${entryCode}-${sourceNo || 0}`;
       const sourceCode = `${entryCode}-${String(sourceNo || 0).padStart(2, "0")}`;
       if (ref?.kind === "url" && Number.isInteger(ref.index) && ref.index >= 0) return `${sourceCode}-P${ref.index + 1}`;
       if (ref?.kind === "file") return `${sourceCode}-F`;

@@ -36,6 +36,36 @@ test("entry source view keeps company reference prefix stable", () => {
   assert.equal(view.sourceReferenceCode(company, { id: "src_1" }, { kind: "file" }), "C001-01-F");
 });
 
+test("company source chips and table each resolve the directory number once per render", () => {
+  let reads = 0;
+  const entry = { id: "c2", type: "公司", sourceIds: ["s1"] };
+  const entries = [entry];
+  const trace = {};
+  const rows = Array.from({ length: 60 }, (_, index) => ({
+    source: { id: "s1" },
+    ref: { kind: "url", index, href: `https://example.org/${index}` }
+  }));
+  const view = create({
+    $: () => trace,
+    getState: () => { reads += 1; return { entries }; },
+    entryDetailViewModel: {
+      getEntrySourceRows: () => [rows[0], ...rows],
+      getEntryDetailState: () => ({ sourceRows: rows, filteredSourceRows: rows, tabs: [] }),
+      getPendingSourceUrls: () => []
+    }
+  });
+  const chips = view.renderEntrySourceChips(entry, { limit: 4 });
+  assert.equal(reads, 1);
+  assert.match(chips, /href="#source-C001-01-P4"/);
+  assert.doesNotMatch(chips, /P5/);
+  view.renderEntryReferences(entry);
+  assert.equal(reads, 2);
+  assert.match(trace.innerHTML, /id="source-C001-01-P4"/);
+  assert.match(trace.innerHTML, /id="source-C001-01-P60"/);
+  entries.push({ id: "c1", type: "公司" });
+  assert.match(view.renderEntrySourceChips(entry), /href="#source-C002-01-P1"/);
+});
+
 test("entry source view uses independent US company reference numbers", () => {
   const entries = [
     { id: "company_1", type: "公司", title: "飞捷科思", sourceIds: ["src_cn"] },

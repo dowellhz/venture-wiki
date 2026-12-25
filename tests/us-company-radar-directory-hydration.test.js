@@ -112,11 +112,37 @@ test("US directory hydration does not refresh an already open company detail", a
     global.WikiUsCompanyRadarView = previousView;
   }
 
-  assert.deepEqual(requested, ["/api/us-company/directory?page=1&pageSize=15"]);
-  assert.deepEqual(calls, [
-    ["view-render"],
-    ["begin-directory", "list||1||all|paged"],
-    ["apply-directory", 1, "list||1||all|paged"],
-    ["render-directory"]
-  ]);
+  assert.deepEqual(requested, []);
+  assert.deepEqual(calls, [["view-render"]]);
+});
+
+test("obsolete overseas list requests cannot overwrite a newer page or restore a signed-out session", async () => {
+  const vm = require("../frontend/us-company/radar-view-model.js").create();
+  const { createUsCompanyDirectoryHydrationActions } = require("../frontend/us-company/directory-hydration-actions.js");
+  const reads = [];
+  const actions = createUsCompanyDirectoryHydrationActions({
+    apiBase: "http://localhost", getCurrentView: () => "us", usCompanyRadarViewModel: vm,
+    apiClient: { requestJson() {
+      const req = Promise.withResolvers();
+      reads.push(req);
+      return req.promise;
+    } }
+  });
+  const first = actions.hydrateIfNeeded();
+  vm.applyDirectoryRoute({ layout: "list", page: "1" });
+  await actions.hydrateIfNeeded();
+  assert.equal(reads.length, 1);
+  vm.setDirectoryPage(2);
+  const second = actions.hydrateIfNeeded();
+  reads[1].resolve({ items: [{ id: "new" }] });
+  await second;
+  reads[0].resolve({ items: [{ id: "old" }] });
+  await first;
+  assert.equal(vm.getRenderState().directoryStatus.directoryItems[0].id, "new");
+  vm.setDirectoryPage(1);
+  const last = actions.hydrateIfNeeded();
+  vm.resetSession();
+  reads[2].resolve({ items: [{ id: "late" }] });
+  await last;
+  assert.equal(vm.getRenderState().directoryStatus, null);
 });

@@ -51,3 +51,13 @@ test("Postgres source access exposes content revision only when explicitly reque
     sourceRevision: "hash_1"
   });
 });
+
+test("source title projection avoids loading source bodies during search", async () => {
+  const store = createPostgresSourceStore({ query: async (sql, params) => {
+    assert.match(sql, /SELECT id, title FROM wiki_sources_core/);
+    assert.deepEqual(params, [["s1"]]);
+    return { rows: [{ id: "s1", title: "Source" }] };
+  } });
+  assert.deepEqual(await store.readSourcesByIds(["s1", "s1"], { projection: "title" }), [{ id: "s1", title: "Source" }]);
+  assert.deepEqual(await store.readSourcesByIds([], { projection: "title" }), []);
+});

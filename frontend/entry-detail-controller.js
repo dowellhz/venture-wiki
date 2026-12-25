@@ -36,6 +36,7 @@
       escapeHtml,
       formatRichText,
       entryDetailViewModel,
+      entryReferenceCode: deps.entryReferenceCode,
       sourceReferenceCode,
       sourceRowAnchor
     });
@@ -55,6 +56,7 @@
     const relationController = deps.relationController || relationControllerFactory.create?.({
       apiBase,
       apiClient,
+      documentRef,
       escapeHtml,
       getCurrentView,
       getSelectedEntryId,

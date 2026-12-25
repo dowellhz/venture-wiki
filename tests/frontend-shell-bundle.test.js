@@ -11,7 +11,7 @@ test("frontend shell manifest keeps a single generated bundle aligned with sourc
   assert.ok(FRONTEND_SHELL_SCRIPTS.length > 100);
   assert.equal(FRONTEND_SHELL_SCRIPTS[0], "./shared/company-detail-section-order.js?v=2");
   assert.equal(FRONTEND_SHELL_SCRIPTS[1], "./shared/shared-config.js?v=7");
-  assert.equal(FRONTEND_SHELL_SCRIPTS.at(-1), "./frontend/app.js?v=213");
+  assert.equal(FRONTEND_SHELL_SCRIPTS.at(-1), "./frontend/app.js?v=215");
 
   const rootDir = path.resolve(__dirname, "..");
   const bundlePath = path.join(rootDir, "vendor", "frontend-shell-bundle.js");

@@ -88,7 +88,8 @@ test("US company similarity caches ranked evidence until its corpus version chan
   const service = createUsCompanySimilarityService({
     postgresWikiStore: {
       readUsCompanySimilarityCorpusVersion: async () => version,
-      readUsCompanyRecords: async () => {
+      readUsCompanyRecords: async (options) => {
+        assert.deepEqual(options, { similarityOnly: true });
         companyReads += 1;
         return companies;
       },

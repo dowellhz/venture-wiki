@@ -9,6 +9,7 @@
       $$ = () => [],
       apiBase = "",
       stateClient,
+      entryDetailViewModel,
       getState = () => null,
       appViewModel,
       adminViewModel,
@@ -49,6 +50,7 @@
       getWikiDirectoryType = () => "",
       setCurrentView = () => {},
       shouldHydrateAuxiliaryForView = defaultShouldHydrateAuxiliaryForView,
+      usDirectory = null,
       wikiDirectoryViewModel = null,
       companyDirectoryPageController = null
     } = deps;
@@ -60,6 +62,30 @@
       flushDeferredAppRender
     } = support.createDelegates({ appViewModel, canAccessView, getCurrentView, setCurrentView, renderSchedulerController });
 
+    const workspace = support.createWorkspaceLoader({
+      query: $, stateClient, getState, getAuthState: () => authViewModel.getAuthState(), getCurrentView,
+      readerBusy: () => {
+        if (getCurrentView() === "us") {
+          const us = usDirectory?.getRenderState?.();
+          return us?.selectedCompanyLoading || us?.hydrating;
+        }
+        const id = appViewModel.getUiState?.().selectedEntryId;
+        return getCurrentView() === "wiki" && id && entryDetailViewModel?.getEntryHydrationStatus?.(id) === "loading";
+      },
+      onReady: (state) => {
+        appViewModel.replaceState(state);
+        reviewViewModel.selectExistingOrClear?.();
+        renderMetrics();
+        renderTypeFilters();
+        const view = getCurrentView();
+        if (view === "review" || view === "admin") renderActiveView();
+        const ui = appViewModel.getUiState?.();
+        if (view === "wiki" && ui?.directoryLayout === "cards" && !ui.selectedEntryId) {
+          renderEntryDetail({ deferForInteraction: true });
+        }
+      }
+    });
+
     function render(options = {}) {
       if (!options.force && shouldDeferAppRender()) {
         appViewModel.setDeferredAppRender(true);
@@ -67,7 +93,14 @@
       }
       appViewModel.setDeferredAppRender(false);
       renderAuthScreen();
-      if (apiBase && !authViewModel.getAuthState().authenticated) return;
+      if (apiBase && !authViewModel.getAuthState().authenticated) {
+        if (!authViewModel.getAuthState().loading) {
+          workspace.reset();
+          usDirectory?.resetSession?.();
+          wikiDirectoryViewModel?.invalidateCompanyDirectoryCache?.();
+        }
+        return;
+      }
       cleanupReviewUpdateLogPanel();
       saveState();
       enforceViewPermissions();
@@ -109,6 +142,7 @@
         reviewViewModel.selectExistingOrClear?.();
         applyRouteFromUrl({ replace: true });
       }
+      workspace.start();
       appViewModel.setBackendHydrated(true);
       switchView(getCurrentView(), { replace: true, hydrateAuxiliary: false });
       render();
@@ -170,6 +204,7 @@
         renderEntryDetail({ deferForInteraction: true });
         return;
       }
+      if (workspace.waitForWorkspace()) return;
       if (currentView === "review") {
         renderDrafts();
         return;
@@ -226,6 +261,9 @@
 
     function updateViewShell() {
       const currentView = getCurrentView();
+      if (currentView !== "us" && usDirectory?.hasSelectedCompany?.()) {
+        usDirectory.clearCompanyDetail();
+      }
       $$(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.view === currentView));
       if (currentView !== "wiki") $$(".filter-chip.active").forEach((button) => button.classList.remove("active"));
       $$(".view").forEach((section) => section.classList.toggle("active", section.id === "view-" + currentView));

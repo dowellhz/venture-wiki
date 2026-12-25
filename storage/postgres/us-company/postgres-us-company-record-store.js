@@ -1,5 +1,6 @@
 "use strict";
 
+const { overseasRankingSql } = require("../postgres-company-similarity-projection.js");
 const { Result } = require("../../../shared/result.js");
 const { applyCompanyRegionFields } = require("../../../shared/company-region-field.js");
 const {
@@ -46,8 +47,8 @@ const matchingRecordsSql = `
   ORDER BY company.updated_at DESC NULLS LAST, company.title, company.id`;
 
 function createPostgresUsCompanyRecordStore({ query, dateOrNull } = {}) {
-  async function readUsCompanyRecords({ matchingOnly = false } = {}) {
-    const result = await query(matchingOnly ? matchingRecordsSql : `
+  async function readUsCompanyRecords({ matchingOnly = false, similarityOnly = false } = {}) {
+    const result = await query(similarityOnly ? overseasRankingSql : matchingOnly ? matchingRecordsSql : `
       SELECT id, title, status, summary, website, updated_at, created_at, data
       FROM wiki_us_companies
       ORDER BY updated_at DESC NULLS LAST, title, id
@@ -151,9 +152,9 @@ function createPostgresUsCompanyRecordStore({ query, dateOrNull } = {}) {
     const id = String(companyId || "").trim();
     if (!id) return "";
     const result = await query(`
-      SELECT reference_code
+      SELECT 'US' || lpad(ordinal, GREATEST(3, length(ordinal)), '0') AS reference_code
       FROM (
-        SELECT id, 'US' || lpad(ROW_NUMBER() OVER (ORDER BY id, title)::text, 3, '0') AS reference_code
+        SELECT id, ROW_NUMBER() OVER (ORDER BY id, title)::text AS ordinal
         FROM wiki_us_companies
       ) ranked
       WHERE id = $1

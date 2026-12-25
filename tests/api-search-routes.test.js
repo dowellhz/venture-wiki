@@ -210,3 +210,53 @@ test("api router vector search can hydrate source-only rows without full state r
   assert.equal(payload.results[0].title, "资料标题");
   assert.deepEqual(calls, [["sources", ["source_1"]]]);
 });
+
+test("interactive search streams text once before embedding completes and preserves final ranking", async () => {
+  const events = [];
+  const embedded = Promise.withResolvers();
+  const preview = Promise.withResolvers();
+  let embeddings = 0;
+  let lookups = 0;
+  const router = createApiRouter({
+    readBodyJson: async () => ({ query: "Orbit.example", limit: 20 }),
+    authService: { requireAuth: async () => ({ username: "tester" }) },
+    json: () => assert.fail("unexpected JSON response"),
+    appendAuditEvent: async () => {},
+    postgresWikiStore: {
+      searchEntriesByText: async () => {
+        assert.equal(embeddings, 1);
+        lookups++;
+        return [{ id: "cn", title: "Orbit.example", type: "公司" }];
+      },
+      searchUsCompanyRecords: async () => [{ id: "us", nameEn: "Orbit.example" }]
+    },
+    embeddingService: { embedTexts: () => { embeddings++; return embedded.promise; } },
+    vectorStore: {
+      isEnabled: () => true,
+      search: async () => [{ id: "related", company_name: "Related", score: 0.9, content: "test" }]
+    }
+  });
+  const res = createMockResponse();
+  res.write = line => {
+    events.push(JSON.parse(line));
+    preview.resolve();
+  };
+  const done = router.handle({ method: "POST", headers: { accept: "application/x-ndjson" } },
+    res, new URL("http://localhost/api/search"));
+  await preview.promise;
+  assert.equal(res.headers["X-Accel-Buffering"], "no");
+  assert.equal(events[0].type, "preview");
+  assert.deepEqual(events[0].results.map(row => row.entryId || row.usCompanyId), ["cn", "us"]);
+  embedded.resolve([[0.3]]);
+  await done;
+  assert.equal(events.length, 2);
+  assert.equal(events[1].type, "complete");
+  assert.equal(events[1].result.mode, "vector+text");
+  assert.deepEqual(events[1].result.results.map(row => row.title), ["Orbit.example", "Orbit.example", "Related"]);
+  for (const stage of ["entries", "overseas", "embedding", "vector", "hydrate"]) {
+    assert.ok(events[1].timing[stage] >= 0);
+  }
+  assert.equal(embeddings, 1);
+  assert.equal(lookups, 1);
+  assert.equal(res.headWrites, 1);
+});

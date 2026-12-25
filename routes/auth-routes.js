@@ -18,8 +18,9 @@ function createAuthRoutes(deps) {
         await json(res, { ok: true, authenticated: false, user: null });
         return true;
       }
-      const readBootstrap = url.searchParams.get("scope") === "initial" && typeof readInitialBootstrapState === "function"
-        ? readInitialBootstrapState
+      const scope = url.searchParams.get("scope");
+      const readBootstrap = ["initial", "directory", "reader"].includes(scope) && typeof readInitialBootstrapState === "function"
+        ? () => readInitialBootstrapState({ scope })
         : readBootstrapState;
       const [state, serverInfo] = await Promise.all([
         readBootstrap(),

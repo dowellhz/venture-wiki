@@ -56,7 +56,8 @@ test("US company radar view model exposes hydration resources", () => {
   assert.equal(vm.getCompanyDetailResource("company_1").status, "ready");
 
   vm.beginCompanyDetail("company_1");
-  assert.equal(vm.getCompanyDetailResource("company_1").status, "refreshing_with_cache");
+  assert.equal(vm.getCompanyDetailResource("company_1").status, "ready");
+  assert.equal(vm.getRenderState().selectedCompanyLoading, false);
   assert.equal(vm.getRenderState().selectedCompanyDetail.company.name, "Acme");
 });
 
@@ -110,5 +111,23 @@ test("US company directory state survives radar hydration regardless of response
     assert.equal(state.status.candidates[0].nameEn, "Stale Radar Company", responseOrder);
     assert.equal(state.directoryStatus.directoryItems[0].nameEn, "Latest Updated Company", responseOrder);
     assert.equal(state.directoryStatus.directoryTotal, 1, responseOrder);
+  }
+});
+
+test("US company page reuse expires and is invalidated by refresh, changes and logout", () => {
+  let now = 100;
+  const vm = create({ now: () => now });
+  for (const invalidate of [
+    () => { now += 30001; },
+    () => vm.applyActionStatus({}),
+    () => vm.resetSession(),
+    () => vm.beginCompanyDetail("A", { force: true })
+  ]) {
+    vm.beginCompanyDetail("A");
+    vm.applyCompanyDetail({ company: { id: "A" } });
+    vm.clearCompanyDetail();
+    assert.equal(vm.beginCompanyDetail("A").selectedCompanyLoading, false);
+    invalidate();
+    assert.equal(vm.beginCompanyDetail("A").selectedCompanyLoading, true);
   }
 });

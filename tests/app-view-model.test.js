@@ -329,3 +329,9 @@ test("app view model accepts US radar route view", () => {
   vm.selectView("us-radar");
   assert.equal(vm.getUiState().currentView, "us-radar");
 });
+
+test("counts stay pending instead of flashing a false zero on reader startup", () => {
+  const vm = create({ getState: () => ({ __workspacePending: true }) });
+  assert.equal(vm.getMetrics().drafts, "…");
+  assert.equal(vm.getTypeFilters().find(item => item.type === "公司").count, "…");
+});

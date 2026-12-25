@@ -9,7 +9,10 @@ const AUTH_REQUIRED_MESSAGE = "未检测到有效访问会话，请联系管理�
 const refs = {};
 const apiClient = window.WikiApiClient?.create(API_BASE, { onUnauthorized: handleApiUnauthorized });
 const ingestClient = window.WikiIngestClient?.create({ apiBase: API_BASE, apiClient });
-const wikiDirectoryClient = window.WikiDirectoryClient?.create({ apiBase: API_BASE, apiClient });
+const getActiveSession = () => refs.authViewModel?.getAuthState?.().user;
+const wikiDirectoryClient = window.WikiDirectoryClient?.create({
+  apiBase: API_BASE, apiClient, getSession: getActiveSession
+});
 const clientLogService = window.WikiAppClientLogService.create({ apiBase: API_BASE, apiClient });
 const browserLogger = { warn: clientLogService.warn, error: clientLogService.error };
 const formatters = {
@@ -52,6 +55,9 @@ const stateClient = window.WikiStateClient.create({
   schemaVersion: STATE_SCHEMA_VERSION,
   apiBase: API_BASE,
   apiClient,
+  getInitialRoute: getUiState,
+  getInitialEntryId: () => getUiState().currentView === "wiki" ? getUiState().selectedEntryId : "",
+  getSession: getActiveSession,
   createDefaultState: seedState,
   logger: browserLogger
 });

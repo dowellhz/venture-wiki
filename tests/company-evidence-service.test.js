@@ -475,6 +475,8 @@ test("company evidence service refreshes only legacy weak company name evidence"
   const entry = {
     title: "蓝海智能",
     type: "公司",
+    sections: { 核心业务: "蓝海智能提供人工智能解决方案。" },
+    companyIntroData: { basicInfo: { companyName: "北京蓝海智能科技有限公司" } },
     fieldEvidence: [
       { fieldLabel: "公司名称", status: "weak", sources: [], reasons: ["证据不足"] },
       { fieldLabel: "核心业务", status: "weak", sources: [], reasons: ["证据不足"] }
@@ -490,5 +492,8 @@ test("company evidence service refreshes only legacy weak company name evidence"
 
   assert.equal(refreshed[0].status, "verified");
   assert.equal(refreshed[0].sources.length, 1);
-  assert.deepEqual(refreshed[1], entry.fieldEvidence[1]);
+  const full = service.buildFieldEvidence(entry, sources);
+  assert.deepEqual(refreshed[0], full.find((field) => field.fieldLabel === "公司名称"));
+  assert.equal(refreshed[1], entry.fieldEvidence[1]);
+  assert.equal(service.refreshCompanyNameFieldEvidence(entry, []), entry.fieldEvidence);
 });

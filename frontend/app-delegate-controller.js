@@ -72,7 +72,7 @@
       buildEntrySourceRows: (sources, entry = null) => refs().appEntrySourceActionsController.buildEntrySourceRows(sources, entry),
       setEntrySourceTypeFilter: (type) => refs().appEntrySourceActionsController.setEntrySourceTypeFilter(type),
       renderEntrySourceChips: (entry, options = {}) => refs().appEntrySourceActionsController.renderEntrySourceChips(entry, options),
-      sourceReferenceCode: (entry, source, ref) => refs().appEntrySourceActionsController.sourceReferenceCode(entry, source, ref),
+      sourceReferenceCode: (...args) => refs().appEntrySourceActionsController.sourceReferenceCode(...args),
       entryReferenceCode: (entry) => refs().appEntrySourceActionsController.entryReferenceCode(entry),
       renderEntryInlineEdit: (entry, target) => refs().inlineEntryEditorController.renderEntryInlineEdit(entry, target),
       mountInlineEntryEditor: () => refs().inlineEntryEditorController.mountInlineEntryEditor(),

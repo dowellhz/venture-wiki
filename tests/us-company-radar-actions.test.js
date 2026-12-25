@@ -60,7 +60,7 @@ test("US radar save captures form values before pending render", async () => {
   assert.equal(posted[0].payload.usCompanyRadar.intervalHours, "6");
   assert.equal(Object.hasOwn(posted[0].payload.usCompanyRadar, "searchProvider"), false);
   assert.equal(Object.hasOwn(posted[0].payload.usCompanyRadar, "chromiumSearchBaseUrl"), false);
-  assert.deepEqual(requested, ["/api/us-company/radar/status"]);
+  assert.deepEqual(requested, ["/api/us-company/radar/status?view=page"]);
 });
 
 test("US radar manual company action posts company name", async () => {
@@ -98,7 +98,7 @@ test("US radar manual company action posts company name", async () => {
   assert.equal(posted[0].url, "/api/us-company/radar/action");
   assert.equal(posted[0].payload.action, "add-company");
   assert.equal(posted[0].payload.companyName, "Anthropic");
-  assert.deepEqual(requested, ["/api/us-company/radar/status"]);
+  assert.deepEqual(requested, ["/api/us-company/radar/status?view=page"]);
 });
 
 test("US radar search test posts query and current search config", async () => {
@@ -177,7 +177,7 @@ test("US radar generic action refreshes status after post", async () => {
     ["render"],
     ["post", "/api/us-company/radar/action", "start"],
     ["action-status"],
-    ["get", "/api/us-company/radar/status"],
+    ["get", "/api/us-company/radar/status?view=page"],
     ["hydrated", "1"],
     ["render"]
   ]);

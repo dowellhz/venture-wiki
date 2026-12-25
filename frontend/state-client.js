@@ -5,6 +5,9 @@
     apiBase,
     apiClient,
     createDefaultState,
+    getInitialEntryId = () => "",
+    getInitialRoute = () => ({}),
+    getSession = () => null,
     logger = { warn: () => {} }
   }) {
     function loadState() {
@@ -40,9 +43,27 @@
       };
     }
 
+    let openingDetail = null;
     async function hydrateAuthBootstrap() {
       if (!apiBase || !apiClient) return null;
-      return apiClient.requestJson("/api/auth/bootstrap?scope=initial");
+      openingDetail = null;
+      const id = String(getInitialEntryId() || "").trim();
+      const scope = bootstrapScope(getInitialRoute(), id);
+      const bootstrap = apiClient.requestJson(`/api/auth/bootstrap?scope=${scope}`);
+      if (!id) return bootstrap;
+      // Both endpoints enforce access. Only consume the early read for this login and route.
+      const detail = Promise.allSettled([readEntryDetail(id)]);
+      const result = await bootstrap;
+      if (result?.authenticated && result.user && id === getInitialEntryId()) {
+        openingDetail = { id, user: result.user, detail, expires: Date.now() + 15000 };
+      }
+      return result;
+    }
+
+    async function hydrateWorkspace(signal) {
+      const payload = await apiClient.requestJson("/api/state/core?scope=workspace", { signal, priority: "low" });
+      if (!Array.isArray(payload?.state?.drafts)) throw new Error("工作区数据不完整");
+      return payload.state;
     }
 
     async function hydrateServerAuxiliaryBundle() {
@@ -98,7 +119,18 @@
     async function hydrateEntryDetail(entryId) {
       const id = String(entryId || "").trim();
       if (!apiBase || !apiClient || !id) return null;
-      return apiClient.requestJson(`/api/entries/detail?entryId=${encodeURIComponent(id)}`);
+      const early = openingDetail;
+      openingDetail = null;
+      if (early?.id === id && early.user === getSession() && Date.now() < early.expires) {
+        const [response] = await early.detail;
+        if (response.status === "rejected") throw response.reason;
+        return response.value;
+      }
+      return readEntryDetail(id);
+    }
+
+    async function readEntryDetail(id) {
+      return apiClient.requestJson(`/api/entries/detail?entryId=${encodeURIComponent(id)}&view=page`);
     }
 
     async function hydrateDraftDetail(draftId) {
@@ -117,6 +149,7 @@
       saveState,
       hydrateServerCoreBundle,
       hydrateAuthBootstrap,
+      hydrateWorkspace,
       hydrateServerAuxiliaryBundle,
       hydrateTokenUsage,
       hydrateAuditEvents,
@@ -129,5 +162,17 @@
     };
   }
 
-  global.WikiStateClient = { create: createWikiStateClient };
-})(window);
+  function bootstrapScope(route, id) {
+    if (route.currentView === "us" || (route.currentView === "wiki" && id)) return "reader";
+    if (route.currentView !== "wiki" || route.wikiDirectoryType !== "公司" || route.directoryLayout !== "list") {
+      return "initial";
+    }
+    return Number(route.directoryPage) === 1 && !route.directoryLevel1 && !route.directoryLevel2
+      && !route.companyDirectoryStageFilters?.size && !route.companyDirectoryCategoryFilters?.size
+      ? "directory" : "initial";
+  }
+
+  const api = { create: createWikiStateClient };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.WikiStateClient = api;
+})(typeof window !== "undefined" ? window : globalThis);

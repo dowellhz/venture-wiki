@@ -19,7 +19,9 @@ function createStateRoutes({
       ]);
       const clientState = buildCoreClientStateViewModel(state);
       applyDirectorySummary(clientState, directorySummary);
-      if (typeof buildCoreDirectoryPages === "function") clientState.directoryPages = await buildCoreDirectoryPages(state);
+      if (url.searchParams.get("scope") !== "workspace" && typeof buildCoreDirectoryPages === "function") {
+        clientState.directoryPages = await buildCoreDirectoryPages(state);
+      }
       return json(res, { state: await attachReviewState(clientState) });
     }
     if (req.method === "POST" && url.pathname === "/api/state/reset") {

@@ -177,3 +177,21 @@ test("candidate-only processing writes only changed rows, without serializing re
   assert.deepEqual(ids, ["123"]);
   await assert.rejects(store.writeUsCompanyRadarState({ ...state, replaceSnapshot: true }), /partial/);
 });
+
+test("radar page excludes large model execution logs and reuses the latest run in its ordered page", async () => {
+  const calls = [];
+  const store = createPostgresUsCompanyRadarStore({ query: async sql => {
+    calls.push(sql);
+    return { rows: sql.includes("FROM wiki_us_company_radar_runs") && sql.includes("ORDER BY")
+      ? [{ data: { id: "latest" } }] : [] };
+  } });
+  for (const pageView of [true, false]) {
+    calls.length = 0;
+    const result = await store.readUsCompanyRadarStatusState({ pageView });
+    const candidates = calls.find(sql => sql.includes("FROM wiki_us_company_radar_candidates") && sql.includes("ORDER BY sort_order"));
+    assert.ok(candidates);
+    assert.equal(candidates.includes("data - 'enrichmentModelExecution'"), pageView);
+    assert.equal(calls.filter(sql => sql.includes("FROM wiki_us_company_radar_runs") && sql.includes("ORDER BY")).length, 1);
+    assert.equal(result.latestRun.id, "latest");
+  }
+});

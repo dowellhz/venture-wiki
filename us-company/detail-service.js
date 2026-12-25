@@ -1,5 +1,7 @@
 "use strict";
 
+const { readDetailPart } = require("../entry/detail-read-retry.js");
+const { projectCompanyEntryForPage } = require("../entry/entry-page-projection.js");
 const { Result } = require("../shared/result.js");
 const {
   buildUsCompanyProfile,
@@ -23,11 +25,12 @@ function createUsCompanyDetailService({
     const id = String(companyId || "").trim();
     if (!id) return Result.fail("company id required", { status: 400 });
     if (!usCompanyStore?.readUsCompanyById) return Result.fail("US company store required", { status: 503 });
-    const company = await usCompanyStore.readUsCompanyById(id);
+    const company = await readDetailPart(() => usCompanyStore.readUsCompanyById(id));
     if (!company) return Result.fail("US company not found", { status: 404 });
-    const fundingBundle = typeof usCompanyStore.readUsCompanyFundingBundle === "function"
-      ? await usCompanyStore.readUsCompanyFundingBundle(company.id)
-      : null;
+    const [{ fundingBundle, versions, sourceProcessing, referenceCode }, sources] = await Promise.all([
+      readCompanyMetadata(company),
+      readDetailPart(() => usCompanyStore.readUsCompanySources?.(company.id) ?? [])
+    ]);
     const companyWithFunding = fundingBundle ? {
       ...company,
       fundingClaims: fundingBundle.claims,
@@ -35,16 +38,6 @@ function createUsCompanyDetailService({
       canonicalFundingEvents: fundingBundle.canonicalEvents,
       fundingProjection: fundingBundle.projection
     } : company;
-    const sources = typeof usCompanyStore.readUsCompanySources === "function"
-      ? await usCompanyStore.readUsCompanySources(company.id)
-      : [];
-    const versions = typeof usCompanyStore.readUsCompanyVersions === "function"
-      ? await usCompanyStore.readUsCompanyVersions(company.id, { limit: 20 })
-      : [];
-    const sourceProcessing = sourceProcessingService?.listAttempts
-      ? await sourceProcessingService.listAttempts({ ownerType: "us_company", ownerId: company.id })
-      : Result.ok({ attempts: [] });
-    const referenceCode = await buildReferenceCode(usCompanyStore, companyWithFunding);
     const companyWithReference = referenceCode ? { ...companyWithFunding, referenceCode } : companyWithFunding;
     const fundingProjectionDrift = fundingDriftService.compare(companyWithReference);
     return {
@@ -56,6 +49,17 @@ function createUsCompanyDetailService({
       versions,
       fundingProjectionDrift
     };
+  }
+
+  async function readCompanyMetadata(company) {
+    // Funding already issues three concurrent reads. Leave one default pool slot for sources.
+    const fundingBundle = await readDetailPart(() => usCompanyStore.readUsCompanyFundingBundle?.(company.id) ?? null);
+    const [versions, sourceProcessing, referenceCode] = await Promise.all([
+      readDetailPart(() => usCompanyStore.readUsCompanyVersions?.(company.id, { limit: 20 }) ?? []),
+      sourceProcessingService?.listAttempts?.({ ownerType: "us_company", ownerId: company.id }) ?? Result.ok({ attempts: [] }),
+      buildReferenceCode(usCompanyStore, company)
+    ]);
+    return { fundingBundle, versions, sourceProcessing, referenceCode };
   }
 
   return { readDetail };
@@ -102,19 +106,25 @@ async function buildReferenceCode(usCompanyStore, company = {}) {
   if (typeof usCompanyStore?.readUsCompanyReferenceCode === "function") {
     return String(await usCompanyStore.readUsCompanyReferenceCode(company.id).catch(() => "") || "");
   }
-  if (!usCompanyStore?.readUsCompanyRecords) return "";
-  const records = await usCompanyStore.readUsCompanyRecords().catch(() => []);
-  const entries = (records || [])
-    .filter((item) => item?.id)
-    .slice()
-    .sort((a, b) => String(a.id || "").localeCompare(String(b.id || ""))
-      || String(a.title || "").localeCompare(String(b.title || ""), "zh-Hans-CN"));
-  const index = entries.findIndex((item) => String(item.id || "") === String(company.id || ""));
-  return index >= 0 ? `US${String(index + 1).padStart(3, "0")}` : "";
+  return String(company.referenceCode || company.usCompanyReferenceCode || "");
+}
+
+function projectUsCompanyDetailForPage(detail) {
+  if (!detail?.ok || !detail.entry || !detail.company) return detail;
+  const { id, title, nameEn, companyName, tags, candidateId, usCompanyRadar, referenceCode } = detail.company;
+  // The page reads evidence from entry, and sources and versions from the response root.
+  const { enrichmentModelExecution, translationProvenance, sources, versions, ...entry } = detail.entry;
+  return {
+    ...detail,
+    company: { id, title, nameEn, companyName, tags, candidateId, usCompanyRadar, referenceCode },
+    versions: detail.versions?.map(({ snapshot, diff, ...metadata }) => metadata),
+    entry: projectCompanyEntryForPage(entry)
+  };
 }
 
 module.exports = {
   createUsCompanyDetailService,
+  projectUsCompanyDetailForPage,
   buildUsCompanyEntryModel,
   buildUsCompanyDetailSections,
   cleanUsCompanySections: cleanUsCompanySectionsFromProfile,

@@ -22,7 +22,7 @@ function createUsCompanySimilarityService({
     readVersion: postgresWikiStore?.readUsCompanySimilarityCorpusVersion
       ? () => postgresWikiStore.readUsCompanySimilarityCorpusVersion()
       : null,
-    readCorpus: async () => (await postgresWikiStore.readUsCompanyRecords()).map(toSimilarityCompany)
+    readCorpus: async () => (await postgresWikiStore.readUsCompanyRecords({ similarityOnly: true })).map(toSimilarityCompany)
   });
 
   const queryService = createCompanySimilarityQueryService({

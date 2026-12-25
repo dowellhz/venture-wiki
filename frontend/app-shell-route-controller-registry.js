@@ -127,6 +127,7 @@
       apiBase,
       stateClient,
       getState,
+      entryDetailViewModel,
       appViewModel,
       adminViewModel,
       authViewModel,
@@ -164,6 +165,8 @@
       syncUrlState,
       shouldPreserveRuntimeConfigDraft: adminRenderController.shouldPreserveRuntimeConfigDraft,
       companyDirectoryPageController,
+      wikiDirectoryViewModel,
+      usDirectory: usCompanyModule?.viewModel,
       getCurrentView, getWikiDirectoryType,
       setCurrentView
     });

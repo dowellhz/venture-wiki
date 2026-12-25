@@ -51,7 +51,107 @@
       sources: preserveSourcesForEntries(nextState.sources, currentState.sources, entries.filter((entry) => preservedIds.has(entry?.id)))
     };
   }
-  const api = { createDelegates, defaultShouldHydrateAuxiliaryForView, preserveLoadedEntryDetails };
+  function createWorkspaceLoader({
+    query, stateClient, getState, getAuthState, getCurrentView, onReady,
+    readerBusy = () => false, schedule = (run, delay) => global.setTimeout(run, delay)
+  }) {
+    let active = null;
+
+    function notice(text = "", retry = null) {
+      const editor = query("#companyTaxonomyConfig");
+      if (editor && !text) editor.hidden = false;
+      const status = query("#workspaceLoadStatus");
+      if (!status) return;
+      status.hidden = !text;
+      status.querySelector("span").textContent = text;
+      const button = status.querySelector("button");
+      button.hidden = !retry;
+      button.onclick = retry;
+    }
+
+    function reset() {
+      if (!active) return;
+      active.controller.abort();
+      active = null;
+      notice();
+    }
+
+    function isCurrent(job) {
+      const auth = getAuthState();
+      return active === job && auth.authenticated && auth.user === job.user && getState()?.__workspacePending;
+    }
+
+    function start() {
+      reset();
+      const baseline = { ...getState() };
+      if (!baseline.__workspacePending) return;
+      const job = { baseline, user: getAuthState().user, controller: new AbortController() };
+      active = job;
+      schedule(() => {
+        if (job.started || !isCurrent(job)) return;
+        // Give a slow foreground read one bounded head start. Review can still start immediately.
+        if (readerBusy()) return schedule(() => load(job), 1200);
+        return load(job);
+      }, 300);
+    }
+
+    async function load(job) {
+      if (job.started || !isCurrent(job)) return;
+      job.started = true;
+      let workspace;
+      try {
+        workspace = await stateClient.hydrateWorkspace(job.controller.signal);
+      } catch (error) {
+        if (!isCurrent(job)) return;
+        notice(`工作区数据加载失败，${error.message || "请稍后重试"}`, () => {
+          if (!isCurrent(job)) return;
+          job.started = false;
+          notice("正在重新加载工作区…");
+          return load(job);
+        });
+        return;
+      }
+      if (!isCurrent(job)) return;
+      active = null;
+      notice();
+      const current = getState();
+      const next = { ...current };
+      delete next.__workspacePending;
+      // Late metadata must not replace a loaded article, its sources, or edits made since login.
+      for (const key of ["schemaVersion", "counts", "drafts", "companyTaxonomy", "financingRadar",
+        "personDuplicateReviewQueue", "personDuplicateReviewSummary"]) {
+        if (current[key] === job.baseline[key] && key in workspace) next[key] = workspace[key];
+      }
+      onReady(next);
+    }
+
+    function waitForWorkspace() {
+      const view = getCurrentView();
+      if (!active || !["review", "admin"].includes(view)) return false;
+      if (!getState()?.__workspacePending) {
+        reset();
+        return false;
+      }
+      const status = query("#workspaceLoadStatus");
+      if (status?.hidden) notice("正在加载工作区…");
+      if (view === "admin") {
+        const editor = query("#companyTaxonomyConfig");
+        if (editor) editor.hidden = true;
+      } else {
+        for (const selector of ["#watchFeedPanel", "#reviewInboxPanel"]) {
+          const panel = query(selector);
+          if (panel) panel.hidden = true;
+        }
+        query("#draftDetail")?.replaceChildren?.();
+      }
+      load(active);
+      return true;
+    }
+
+    return { start, reset, waitForWorkspace };
+  }
+
+  const api = { createWorkspaceLoader, createDelegates, defaultShouldHydrateAuxiliaryForView, preserveLoadedEntryDetails };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.WikiAppShellSupport = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,5 +1,6 @@
 "use strict";
 
+const { readDetailPart } = require("./detail-read-retry.js");
 const { Result } = require("../shared/result.js");
 
 function createEntryDetailQueryService({
@@ -18,12 +19,12 @@ function createEntryDetailQueryService({
     if (typeof readEntryById === "function"
       && typeof readSourcesByIds === "function"
       && isPrimaryStoreEnabled()) {
-      const entry = await readEntryById(id);
+      const entry = await readDetailPart(() => readEntryById(id));
       if (!entry) return Result.fail("Entry not found", { status: 404 });
       const [sources, attempts, qualityDecision] = await Promise.all([
-        readSourcesByIds(entry.sourceIds || []),
+        readDetailPart(() => readSourcesByIds(entry.sourceIds || [])),
         readProcessingAttempts(id),
-        readQualityDecision(collaborators, id)
+        readDetailPart(() => readQualityDecision(collaborators, id))
       ]);
       return buildDetail({ entry, sources, attempts, qualityDecision });
     }

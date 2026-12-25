@@ -364,3 +364,35 @@ test("API services use native paging and aggregates through the runtime boundary
   });
   await usage.getSummary({ days: 7 });
 });
+
+test("US company detail resolves the reference code through the server runtime without reading full records", async () => {
+  const { createUsCompanyDetailService } = require("../us-company/detail-service.js");
+  const reads = [];
+  const repository = createServerRuntimeDataAccess({ repository: {
+    readUsCompanyById: async (id) => ({ id, title: "Example" }),
+    readUsCompanyReferenceCode: async (id) => {
+      reads.push(id);
+      return "US1234";
+    },
+    readUsCompanyRecords: () => assert.fail("detail must not load the company corpus")
+  } });
+  const service = createUsCompanyDetailService({ usCompanyStore: repository });
+  const detail = await service.readDetail("us_example");
+  assert.deepEqual(reads, ["us_example"]);
+  assert.equal(detail.entry.usCompanyReferenceCode, "US1234");
+  assert.equal(detail.company.referenceCode, "US1234");
+});
+
+test("API runtime exposes paginated company and entry version readers", async () => {
+  const calls = [];
+  const readers = ["listUsCompanyVersions", "listEntryVersions", "getEntryVersion"];
+  const repository = createServerRuntimeDataAccess({ repository: createPort(readers, calls) });
+  await repository.listUsCompanyVersions("us_1", { offset: 10, limit: 10 });
+  await repository.listEntryVersions("e1", { offset: 10, limit: 10 });
+  await repository.getEntryVersion("v1");
+  assert.deepEqual(calls, [
+    ["listUsCompanyVersions", "us_1", { offset: 10, limit: 10 }],
+    ["listEntryVersions", "e1", { offset: 10, limit: 10 }],
+    ["getEntryVersion", "v1"]
+  ]);
+});

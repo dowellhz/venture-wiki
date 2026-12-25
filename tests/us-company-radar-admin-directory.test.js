@@ -396,3 +396,20 @@ test("admin can archive stale low-confidence US candidates", async () => {
   assert.equal(auditEvents[0].type, "us_company.radar.archive_stale_low_confidence");
   assert.equal(auditEvents[0].detail.archived, 1);
 });
+
+test("radar page requests the compact store view without changing full status reads", async () => {
+  const requests = [];
+  const service = createUsCompanyRadarAdminService({
+    postgresWikiStore: {
+      readUsCompanyRadarStatusState: async options => {
+        requests.push(options);
+        return { usCompanyRadarStatusPrecomputed: true, usCompanyRadar: { candidates: [], runs: [] } };
+      },
+      readUsCompanyRecords: () => assert.fail("full company read"),
+      readUsCompanyDirectoryRecords: async () => []
+    }
+  });
+  await service.getStatus({ pageView: true });
+  await service.getStatus();
+  assert.deepEqual(requests.map(request => request.pageView), [true, undefined]);
+});

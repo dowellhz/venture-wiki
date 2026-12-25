@@ -26,7 +26,7 @@ test("US radar status hydrates through US module API path", async () => {
 
   await controller.hydrateUsCompanyRadarStatus({ force: true });
 
-  assert.deepEqual(requested, ["/api/us-company/radar/status"]);
+  assert.deepEqual(requested, ["/api/us-company/radar/status?view=page"]);
 });
 
 test("US radar status refresh preserves US company detail scroll", async () => {
@@ -66,7 +66,7 @@ test("US radar status refresh preserves US company detail scroll", async () => {
 
   assert.deepEqual(calls, [
     ["begin"],
-    ["request", "/api/us-company/radar/status"],
+    ["request", "/api/us-company/radar/status?view=page"],
     ["apply"],
     ["render"],
     ["scrollTo", { top: 420, left: 0, behavior: "auto" }]
@@ -116,9 +116,9 @@ test("US radar status refresh reloads selected US company detail", async () => {
   assert.deepEqual(merged, ["source_new"]);
   assert.deepEqual(calls, [
     ["begin"],
-    ["request", "/api/us-company/radar/status"],
+    ["request", "/api/us-company/radar/status?view=page"],
     ["apply-status"],
-    ["request", "/api/us-company/detail?id=us_lama"],
+    ["request", "/api/us-company/detail?id=us_lama&view=page"],
     ["apply-detail", "us_lama"],
     ["render"]
   ]);

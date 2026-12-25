@@ -12,15 +12,15 @@
       missingFields = []
     } = {}) {
       if (entry?.type !== "公司" || !entry.id) return "";
-      if (status === "loading" || status === "idle") return shell("正在加载相似公司...");
-      if (status === "error") return shell(`相似公司加载失败：${error?.message || "未知错误"}`, "error");
+      if (status === "loading" || status === "idle") return shell(entry, "正在加载相似公司...");
+      if (status === "error") return shell(entry, `相似公司加载失败：${error?.message || "未知错误"}`, "error");
       if (recommendationStatus === "insufficient_data") {
         const fields = (Array.isArray(missingFields) ? missingFields : []).join("、");
-        return shell(`暂无法计算：${fields ? `需要补充${fields}` : "公司结构化资料不足"}`);
+        return shell(entry, `暂无法计算：${fields ? `需要补充${fields}` : "公司结构化资料不足"}`);
       }
       if (!items.length) return "";
       return `
-        <section class="wiki-section company-similarity-section" id="similar-companies">
+        <section class="wiki-section company-similarity-section" id="similar-companies" data-entry-id="${escapeHtml(entry.id)}">
           <div class="section-title-row">
             <h3>相似公司</h3>
             <span class="count-pill">${escapeHtml(String(items.length))}</span>
@@ -44,9 +44,9 @@
       `;
     }
 
-    function shell(message, tone = "") {
+    function shell(entry, message, tone = "") {
       return `
-        <section class="wiki-section company-similarity-section" id="similar-companies">
+        <section class="wiki-section company-similarity-section" id="similar-companies" data-entry-id="${escapeHtml(entry.id)}">
           <h3>相似公司</h3>
           <p class="muted${tone ? ` ${tone}` : ""}">${escapeHtml(message)}</p>
         </section>

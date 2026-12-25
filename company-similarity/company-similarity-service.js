@@ -20,7 +20,7 @@ function createCompanySimilarityService({
     readVersion: postgresWikiStore?.readCompanySimilarityCorpusVersion
       ? () => postgresWikiStore.readCompanySimilarityCorpusVersion()
       : null,
-    readCorpus: () => postgresWikiStore.readCompanySimilarityEntries()
+    readCorpus: () => postgresWikiStore.readCompanySimilarityEntries({ similarityOnly: true })
   });
 
   return createCompanySimilarityQueryService({

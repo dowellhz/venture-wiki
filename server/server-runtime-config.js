@@ -11,6 +11,16 @@ const {
 const { readPositiveIntEnv, isUsCompanyRadarPayload } = require("./server-utils.js");
 const { readUsCompanyRadarConfig } = require("../us-company/radar-state-repository-adapter.js");
 
+// Called only by the HTTP server, after .env has been loaded and before any pool is created.
+function configureApiPoolDefaults({ env, ensureDefault }) {
+  if (!env.POSTGRES_WIKI_POOL_MAX && !env.POSTGRES_POOL_MAX) {
+    ensureDefault("POSTGRES_WIKI_POOL_MAX", "6");
+  }
+  if (!env.POSTGRES_POOL_IDLE_TIMEOUT_MS) {
+    ensureDefault("POSTGRES_POOL_IDLE_TIMEOUT_MS", "120000");
+  }
+}
+
 function createServerRuntimeConfig({
   rootDir,
   env = process.env,
@@ -111,5 +121,6 @@ function normalizeRadarConfig(config) {
 }
 
 module.exports = {
+  configureApiPoolDefaults,
   createServerRuntimeConfig
 };
