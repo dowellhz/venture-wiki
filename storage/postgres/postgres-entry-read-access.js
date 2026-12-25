@@ -173,7 +173,54 @@ function createPostgresEntryReadStore({
     return String(result?.rows?.[0]?.corpus_version || "");
   }
 
-  async function readPersonStatusEntries({ personIds = [], companyNames = [], limit = 50 } = {}) {
+  async function readCompanyEntryRefs() {
+    const result = await query(`
+      SELECT resource_id AS id, title, data->>'type' AS entry_type,
+             CASE WHEN jsonb_typeof(data->'companyAliases') = 'array' THEN data->'companyAliases' ELSE '[]'::jsonb END AS company_aliases,
+             CASE WHEN jsonb_typeof(data->'aliases') = 'array' THEN data->'aliases' ELSE '[]'::jsonb END AS aliases
+      FROM wiki_search_documents
+      WHERE resource_type = 'entry' AND data->>'type' = '公司'
+      ORDER BY id, title
+    `);
+    return (result?.rows || []).map((row) => ({
+      id: row?.id || "",
+      title: row?.title || "",
+      type: row?.entry_type || "公司",
+      companyAliases: Array.isArray(row?.company_aliases) ? row.company_aliases : [],
+      aliases: Array.isArray(row?.aliases) ? row.aliases : []
+    })).filter((entry) => entry.id);
+  }
+
+  return {
+    readEntryById,
+    readEntryRelationProjectionInput,
+    readEntriesByNames,
+    readEntriesByType,
+    readCompanySimilarityEntries,
+    readCompanySimilarityCorpusVersion,
+    readPersonStatusEntries: createPersonStatusReader({ query }),
+    readCompanyEntryRefs,
+    searchExactWikiTitles,
+    searchEntriesByText
+  };
+}
+
+function resolveCompanyGenerationStage(entry = {}, people = []) {
+  const personEnriching = (people || []).some((person) => (
+    ["queued", "enriching"].includes(String(person?.personProfile?.dataStatus || ""))
+  ));
+  if (personEnriching) return { code: "people_enrichment", label: "人物补全中" };
+  if (["scheduled", "running"].includes(String(entry.autoRemediation?.status || ""))) {
+    return { code: "profile_warning_repair", label: "Profile warning 修复中" };
+  }
+  if (["pending", "missing", "stale"].includes(String(entry.directoryCategoryStatus || ""))) {
+    return { code: "initial_published", label: "初版已发布，分类处理中" };
+  }
+  return { code: "stable", label: "" };
+}
+
+function createPersonStatusReader({ query }) {
+  return async function readPersonStatusEntries({ personIds = [], companyNames = [], limit = 50 } = {}) {
     const ids = uniqueStrings(personIds);
     const companies = uniqueStrings(companyNames).map((name) => name.toLowerCase());
     if (!ids.length && !companies.length) return [];
@@ -227,52 +274,7 @@ function createPostgresEntryReadStore({
       LIMIT $3
     `, [ids, companies, safeLimit]);
     return (result?.rows || []).map((row) => row.data).filter(Boolean);
-  }
-
-  async function readCompanyEntryRefs() {
-    const result = await query(`
-      SELECT resource_id AS id, title, data->>'type' AS entry_type,
-             CASE WHEN jsonb_typeof(data->'companyAliases') = 'array' THEN data->'companyAliases' ELSE '[]'::jsonb END AS company_aliases,
-             CASE WHEN jsonb_typeof(data->'aliases') = 'array' THEN data->'aliases' ELSE '[]'::jsonb END AS aliases
-      FROM wiki_search_documents
-      WHERE resource_type = 'entry' AND data->>'type' = '公司'
-      ORDER BY id, title
-    `);
-    return (result?.rows || []).map((row) => ({
-      id: row?.id || "",
-      title: row?.title || "",
-      type: row?.entry_type || "公司",
-      companyAliases: Array.isArray(row?.company_aliases) ? row.company_aliases : [],
-      aliases: Array.isArray(row?.aliases) ? row.aliases : []
-    })).filter((entry) => entry.id);
-  }
-
-  return {
-    readEntryById,
-    readEntryRelationProjectionInput,
-    readEntriesByNames,
-    readEntriesByType,
-    readCompanySimilarityEntries,
-    readCompanySimilarityCorpusVersion,
-    readPersonStatusEntries,
-    readCompanyEntryRefs,
-    searchExactWikiTitles,
-    searchEntriesByText
   };
-}
-
-function resolveCompanyGenerationStage(entry = {}, people = []) {
-  const personEnriching = (people || []).some((person) => (
-    ["queued", "enriching"].includes(String(person?.personProfile?.dataStatus || ""))
-  ));
-  if (personEnriching) return { code: "people_enrichment", label: "人物补全中" };
-  if (["scheduled", "running"].includes(String(entry.autoRemediation?.status || ""))) {
-    return { code: "profile_warning_repair", label: "Profile warning 修复中" };
-  }
-  if (["pending", "missing", "stale"].includes(String(entry.directoryCategoryStatus || ""))) {
-    return { code: "initial_published", label: "初版已发布，分类处理中" };
-  }
-  return { code: "stable", label: "" };
 }
 
 function createEntryTextSearch({ query }) {
