@@ -98,4 +98,4 @@ if ! validate_runtime; then
 fi
 
 exec "$UV_BIN" run --locked --python 3.11 \
-  langgraph dev --allow-blocking --no-browser --no-reload --host "$HOST" --port "$PORT"
+  python3 "$ROOT_DIR/vendor/open_deep_research/wiki_checkpoint_sync.py" langgraph dev --allow-blocking --no-browser --no-reload --host "$HOST" --port "$PORT"
