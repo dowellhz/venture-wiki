@@ -186,7 +186,7 @@
     "esbuild": "^0.28.1",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.0",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "jszip": "^3.10.1",
     "katex": "^0.19.1",
     "markdown-it": "^14.4.0",
