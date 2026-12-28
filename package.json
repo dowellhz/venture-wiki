@@ -212,6 +212,6 @@
     "eslint": "^10.8.0",
     "madge": "^8.0.0",
     "pako": "2.2.0",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   }
 }
